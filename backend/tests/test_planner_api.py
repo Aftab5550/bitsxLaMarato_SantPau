@@ -433,3 +433,52 @@ def test_datos_incompletos_responde_422():
 
     resp2 = client.post("/engine/validate", json={"now": "bad"})
     assert resp2.status_code == 422
+
+
+def _load_example_study():
+    path = AGENDA_PATH.with_name("agenda-extra.json")
+    keys = ("participant_id", "visit_id", "activity_id", "start", "end", "resource_ids", "status")
+    return [{k: a[k] for k in keys} for a in json.loads(path.read_text(encoding="utf-8"))]
+
+
+def test_no_propone_citas_para_hoy():
+    """P005 tiene su primera visita el 4 de febrero; pedir otro día no puede traerlo hoy mismo."""
+    appointments = _load_web_appointments() + _load_example_study()
+    move = [
+        {k: a[k] for k in ("participant_id", "visit_id", "activity_id")}
+        for a in appointments
+        if a["participant_id"] == "P005" and a["start"].startswith("2027-02-04")
+    ]
+    assert move
+
+    resp = client.post(
+        "/engine/replan",
+        json={
+            "now": "2027-02-01T12:10",
+            "appointments": appointments,
+            "blocks": [],
+            "move": move,
+            "avoid_days": ["2027-02-04"],
+            "limit": 3,
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ok", body
+    assert body["options"]
+    for opt in body["options"]:
+        for ch in opt["changes"]:
+            assert ch["start"] >= "2027-02-02", ch
+
+
+def test_los_pacientes_del_otro_estudio_no_incumplen_nada():
+    resp = client.post(
+        "/engine/validate",
+        json={
+            "now": "2027-02-01T12:10",
+            "appointments": _load_web_appointments() + _load_example_study(),
+            "blocks": [],
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {"valid": True, "violations": []}
