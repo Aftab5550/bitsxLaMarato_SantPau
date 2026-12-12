@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import type { AgendaResponse, Appointment, Resource, User } from '@/api/contract'
 import { canSeeResource } from '@/app/permissions'
 import type { AppointmentTone } from '@/components/appointment-block'
@@ -58,7 +59,7 @@ export function buildRows(
       return { rows: resources.filter((item) => item.kind === 'staff').map(toRow), spaces: [] }
     case 'participant': {
       const ids = [...new Set(appointments.map((item) => item.participant_id))].sort()
-      const rows = ids.map((id) => ({ id, name: id, appointments: appointments.filter((item) => item.participant_id === id) }))
+      const rows = ids.map((id) => ({ id, name: patientLabel(id), appointments: appointments.filter((item) => item.participant_id === id) }))
       return { rows, spaces: [] }
     }
     case 'study': {

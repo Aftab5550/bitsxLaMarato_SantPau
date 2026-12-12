@@ -200,6 +200,46 @@ it('amb motor, moure A08 abans de l’informe de la RM es rebutja amb R04 i un f
   }
 })
 
+it('amb motor, una cita nova que trenca una regla no es desa', async () => {
+  let broken = false
+  const planner: HttpPlanner = {
+    replan: async () => ({ status: 'ok', options: [], reasons: [] }),
+    validate: async ({ appointments }) => {
+      const found = broken && appointments.some((item) => item.participant_id === 'P005' && item.visit_id === 'S' && item.activity_id === 'A02')
+      return found
+        ? { valid: false, violations: [{ rule: 'R02', participant_id: 'P005', resource_id: null, task: 'P005:S:A02' }] }
+        : { valid: true, violations: [] }
+    },
+  }
+  const mock = createMockApi({ planner })
+  const engineServer = createDemoServer({ mock, distDir: join(parent, 'dist'), planner })
+  await new Promise<void>((resolve) => engineServer.listen(0, '127.0.0.1', resolve))
+  const engineBase = `http://127.0.0.1:${(engineServer.address() as AddressInfo).port}`
+  const send = (path: string, body: unknown, cookie = '') =>
+    fetch(`${engineBase}${path}`, {
+      method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify(body),
+    })
+  try {
+    const cookie = (await send('/api/auth/login', { user_id: 'coordinacio' })).headers.get('set-cookie')!.split(';')[0]!
+    const agenda = (await (await fetch(`${engineBase}/api/agenda`, { headers: { cookie } })).json()) as AgendaResponse
+    const old = agenda.appointments.find((item) => item.participant_id === 'P005' && item.visit_id === 'S' && item.activity_id === 'A02')!
+    expect((await send('/api/appointments/cancel', { appointment_id: old.id, reason: 'No pot venir' }, cookie)).status).toBe(200)
+    const body = {
+      study_id: old.study_id, participant_id: 'P005', visit_id: 'S', activity_id: 'A02', start: old.start,
+      resource_ids: old.resource_ids, modality: 'presencial', reason: 'Torna a poder venir',
+    }
+    broken = true
+    const refused = await send('/api/appointments/create', body, cookie)
+    expect(refused.status).toBe(422)
+    expect(((await refused.json()) as { message: string }).message).toMatch(/^R02: /)
+    broken = false
+    expect((await send('/api/appointments/create', body, cookie)).status).toBe(200)
+  } finally {
+    engineServer.closeAllConnections()
+    await new Promise((resolve) => engineServer.close(resolve))
+  }
+})
+
 it('sense motor, check-move manté la comprovació bàsica R07', async () => {
   const cookie = await login('coordinacio')
   const agenda = (await get('/api/agenda', cookie)) as AgendaResponse

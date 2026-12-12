@@ -12,13 +12,20 @@ import { ca } from '@/i18n/ca'
 import { cn } from '@/lib/utils'
 import { ActivateDialog } from './activate-dialog'
 import { SharedResources } from './shared-resources'
+import { RequestScreen } from './request-screen'
 import { SoaTable } from './soa-table'
 
 const text = ca.studyImport
 const BACK = { to: '/estudis', label: ca.studies.title }
 
-/** Tres passos: pujar, revisar i activar. Amb ?estudi= es continua una revisió ja pujada. */
+/** Sense fitxer, una petició. Amb ?fitxer= es puja el JSON de l'estudi, i amb ?estudi= es continua una revisió ja pujada. */
 export function ImportScreen() {
+  const [params] = useSearchParams()
+  if (!params.get('estudi') && !params.has('fitxer')) return <RequestScreen />
+  return <ImportFlow />
+}
+
+function ImportFlow() {
   const [params, setParams] = useSearchParams()
   const studyId = params.get('estudi') ?? undefined
   const saved = useStudyImport(studyId)
@@ -27,7 +34,7 @@ export function ImportScreen() {
 
   const restart = () => {
     setUploaded(undefined)
-    setParams({}, { replace: true })
+    setParams({ fitxer: '' }, { replace: true })
   }
 
   useFocusOnChange(preview?.import_id)
@@ -142,7 +149,7 @@ function Review({ preview, onRestart }: { preview: StudyImportPreview; onRestart
   const { study, errors } = preview
   const navigate = useNavigate()
   const draft = useSaveDraft(preview.import_id)
-  const active = (useStudies().data ?? []).filter((item) => item.status === 'active').map((item) => item.name)
+  const active = (useStudies().data ?? []).filter((item) => item.status === 'active' && !item.example).map((item) => item.name)
   const valid = errors.length === 0
   const title = study.name ? text.titleOf(study.name) : text.title
   const finish = (message: string) =>

@@ -1,5 +1,5 @@
 import {
-  Calendar, FileText, Gauge, History, LayoutDashboard, TriangleAlert, Users, type LucideIcon,
+  Calendar, FileText, Gauge, History, LayoutDashboard, Stethoscope, TriangleAlert, Users, type LucideIcon,
 } from 'lucide-react'
 import type { User } from '@/api/contract'
 import { can, type View } from './permissions'
@@ -16,6 +16,7 @@ const ITEMS: readonly NavItem[] = [
   { view: 'agenda', to: '/agenda', icon: Calendar },
   { view: 'incidents', to: '/imprevistos', icon: TriangleAlert },
   { view: 'participants', to: '/participants', icon: Users },
+  { view: 'doctors', to: '/metges', icon: Stethoscope },
   { view: 'capacity', to: '/capacitat', icon: Gauge },
   { view: 'studies', to: '/estudis', icon: FileText },
   { view: 'audit', to: '/registre', icon: History },

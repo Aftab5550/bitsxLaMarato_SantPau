@@ -22,20 +22,14 @@ export function useLogin() {
   })
 }
 
-/** Només a la demo. */
+/** Només a la demo. Es fa des de l'entrada, on encara pot no haver-hi sessió. */
 export function useResetDemo() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () => api.post('/api/demo/reset'),
+    mutationFn: async () => {
+      await api.post('/api/auth/login', { body: { user_id: 'coordinacio' } })
+      return api.post('/api/demo/reset')
+    },
     onSuccess: (session) => replaceSession(client, session),
-  })
-}
-
-/** Només a la demo: E01 i E05. */
-export function useRunScenario() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: 'E01' | 'E05') => api.post('/api/demo/scenarios/:id', { params: { id } }),
-    onSuccess: () => client.invalidateQueries(),
   })
 }

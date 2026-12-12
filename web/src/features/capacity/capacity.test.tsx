@@ -37,7 +37,7 @@ const editButtons = async () => {
 
 it('ensenya forats sencers, qui està en risc i les seccions', async () => {
   const { mock } = open()
-  expect(await screen.findByRole('heading', { level: 1, name: 'La PET no té cap forat lliure fins al 3 de març' })).toBeDefined()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Disponibilitat equips i sales' })).toBeDefined()
   const pet = within(screen.getByRole('region', { name: 'Forats de PET 1 per setmana' }))
   expect(await pet.findByText('P003 tau')).toBeDefined()
   expect(pet.getAllByText('Lliure')).toHaveLength(11)

@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
@@ -75,7 +76,7 @@ export function AppointmentPanel({
           <X className="size-4" aria-hidden />
         </button>
       </div>
-      <h2 className="text-section">{`${item.participant_id}, ${activity}`}</h2>
+      <h2 className="text-section">{`${patientLabel(item.participant_id)}, ${activity}`}</h2>
       <p role="status" className="text-small font-semibold text-brand-strong">
         {moved && text.moved}
       </p>
@@ -89,6 +90,7 @@ export function AppointmentPanel({
         <DetailList
           items={[
             { label: text.scheduled, value: text.when(shortDate(item.start), formatTimeRange(item.start, item.end)) },
+            { label: 'Tipus', value: item.modality === 'telefonica' ? 'Telefònica' : 'Presencial' },
             {
               label: text.validated,
               value: item.validated

@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import { Info } from 'lucide-react'
 import { IS_DEMO } from '@/api/demo'
 import type { Alternative } from '@/api/contract'
@@ -117,7 +118,7 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
         <Table aria-label={title} className="table-fixed [&_td]:h-10.75 short:[&_td]:h-8.5">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-27.5">{text.columns.participant}</TableHead>
+              <TableHead className="w-50">{text.columns.participant}</TableHead>
               <TableHead className="w-42.5">{text.columns.activity}</TableHead>
               <TableHead className="w-52.5">{text.columns.before}</TableHead>
               <TableHead className="w-52.5">{text.columns.after}</TableHead>
@@ -127,7 +128,7 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
           <TableBody>
             {alternative.changes.map((change) => (
               <TableRow key={`${change.participant_id}-${change.visit_id}-${change.activity_id}`}>
-                <TableCell className="text-item">{change.participant_id}</TableCell>
+                <TableCell className="text-item">{patientLabel(change.participant_id)}</TableCell>
                 <TableCell>{activityName(change.activity_id)}</TableCell>
                 <TableCell className="text-ink-soft">
                   <s>{when(change.before)}</s>

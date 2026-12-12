@@ -117,6 +117,10 @@ export interface Appointment {
   /** El participant ha demanat canviar-la o anul·lar-la. */
   change_requested: boolean
   result: { status: 'none' | 'pending' | 'available' | 'reviewed'; expected_at: ISODateTime | null }
+  /** Presencial (per defecte) o per telèfon. */
+  modality?: 'presencial' | 'telefonica'
+  /** Qui la va anul·lar i per què, si està anul·lada. */
+  cancelled?: { by: string; at: ISODateTime; reason: string } | null
   /** Cita que espera el resultat d'aquesta, segons les regles. Només ve a GET /api/agenda i GET /api/participants/:id. */
   needed_by?: { activity_id: ActivityId; start: ISODateTime } | null
 }
@@ -134,6 +138,16 @@ export interface AgendaResponse {
 }
 
 export interface RuleCheck { rule: RuleId; ok: boolean; message: string | null }
+export interface CreateAppointmentRequest {
+  participant_id: string
+  study_id: string
+  visit_id: VisitId
+  activity_id: ActivityId
+  start: ISODateTime
+  resource_ids: string[]
+  modality: 'presencial' | 'telefonica'
+  reason: string
+}
 export interface MoveRequest { appointment_id: string; start: ISODateTime; resource_ids: string[]; agenda_version: number }
 export interface MoveCheck { allowed: boolean; checks: RuleCheck[]; affected_participants: string[] }
 
@@ -387,6 +401,8 @@ export interface Endpoints extends PortalEndpoints {
   'GET /api/agenda?from&to&study_id': { res: AgendaResponse }
   'POST /api/appointments/check-move': { body: MoveRequest; res: MoveCheck }
   'POST /api/appointments/move': { body: MoveRequest & { reason: string }; res: AgendaResponse }
+  'POST /api/appointments/create': { body: CreateAppointmentRequest; res: AgendaResponse }
+  'POST /api/appointments/cancel': { body: { appointment_id: string; reason: string }; res: AgendaResponse }
 
   'GET /api/participants?study_id&phase': { res: ParticipantSummary[] }
   'GET /api/participants/:id': { res: Participant }

@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import { useAgenda } from '@/api/agenda'
 import type { Appointment, Resource } from '@/api/contract'
 import { useActivityNames } from '@/api/studies'
@@ -32,7 +33,7 @@ export function TodayPanel() {
             <p className="mt-2 text-small text-ink-soft">
               {ca.control.todaySummary(
                 appointments.length,
-                formatList([...new Set(appointments.map((item) => item.participant_id))].sort()),
+                formatList([...new Set(appointments.map((item) => patientLabel(item.participant_id)))].sort()),
               )}
             </p>
             <ul className="mt-3 flex flex-col gap-3">

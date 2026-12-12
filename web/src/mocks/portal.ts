@@ -307,6 +307,13 @@ export function createPortalApi(context: PortalContext) {
     }
   }
 
+  /** El nom de la prova tal com el llegeix el participant. */
+  const testName = (item: Appointment): string => {
+    const study = context.data().studies.find(({ id }) => id === item.study_id)
+    return study?.participant_guide?.[item.activity_id]?.name
+      ?? study?.activities.find(({ id }) => id === item.activity_id)?.name ?? 'Prova de l’estudi'
+  }
+
   const guideOf = (who: Account, item: Appointment): ActivityGuide => {
     const study = studyOf(who)
     const guide = study.participant_guide?.[item.activity_id]
@@ -458,6 +465,12 @@ export function createPortalApi(context: PortalContext) {
     )
     notify(participantId, { kind: 'moved', visit_date, previous_date })
   }
+
+  /** Coordinació anul·la una sola prova. Si aquell dia en queden d'altres, hi ha d'anar igualment. */
+  const notifyCancelled = (item: Appointment, stays: boolean) =>
+    notify(item.participant_id, {
+      kind: 'cancelled', visit_date: dayOf(item.start), detail: stays ? testName(item) : null,
+    })
 
   /** Un per visita: la vigília, o de 2 a 7 dies abans. */
   const reminders = (who: Account): Omit<StoredNotice, 'participant_id'>[] =>
@@ -855,7 +868,7 @@ export function createPortalApi(context: PortalContext) {
     login, logout, session, smsCode,
     visits, visit, confirm, unconfirm,
     requests, createRequest,
-    notices, readNotice, notify, notifyMoved,
+    notices, readNotice, notify, notifyMoved, notifyCancelled,
     diary, addDiaryEntry, questions, ask, faq, documents,
     patientDocuments, addPatientDocument, medication, devices, addDevice, removeDevice, trials,
     family, addRelative, setPermissions, removeRelative,

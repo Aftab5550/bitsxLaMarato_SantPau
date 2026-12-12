@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { patientName } from '@/lib/patients'
 import { useParams, useSearchParams } from 'react-router'
 import type { Participant, Study } from '@/api/contract'
 import { useParticipant } from '@/api/participants'
@@ -7,12 +9,13 @@ import { useCan } from '@/app/session'
 import { ErrorState, LoadingState } from '@/components/data-states'
 import { Screen, ScreenTitle } from '@/components/screen'
 import { StatusTag } from '@/components/status-tag'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useIncidents } from '@/api/incidents'
 import { ca } from '@/i18n/ca'
 import { formatDayMonth, formatDayRange } from '@/lib/dates'
 import { MessagesTab } from './messages-tab'
-import { HistoryTab, NoticesTab, RecordsTab, ResultsTab } from './participant-tabs'
+import { HistoryTab, NoticesTab, RecordsTab } from './participant-tabs'
 import { Timeline } from './timeline'
+import { VisitHistory } from './visit-history'
 import { VisitTab } from './visit-tab'
 
 const text = ca.participant
@@ -55,7 +58,7 @@ function facts(participant: Participant, study: Study): { label: string; value: 
   ]
 }
 
-/** La pestanya i la visita viuen a l'adreça: es poden recarregar i enllaçar. */
+/** La visita i la secció oberta viuen a l'adreça: es poden recarregar i enllaçar. */
 function Loaded({ participant, study }: { participant: Participant; study: Study }) {
   const can = useCan()
   const [params, setParams] = useSearchParams()
@@ -69,40 +72,15 @@ function Loaded({ participant, study }: { participant: Participant; study: Study
     )
   const conflicts = participant.appointments.filter((item) => item.conflict).length
   const requests = participant.appointments.filter((item) => item.change_requested).length
-
-  // Cada pestanya fa la seva petició: les que el rol no pot demanar no surten.
-  const tabs = [
-    {
-      id: 'visites',
-      label: text.tabs.visits,
-      content: (
-        <VisitTab
-          participant={participant}
-          study={study}
-          visitId={params.get('visita') ?? participant.progress.current}
-          onVisit={(id) => set('visita', id)}
-        />
-      ),
-    },
-    { id: 'resultats', label: text.tabs.results, content: <ResultsTab participant={participant} study={study} /> },
-    ...(can('view:incidents')
-      ? [{ id: 'avisos', label: text.tabs.notices, content: <NoticesTab participantId={participant.id} /> }]
-      : []),
-    ...(can('messages:view')
-      ? [{ id: 'missatges', label: text.tabs.messages, content: <MessagesTab participantId={participant.id} /> }]
-      : []),
-    { id: 'clinic', label: text.tabs.records, content: <RecordsTab participant={participant} study={study} /> },
-    ...(can('view:audit')
-      ? [{ id: 'historial', label: text.tabs.history, content: <HistoryTab participantId={participant.id} /> }]
-      : []),
-  ]
-  const tab = tabs.find((item) => item.id === params.get('vista')) ?? tabs[0]!
+  const visitId = params.get('visita') ?? participant.progress.current
+  const view = params.get('vista')
 
   return (
     <Screen name={participant.id}>
       <ScreenTitle back={BACK} className="mb-2">
         <span className="flex items-center gap-3">
           {participant.id}
+          {patientName(participant.id) && <span className="font-normal text-ink-soft">{patientName(participant.id)}</span>}
           {conflicts > 0 && <StatusTag tone="critical">{text.conflicts(conflicts)}</StatusTag>}
           {requests > 0 && <StatusTag tone="pending">{text.requests(requests)}</StatusTag>}
         </span>
@@ -116,20 +94,66 @@ function Loaded({ participant, study }: { participant: Participant; study: Study
         ))}
       </dl>
       <Timeline participant={participant} study={study} />
-      <Tabs value={tab.id} onValueChange={(value) => set('vista', value)} className="mt-4">
-        <TabsList aria-label={participant.id}>
-          {tabs.map((item) => (
-            <TabsTrigger key={item.id} value={item.id}>
-              {item.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {tabs.map((item) => (
-          <TabsContent key={item.id} value={item.id} className="pt-5">
-            {item.content}
-          </TabsContent>
-        ))}
-      </Tabs>
+      {/* Tot en una sola pàgina, per ordre: avisos, la visita amb les seves proves i el registre, i la resta plegat. */}
+      {can('view:incidents') && <NoticesSection participantId={participant.id} />}
+      <section className="mt-5">
+        <VisitTab
+          participant={participant}
+          study={study}
+          visitId={visitId}
+          onVisit={(id) => set('visita', id)}
+        />
+      </section>
+      {/* Cada secció fa la seva petició en obrir-se. Les que el rol no pot demanar no surten. */}
+      <div className="mt-6 border-b border-line">
+        {can('messages:view') && (
+          <Folded key={`missatges-${view === 'missatges'}`} title={text.tabs.messages} open={view === 'missatges'}>
+            <MessagesTab participantId={participant.id} />
+          </Folded>
+        )}
+        <Folded key={`visites-${view === 'visites'}`} title={text.tabs.visits} open={view === 'visites'}>
+          <VisitHistory participant={participant} study={study} selected={visitId} onSelect={(id) => set('visita', id)} />
+        </Folded>
+        <Folded key={`clinic-${view === 'clinic'}`} title={text.tabs.records} open={view === 'clinic'}>
+          <RecordsTab participant={participant} study={study} />
+        </Folded>
+        {can('view:audit') && (
+          <Folded key={`historial-${view === 'historial'}`} title={text.tabs.history} open={view === 'historial'}>
+            <HistoryTab participantId={participant.id} />
+          </Folded>
+        )}
+      </div>
     </Screen>
+  )
+}
+
+/** Avisos i peticions del pacient: només surt si n'hi ha. */
+function NoticesSection({ participantId }: { participantId: string }) {
+  const incidents = useIncidents()
+  const count = incidents.data?.filter((item) => item.affected_participants.includes(participantId)).length ?? 0
+  if (count === 0) return null
+  return (
+    <section className="mt-5">
+      <h2 className="mb-2 text-section">{text.tabs.notices}</h2>
+      <NoticesTab participantId={participantId} />
+    </section>
+  )
+}
+
+/** Secció plegada. Si l'adreça la demana, s'obre i es porta a la vista. */
+function Folded({ title, open, children }: { title: string; open: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState(open)
+  const ref = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (open) ref.current?.scrollIntoView?.({ block: 'start' })
+  }, [open])
+  return (
+    <details ref={ref} open={shown} onToggle={(event) => setShown(event.currentTarget.open)} className="group border-t border-line">
+      <summary className="flex cursor-pointer list-none items-center gap-2 py-3 text-section hover:text-brand-action [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-4.5 shrink-0 text-ink-soft group-open:rotate-90" aria-hidden />
+        {title}
+      </summary>
+      {shown && <div className="pb-5">{children}</div>}
+    </details>
   )
 }

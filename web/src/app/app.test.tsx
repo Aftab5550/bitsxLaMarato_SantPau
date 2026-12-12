@@ -35,18 +35,37 @@ function open(path: string, userId?: string, mock?: MockApi) {
 const menu = async () =>
   within(await screen.findByRole('navigation')).getAllByRole('link').map((link) => link.textContent)
 
-it('sense sessió porta a triar rol, i cada rol entra per la seva pantalla', async () => {
+/** Omple l'accés simulat: correu, contrasenya i codi. */
+async function enterAs(role: RegExp) {
+  await userEvent.click(await screen.findByRole('button', { name: role }))
+  const dialog = within(await screen.findByRole('dialog'))
+  await userEvent.type(dialog.getByLabelText('Correu electrònic'), 'marta@hospital.cat')
+  await userEvent.type(dialog.getByLabelText('Contrasenya'), 'curta')
+  await userEvent.click(dialog.getByRole('button', { name: 'Continuar' }))
+  expect(dialog.getByRole('alert').textContent).toContain('8 caràcters')
+  await userEvent.type(dialog.getByLabelText('Contrasenya'), '-no-tant')
+  await userEvent.click(dialog.getByRole('button', { name: 'Continuar' }))
+  await userEvent.type(dialog.getByLabelText('Codi MFA (6 xifres)'), '123456')
+  await userEvent.click(dialog.getByRole('button', { name: 'Verificar i entrar' }))
+}
+
+it('sense sessió porta a triar rol i demana correu, contrasenya i codi', async () => {
   const router = open('/agenda')
-  await userEvent.click(await screen.findByRole('button', { name: /Neurologia 1/ }))
-  expect(await menu()).toEqual(['El meu dia', 'Agenda', 'Participants'])
-  expect(router.state.location.pathname).toBe('/el-meu-dia')
-  expect(screen.getByText('Data simulada: dilluns 15 de febrer de 2027, 9.10')).toBeDefined()
+  await screen.findByRole('button', { name: /^Coordinació/ })
+  expect(screen.queryByRole('button', { name: /Neurologia 1/ })).toBeNull()
+  await enterAs(/^Responsable Metge/)
+  expect(await menu()).toEqual([
+    'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Pacients', 'Capacitat', 'Registre',
+  ])
+  expect(router.state.location.pathname).toBe('/')
+  expect(screen.getByText('Dr. Jordi Casals')).toBeDefined()
 })
 
 it('coordinació veu el menú complet i les decisions pendents', async () => {
   open('/', 'coordinacio')
   expect(await menu()).toEqual([
-    'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Participants', 'Capacitat', 'Estudis', 'Registre',
+    'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Pacients', 'Gestió de metges', 'Capacitat',
+    'Estudis', 'Registre',
   ])
 })
 
@@ -63,17 +82,15 @@ it('la cerca troba participants, recursos i cites amb el teclat', async () => {
   expect(router.state.location.search).toBe('?dia=2027-02-02&cita=AP002')
 })
 
-it('el menú de la demo simula E05 i canvia de rol', async () => {
-  const router = open('/', 'coordinacio')
-  await userEvent.click(await screen.findByRole('button', { name: /Menú de l’usuari/ }))
-  await userEvent.click(await screen.findByRole('menuitem', { name: /E05/ }))
-  expect(await screen.findByText(/3 decisions pendents/)).toBeDefined()
-  expect(router.state.location.pathname).toBe('/imprevistos/INC-E05')
-
-  await userEvent.click(screen.getByRole('button', { name: /Menú de l’usuari/ }))
-  await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Direcció' }))
-  expect(await screen.findByRole('button', { name: /^Direcció/ })).toBeDefined()
-  expect(router.state.location.pathname).toBe('/')
+it('des de l’entrada es restableixen les dades, amb confirmació', async () => {
+  const mock = createMockApi({ userId: 'coordinacio' })
+  mock.reviewParticipant('P009')
+  open('/entrar', undefined, mock)
+  await userEvent.click(await screen.findByRole('button', { name: 'Restablir les dades de la demo' }))
+  expect(mock.participant('P009').reviewed).not.toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: /^Segur\?/ }))
+  expect(await screen.findByText('Dades restablertes.')).toBeDefined()
+  expect(mock.participant('P009').reviewed).toBeNull()
 })
 
 it('el menú es plega, es recorda i els enllaços conserven el nom', async () => {
