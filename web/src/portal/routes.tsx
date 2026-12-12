@@ -1,0 +1,19 @@
+import type { RouteObject } from 'react-router'
+
+/** Cada pantalla es descarrega quan cal: la web professional no porta res del portal, ni al revés. */
+export const portalRoutes: RouteObject = {
+  path: '/pacient',
+  lazy: async () => ({ ErrorBoundary: (await import('./layout')).PortalCrash }),
+  children: [
+    { path: 'entrar', lazy: async () => ({ Component: (await import('./login-screen')).LoginScreen }) },
+    {
+      lazy: async () => ({ Component: (await import('./layout')).PortalLayout }),
+      children: [
+        { index: true, lazy: async () => ({ Component: (await import('./home-screen')).HomeScreen }) },
+        { path: 'visites', lazy: async () => ({ Component: (await import('./visits-screen')).VisitsScreen }) },
+        { path: 'visites/:date', lazy: async () => ({ Component: (await import('./visit-screen')).VisitScreen }) },
+        { path: '*', lazy: async () => ({ Component: (await import('./layout')).PortalNotFound }) },
+      ],
+    },
+  ],
+}

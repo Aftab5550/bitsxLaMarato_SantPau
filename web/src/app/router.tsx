@@ -11,6 +11,7 @@ import { ParticipantListScreen } from '@/features/participants/participant-list-
 import { ParticipantScreen } from '@/features/participants/participant-screen'
 import { ImportScreen } from '@/features/studies/import-screen'
 import { StudiesScreen } from '@/features/studies/studies-screen'
+import { portalRoutes } from '@/portal/routes'
 import { Crash, Home, NotFound, RequireView } from './guards'
 import { Layout } from './layout'
 import { Login } from './login'
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <></>,
     children: [
       { path: '/entrar', element: <Login /> },
+      portalRoutes,
       {
         element: <Layout />,
         children: [

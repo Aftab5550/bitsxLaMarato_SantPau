@@ -5,6 +5,8 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+const MOCKS = ['@/mocks/*', '**/mocks/*']
+
 export default defineConfig([
   globalIgnores(['dist', 'dist-server', 'public/mockServiceWorker.js']),
   {
@@ -22,7 +24,19 @@ export default defineConfig([
     files: ['src/{app,components,features,lib,i18n,api}/**/*.{ts,tsx}'],
     ignores: ['**/*.test.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['@/mocks/*', '**/mocks/*'] }],
+      'no-restricted-imports': ['error', { patterns: [...MOCKS, '@/portal/*', '**/portal/*'] }],
+    },
+  },
+  {
+    // L'única porta entre les dues webs és el router.
+    files: ['src/app/router.tsx'],
+    rules: { 'no-restricted-imports': ['error', { patterns: MOCKS }] },
+  },
+  {
+    files: ['src/portal/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [...MOCKS, '**/features/**', '**/app/*'] }],
     },
   },
   {

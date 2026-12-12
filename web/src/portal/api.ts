@@ -1,0 +1,80 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createContext, useContext } from 'react'
+import { api, ApiRequestError } from '@/api/client'
+import type { ISODate } from '@/api/contract'
+import type { PortalPermission, PortalSession } from '@/api/portal-contract'
+import { text } from './text'
+
+const PORTAL = 'portal'
+const SESSION = [PORTAL, 'session']
+const visitKey = (date: ISODate) => [PORTAL, 'visit', date]
+
+// ---------- Sessió ----------
+
+export const PortalSessionContext = createContext<PortalSession | null>(null)
+
+export function usePortalSession(): PortalSession {
+  const session = useContext(PortalSessionContext)
+  if (!session) throw new Error('usePortalSession només funciona dins del marc del portal')
+  return session
+}
+
+/** Serveix per amagar el que no es pot fer. Qui ho impedeix de debò és l'API. */
+export const usePortalCan = (permission: PortalPermission): boolean =>
+  usePortalSession().permissions.includes(permission)
+
+export const usePortalSessionQuery = () =>
+  useQuery({ queryKey: SESSION, queryFn: ({ signal }) => api.get('/api/portal/session', { signal }) })
+
+export function usePortalLogin() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { code: string; password: string }) => api.post('/api/portal/login', { body }),
+    onSuccess: (session) => {
+      // El que hi havia a la memòria cau era d'un altre compte.
+      client.removeQueries({ queryKey: [PORTAL] })
+      client.setQueryData(SESSION, session)
+    },
+  })
+}
+
+export function usePortalLogout() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post('/api/portal/logout'),
+    onSuccess: () => client.removeQueries({ queryKey: [PORTAL] }),
+  })
+}
+
+// ---------- Visites ----------
+
+export const useVisits = () =>
+  useQuery({ queryKey: [PORTAL, 'visits'], queryFn: ({ signal }) => api.get('/api/portal/visits', { signal }) })
+
+export const useVisit = (date: ISODate) =>
+  useQuery({
+    queryKey: visitKey(date),
+    queryFn: ({ signal }) => api.get('/api/portal/visits/:date', { params: { date }, signal }),
+  })
+
+/** `true` confirma i `false` ho desfà. La pantalla no canvia fins que l'API respon. */
+export function useConfirmVisit(date: ISODate) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (confirmed: boolean) =>
+      confirmed
+        ? api.post('/api/portal/visits/:date/confirm', { params: { date } })
+        : api.delete('/api/portal/visits/:date/confirm', { params: { date } }),
+    onSuccess: (visit) => client.setQueryData(visitKey(date), visit),
+    onSettled: () => client.invalidateQueries({ queryKey: [PORTAL] }),
+  })
+}
+
+// ---------- Errors ----------
+
+/** Què li diem. `sending`: s'estava enviant alguna cosa, i cal saber que no ha arribat. */
+export function errorText(error: unknown, sending = false): string {
+  if (!(error instanceof ApiRequestError)) return text.status.unexpected
+  if (error.code === 'network') return sending ? text.status.notSent : text.status.network
+  return error.code === 'unexpected' ? text.status.unexpected : error.message
+}

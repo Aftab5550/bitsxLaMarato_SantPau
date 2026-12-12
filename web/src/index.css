@@ -47,6 +47,16 @@
   --text-mini: 12px; /* només dins dels blocs de cita */
   --text-mini--line-height: 16px;
   --text-mini--font-weight: 600;
+
+  /* Portal del participant: lletra gran i en rem, perquè creixi amb la mida de lletra del navegador. */
+  --text-portal: 1.1875rem; /* 19 px */
+  --text-portal--line-height: 1.45;
+  --text-portal-tab: 1.0625rem;
+  --text-portal-tab--line-height: 1.3;
+  --text-portal-lead: 1.375rem;
+  --text-portal-lead--line-height: 1.3;
+  --text-portal-date: 1.75rem;
+  --text-portal-date--line-height: 1.2;
 }
 
 @layer base {
