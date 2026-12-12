@@ -5,10 +5,11 @@ import { connect, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { ParticipantSummary, Session } from '@/api/contract'
+import type { AgendaResponse, MoveCheck, ParticipantSummary, Session } from '@/api/contract'
 import portalData from '@/mocks/data/portal.json'
 import { createMockApi } from '@/mocks/state'
 import { createDemoServer } from './app'
+import type { HttpPlanner } from './planner'
 
 const INDEX = '<!doctype html><title>index de prova</title>'
 let parent: string
@@ -121,4 +122,99 @@ it('el portal té la seva galeta: conviu amb la web professional i s’esborra e
   expect(left.headers.get('set-cookie')).toMatch(/^ruta-portal=.*Max-Age=0$/)
   expect((await fetch(`${base}/api/portal/session`, { headers: { cookie: both } })).status).toBe(401)
   expect((await session(both)).user.role).toBe('coordinacio')
+})
+
+it('amb motor, moure A08 abans de l’informe de la RM es rebutja amb R04 i un forat vàlid s’accepta', async () => {
+  const planner: HttpPlanner = {
+    replan: async () => ({ status: 'ok', options: [], reasons: [] }),
+    validate: async ({ appointments }) => {
+      const a08 = appointments.find((item) => item.participant_id === 'P001' && item.visit_id === 'S' && item.activity_id === 'A08')
+      if (a08 && a08.start.startsWith('2027-02-02')) {
+        return {
+          valid: false,
+          violations: [{ rule: 'R04', participant_id: 'P001', resource_id: null, task: 'P001:S:A08' }],
+        }
+      }
+      return { valid: true, violations: [] }
+    },
+  }
+  const distDir = join(parent, 'dist')
+  const serverWithEngine = createDemoServer({ mock: createMockApi({ planner }), distDir, planner })
+  await new Promise<void>((resolve) => serverWithEngine.listen(0, '127.0.0.1', resolve))
+  const engineBase = `http://127.0.0.1:${(serverWithEngine.address() as AddressInfo).port}`
+
+  try {
+    const loginRes = await fetch(`${engineBase}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ user_id: 'coordinacio' }),
+    })
+    const cookie = loginRes.headers.get('set-cookie')!.split(';')[0]!
+    const agenda = (await (await fetch(`${engineBase}/api/agenda`, { headers: { cookie } })).json()) as AgendaResponse
+    const a08 = agenda.appointments.find((item) => item.participant_id === 'P001' && item.visit_id === 'S' && item.activity_id === 'A08')!
+
+    // Posar A08 el 2 de febrer (abans de l'informe de RM) -> R04 rebutjat
+    const badMove = {
+      appointment_id: a08.id,
+      start: '2027-02-02T11:30',
+      resource_ids: ['NEU01', 'CON01'],
+      agenda_version: agenda.agenda_version,
+    }
+    const checkBad = (await (
+      await fetch(`${engineBase}/api/appointments/check-move`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie },
+        body: JSON.stringify(badMove),
+      })
+    ).json()) as MoveCheck
+    expect(checkBad.allowed).toBe(false)
+    expect(checkBad.checks.some((item) => item.rule === 'R04' && !item.ok)).toBe(true)
+
+    const moveBad = await fetch(`${engineBase}/api/appointments/move`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie },
+      body: JSON.stringify({ ...badMove, reason: 'Intent invàlid' }),
+    })
+    expect(moveBad.status).toBe(422)
+
+    // Un forat vàlid s'accepta amb les 12 regles (R01..R12)
+    const goodMove = {
+      appointment_id: a08.id,
+      start: a08.start.slice(0, 11) + '11:30',
+      resource_ids: ['NEU02', 'CON02'],
+      agenda_version: agenda.agenda_version,
+    }
+    const checkGood = (await (
+      await fetch(`${engineBase}/api/appointments/check-move`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', cookie },
+        body: JSON.stringify(goodMove),
+      })
+    ).json()) as MoveCheck
+    expect(checkGood.allowed).toBe(true)
+    expect(checkGood.checks).toHaveLength(12)
+    expect(checkGood.checks.every((item) => item.ok)).toBe(true)
+  } finally {
+    serverWithEngine.closeAllConnections()
+    await new Promise((resolve) => serverWithEngine.close(resolve))
+  }
+})
+
+it('sense motor, check-move manté la comprovació bàsica R07', async () => {
+  const cookie = await login('coordinacio')
+  const agenda = (await get('/api/agenda', cookie)) as AgendaResponse
+  const a08 = agenda.appointments.find((item) => item.participant_id === 'P001' && item.visit_id === 'S' && item.activity_id === 'A08')!
+  const check = (await (
+    await post(
+      '/api/appointments/check-move',
+      {
+        appointment_id: a08.id,
+        start: '2027-02-02T11:30',
+        resource_ids: ['NEU01', 'CON01'],
+        agenda_version: agenda.agenda_version,
+      },
+      cookie,
+    )
+  ).json()) as MoveCheck
+  expect(check.checks.map((item) => item.rule)).toEqual(['R07'])
 })

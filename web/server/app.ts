@@ -6,8 +6,29 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
+import type { MoveCheck, MoveRequest, RuleCheck, RuleId } from '@/api/contract'
 import { dispatchText, isApiPath, type ApiCall } from '@/mocks/routes'
 import type { Identity, MockApi } from '@/mocks/state'
+import type { HttpPlanner, ValidateViolation } from './planner'
+
+const ALL_HARD_RULES: readonly RuleId[] = Array.from({ length: 12 }, (_, i) => `R${String(i + 1).padStart(2, '0')}`)
+
+const RULE_MESSAGES: Record<string, string> = {
+  R01: 'El consentiment informat ha d’anar abans que la resta de proves.',
+  R02: 'Fora de la finestra de dies permesa pel protocol.',
+  R03: 'No respecta l’ordre obligatori de proves dins la visita.',
+  R04: 'Falten informes previs de selecció (RM, PET o analítica) abans d’aquesta prova.',
+  R05: 'Falta l’informe de la RM de seguretat o l’ordre obligatori de seguiment.',
+  R06: 'No compleix les condicions del PET tau (dia diferent del PET amiloide i elegibilitat).',
+  R07: 'Conflicte de disponibilitat, solapament o marge de 10 minuts en un recurs.',
+  R08: 'No respecta el descans, el trasllat entre edificis o el màxim diari del participant.',
+  R09: 'Fora de l’horari disponible del participant o de l’acompanyant.',
+  R10: 'No es pot moure una cita ja completada o restringida.',
+  R11: 'Falta una prova obligatòria del protocol.',
+  R12: 'Una visita no pot començar abans de tancar l’anterior.',
+}
+
+const violationKey = (v: ValidateViolation) => `${v.rule}|${v.participant_id ?? ''}|${v.resource_id ?? ''}|${v.task ?? ''}`
 
 const MAX_BODY = 1024 * 1024
 
@@ -65,10 +86,69 @@ function fileIn(distDir: string, pathname: string): string | null {
   }
 }
 
-export function createDemoServer({ mock, distDir }: { mock: MockApi; distDir: string }): Server {
+export function createDemoServer({
+  mock,
+  distDir,
+  planner,
+}: {
+  mock: MockApi
+  distDir: string
+  planner?: HttpPlanner
+}): Server {
   const root = resolve(distDir)
   const web: Side = { cookie: 'ruta-web', identity: 'userId', sessions: new Map() }
   const portal: Side = { cookie: 'ruta-portal', identity: 'portalId', sessions: new Map() }
+
+  const validateManualMove = async (identity: Identity, body: MoveRequest, baseCheck: MoveCheck): Promise<MoveCheck> => {
+    if (!planner) return baseCheck
+    let payload: ReturnType<MockApi['buildMoveValidation']>
+    try {
+      payload = mock.runAs(identity, () => mock.buildMoveValidation(body)).result
+    } catch {
+      return baseCheck
+    }
+
+    try {
+      const [baseline, proposed] = await Promise.all([
+        planner.validate(payload.current),
+        planner.validate(payload.proposed),
+      ])
+      const existing = new Set(baseline.violations.map(violationKey))
+      const added = proposed.violations.filter((item) => !existing.has(violationKey(item)))
+
+      if (added.length === 0) {
+        if (!baseCheck.allowed) return baseCheck
+        return {
+          ...baseCheck,
+          allowed: true,
+          checks: ALL_HARD_RULES.map((rule): RuleCheck => ({ rule, ok: true, message: null })),
+        }
+      }
+
+      const existingChecks = baseCheck.checks.filter((item) => !item.ok)
+      const seenRules = new Set(existingChecks.map((item) => item.rule))
+      const extraChecks: RuleCheck[] = []
+      const extraPeople = new Set(baseCheck.affected_participants)
+      for (const violation of added) {
+        if (violation.participant_id) extraPeople.add(violation.participant_id)
+        if (seenRules.has(violation.rule)) continue
+        seenRules.add(violation.rule)
+        extraChecks.push({
+          rule: violation.rule,
+          ok: false,
+          message: RULE_MESSAGES[violation.rule] ?? 'Incompleix una regla del protocol.',
+        })
+      }
+      return {
+        allowed: false,
+        checks: [...existingChecks, ...extraChecks],
+        affected_participants: [...extraPeople],
+      }
+    } catch (error: unknown) {
+      console.error('[motor] Error en validar el moviment manual; es mantenen les comprovacions locals.', error)
+      return baseCheck
+    }
+  }
 
   const answerApi = async (request: IncomingMessage, response: ServerResponse, url: URL) => {
     const text = await readBody(request)
@@ -79,9 +159,45 @@ export function createDemoServer({ mock, distDir }: { mock: MockApi; distDir: st
     const side = url.pathname.startsWith('/api/portal/') ? portal : web
     const token = readCookie(request, side.cookie)
     const before = (token && side.sessions.get(token)) || null
-    const { result, identity } = mock.runAs({ userId: null, portalId: null, [side.identity]: before }, () =>
+    const requestIdentity: Identity = { userId: null, portalId: null, [side.identity]: before }
+
+    if (planner && request.method === 'POST' && url.pathname === '/api/appointments/move') {
+      let parsed: (MoveRequest & { reason?: string }) | null
+      try {
+        parsed = text ? (JSON.parse(text) as MoveRequest & { reason?: string }) : null
+      } catch {
+        parsed = null
+      }
+      if (parsed) {
+        const precheck = mock.runAs(requestIdentity, () =>
+          dispatchText(mock, { method: 'POST', url: new URL('/api/appointments/check-move', url) }, text),
+        ).result
+        if (precheck.status === 200) {
+          const validated = await validateManualMove(requestIdentity, parsed, precheck.body as MoveCheck)
+          if (!validated.allowed) {
+            const firstFail = validated.checks.find((item) => !item.ok)
+            const msg = firstFail ? `${firstFail.rule}: ${firstFail.message}` : 'La cita no compleix les regles del protocol.'
+            sendJson(response, 422, { code: 'invalid', message: msg })
+            return
+          }
+        }
+      }
+    }
+
+    const { result, identity } = mock.runAs(requestIdentity, () =>
       dispatchText(mock, { method: request.method as ApiCall['method'], url }, text),
     )
+
+    if (planner && request.method === 'POST' && url.pathname === '/api/appointments/check-move' && result.status === 200) {
+      try {
+        const parsed = text ? (JSON.parse(text) as MoveRequest) : null
+        if (parsed) {
+          result.body = await validateManualMove(requestIdentity, parsed, result.body as MoveCheck)
+        }
+      } catch {
+        // Si no es pot llegir el cos, es manté el resultat base.
+      }
+    }
     const after = identity[side.identity]
     if (after !== before) {
       const known = token !== undefined && side.sessions.has(token)

@@ -157,6 +157,7 @@ function MoveForm({ item, resources, agendaVersion, onMoved }: Omit<MoveDialogPr
 
 function CheckResult({ check }: { check: MoveCheck }) {
   const failed = check.checks.filter((item) => !item.ok)
+  const fullProtocol = check.checks.some((item) => item.rule !== 'R07')
   return (
     <>
       {check.allowed ? (
@@ -172,7 +173,7 @@ function CheckResult({ check }: { check: MoveCheck }) {
         </ul>
       )}
       <p className="mt-2 text-small text-ink-soft">
-        {text.affected(check.affected_participants)} {IS_DEMO && text.example}
+        {text.affected(check.affected_participants)} {IS_DEMO && !fullProtocol && text.example}
       </p>
     </>
   )
