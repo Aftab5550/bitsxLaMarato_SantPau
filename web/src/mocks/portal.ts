@@ -1,10 +1,17 @@
 /** Part del participant i la família de l'API simulada. Les cites, els imprevistos i el registre són a `state.ts`. */
-import type { ActivityGuide, Appointment, AuditEntry, ISODate, ISODateTime, Participant } from '@/api/contract'
 import type {
-  PortalAgenda, PortalPermission, PortalSession, PortalStep, PortalVisit, PortalVisitState, PortalVisitSummary,
+  ActivityGuide, Alternative, Appointment, AuditEntry, Incident, ISODate, ISODateTime, Participant,
+} from '@/api/contract'
+import type {
+  NewPortalRequest, PortalAgenda, PortalNotice, PortalPermission, PortalRequest, PortalSession, PortalStep, PortalVisit,
+  PortalVisitState, PortalVisitSummary, RequestKind, RequestPreferences, RequestReason,
 } from '@/api/portal-contract'
-import { addMinutes, dayOf, formatDayLong } from '@/lib/dates'
+import {
+  addDays, addMinutes, dayOf, daysBetween, formatDayLong, formatOfDay, formatTime, isoWeekday, weekdayName,
+} from '@/lib/dates'
+import { formatList } from '@/lib/text'
 import portalJson from './data/portal.json'
+import requestW4Json from './data/request-w4.json'
 import { invalid, MockApiError, notFound } from './errors'
 import type { Data } from './state'
 
@@ -25,12 +32,70 @@ const ALL_PERMISSIONS: PortalPermission[] = ['view_agenda', 'receive_reminders',
 const ARRIVE_BEFORE_MIN = 15
 const WITH_COMPANION = 'Ha de venir amb el seu acompanyant.'
 
+const NOTE_MAX = 500
+const PARTS: RequestPreferences['part'][] = ['early', 'late', 'any']
+
+const KIND_TITLE: Record<RequestKind, string> = {
+  change_day: 'canviar la visita', change_time: 'canviar l’hora de la visita', cancel: 'anul·lar la visita',
+}
+const REASON_TEXT: Record<RequestReason, string> = {
+  ill: 'es troba malament', other_appointment: 'té una altra cita', companion: 'l’acompanyant no pot venir', other: 'un altre motiu',
+}
+const PART_TEXT: Record<RequestPreferences['part'], string> = {
+  early: ', abans de les 11.00', late: ', després de les 11.00', any: '',
+}
+
+/** Com surt la petició al Centre de control. La nota es llegeix dins de l'imprevist. */
+export const describeRequest = (participantId: string, request: NewPortalRequest) => {
+  const { weekdays, part } = request.preferences ?? { weekdays: [], part: 'any' as const }
+  const days = weekdays.length > 0 ? formatList(weekdays.map(weekdayName)) : 'qualsevol dia'
+  const asks = request.preferences && (weekdays.length > 0 || part !== 'any')
+  return {
+    title: `${participantId} demana ${KIND_TITLE[request.kind]} ${formatOfDay(request.visit_date)}`,
+    detail: `Motiu: ${REASON_TEXT[request.reason]}.${asks ? ` Li va bé ${days}${PART_TEXT[part]}.` : ''}`,
+  }
+}
+
+/**
+ * Les alternatives que el motor va calcular per a la setmana 4 de P001, si la petició és aquesta i les cites
+ * segueixen a l'hora de partida. Per a qualsevol altra petició no n'hi ha cap.
+ */
+export const requestAlternatives = (request: PortalRequest, appointments: readonly Appointment[]): Alternative[] => {
+  if (request.kind !== 'change_day') return []
+  const weekdays = request.preferences?.weekdays ?? []
+  return (structuredClone(requestW4Json) as Alternative[]).flatMap((alternative) => {
+    const current = alternative.changes.map((change) =>
+      appointments.find(
+        (item) =>
+          item.participant_id === change.participant_id && item.visit_id === change.visit_id &&
+          item.activity_id === change.activity_id && item.start === change.before.start && item.change_requested,
+      ),
+    )
+    const [first] = alternative.changes
+    const fits = weekdays.length === 0 || weekdays.includes(isoWeekday(first!.after.start))
+    if (!fits || dayOf(first!.before.start) !== request.visit_date || current.includes(undefined)) return []
+    const confirmed = current.map((item) => Boolean(item?.participant_confirmed))
+    return [{
+      ...alternative,
+      metrics: { ...alternative.metrics, confirmed_moved: confirmed.filter(Boolean).length },
+      changes: alternative.changes.map((change, index) => ({ ...change, was_confirmed: confirmed[index]! })),
+    }]
+  })
+}
+
+type StoredNotice = Omit<PortalNotice, 'read' | 'sms'> & { participant_id: string }
+
 const initialState = () => ({
   // El participant ho pot fer tot amb les seves dades: a les dades només hi ha els permisos dels familiars.
   accounts: structuredClone(portalJson.accounts).map(
     (account) => ({ permissions: [...ALL_PERMISSIONS], ...account }) as Account,
   ),
   access_log: [] as AccessEntry[],
+  /** La darrera, primer. Els recordatoris no hi són: es calculen en llegir-los. */
+  notices: [] as StoredNotice[],
+  /** Avisos llegits per cada compte */
+  read: new Map<string, Set<string>>(),
+  sequence: 0,
 })
 
 /** El que necessita de la resta de l'API simulada. */
@@ -38,9 +103,11 @@ export interface PortalContext {
   now: ISODateTime
   accountId: () => string | null
   setAccountId: (id: string | null) => void
-  data: () => Pick<Data, 'agenda' | 'participants' | 'studies'>
+  data: () => Pick<Data, 'agenda' | 'incidents' | 'participants' | 'studies'>
   log: (entry: Pick<AuditEntry, 'action' | 'title' | 'detail'> & Partial<AuditEntry>) => void
   updateAppointment: (id: string, change: (appointment: Appointment) => void) => void
+  /** Obre l'imprevist que coordinació ha de decidir. */
+  openRequest: (participantId: string, request: PortalRequest, appointments: Appointment[]) => Incident
 }
 
 export function createPortalApi(context: PortalContext) {
@@ -123,6 +190,19 @@ export function createPortalApi(context: PortalContext) {
   const buildingOf = (item: Appointment): 'A' | 'B' =>
     context.data().agenda.resources.find((resource) => item.resource_ids.includes(resource.id))!.building
 
+  const requestsOf = ({ participant_id }: Account): PortalRequest[] =>
+    context.data().incidents
+      .filter((item) => item.affected_participants.includes(participant_id))
+      .flatMap((item) => item.request ?? [])
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+
+  const isOpen = ({ status }: PortalRequest) => status === 'sent' || status === 'in_review'
+
+  const requestOn = (who: Account, date: ISODate): PortalRequest | null => {
+    const own = requestsOf(who).filter((item) => item.visit_date === date)
+    return own.find(isOpen) ?? own.at(0) ?? null
+  }
+
   const summaryOf = (who: Account, date: ISODate): PortalVisitSummary => {
     const items = dayAppointments(who, date)
     const first = items[0]!
@@ -131,6 +211,7 @@ export function createPortalApi(context: PortalContext) {
     )
     const days = [...new Set(sameVisit.map((item) => dayOf(item.start)))]
     const state = stateOf(items)
+    const request = requestOn(who, date)
     const manages = who.permissions.includes('manage_appointments') && first.start > now
     return {
       date,
@@ -142,7 +223,7 @@ export function createPortalApi(context: PortalContext) {
       buildings: [...new Set(items.map(buildingOf))],
       state,
       can_confirm: manages && state === 'to_confirm',
-      can_request: manages && ['to_confirm', 'confirmed', 'under_review'].includes(state),
+      can_request: manages && !(request && isOpen(request)) && ['to_confirm', 'confirmed', 'under_review'].includes(state),
     }
   }
 
@@ -169,7 +250,7 @@ export function createPortalApi(context: PortalContext) {
         }),
       ),
       confirmed: summary.state === 'confirmed' ? items[0]!.participant_confirmed! : null,
-      request: null,
+      request: requestOn(who, date),
     })
   }
 
@@ -216,11 +297,118 @@ export function createPortalApi(context: PortalContext) {
     return setConfirmed(who, date, null)
   }
 
+  // ---------- Peticions ----------
+
+  const requests = (): PortalRequest[] => structuredClone(requestsOf(require('view_agenda')))
+
+  const readPreferences = (value: unknown): RequestPreferences => {
+    const { weekdays, part } = (value ?? {}) as Partial<RequestPreferences>
+    const valid = Array.isArray(weekdays) && weekdays.every((day) => Number.isInteger(day) && day >= 1 && day <= 7)
+    if (!valid || !part || !PARTS.includes(part)) throw invalid('Cal dir quins dies i hores li van bé.')
+    return { weekdays: [...new Set(weekdays)].sort((a, b) => a - b), part }
+  }
+
+  const readRequest = (body: unknown): NewPortalRequest => {
+    const { visit_date, kind, reason, note, preferences } = (body ?? {}) as Partial<NewPortalRequest>
+    if (typeof visit_date !== 'string') throw invalid('Cal dir quina visita és.')
+    if (!kind || !Object.hasOwn(KIND_TITLE, kind)) throw invalid('Cal dir què necessita.')
+    if (!reason || !Object.hasOwn(REASON_TEXT, reason)) throw invalid('Cal dir el motiu.')
+    if (typeof note !== 'string' || note.length > NOTE_MAX) throw invalid(`La nota pot tenir fins a ${NOTE_MAX} lletres.`)
+    return {
+      visit_date, kind, reason, note: note.trim(), preferences: kind === 'cancel' ? null : readPreferences(preferences),
+    }
+  }
+
+  /** Les cites es mantenen i `agenda_version` no puja: encara no ha canviat res. */
+  const createRequest = (body: NewPortalRequest): PortalRequest => {
+    const who = require('manage_appointments')
+    const asked = readRequest(body)
+    const visit = visitOf(who, asked.visit_date)
+    if (visit.request && isOpen(visit.request)) {
+      throw new MockApiError(409, 'already_decided', 'Ja ha demanat un canvi per a aquesta visita.')
+    }
+    if (!visit.can_request) throw invalid('Aquesta visita ja no es pot canviar.')
+    state.sequence += 1
+    const request: PortalRequest = {
+      ...asked, id: `REQ-${state.sequence}`, created_at: now, created_by: who.label, status: 'sent', new_date: null, answer: null,
+    }
+    const incident = context.openRequest(who.participant_id, request, dayAppointments(who, asked.visit_date))
+    record({
+      action: 'change_requested', title: incident.title, detail: incident.detail, validation: 'pending', incident_id: incident.id,
+    })
+    return structuredClone(request)
+  }
+
+  // ---------- Avisos ----------
+
+  const notify = (participantId: string, notice: Pick<StoredNotice, 'kind' | 'visit_date'> & Partial<StoredNotice>) => {
+    state.sequence += 1
+    state.notices.unshift({
+      id: `AV-${state.sequence}`, at: now, participant_id: participantId, previous_date: null, detail: null, ...notice,
+    })
+  }
+
+  /** Un avís per dia que canvia, encara que coordinació mogui les proves d'una en una. */
+  const notifyMoved = (participantId: string, from: ISODateTime, to: ISODateTime) => {
+    const [previous_date, visit_date] = [dayOf(from), dayOf(to)]
+    state.notices = state.notices.filter(
+      (item) =>
+        !(item.kind === 'moved' && item.participant_id === participantId &&
+          item.visit_date === visit_date && item.previous_date === previous_date),
+    )
+    notify(participantId, { kind: 'moved', visit_date, previous_date })
+  }
+
+  /** Un per visita: la vigília, o de 2 a 7 dies abans. */
+  const reminders = (who: Account): Omit<StoredNotice, 'participant_id'>[] =>
+    [...new Set(appointmentsOf(who).map((item) => dayOf(item.start)))].flatMap((date) => {
+      const days = daysBetween(now, date)
+      if (days < 1 || days > 7 || stateOf(dayAppointments(who, date)) === 'cancelled') return []
+      const before = days === 1 ? 1 : 7
+      return [{
+        id: `REM-${date}-${before}`, at: `${addDays(date, -before)}T09:00`, kind: 'reminder' as const,
+        visit_date: date, previous_date: null, detail: arrivalText(who, date),
+      }]
+    })
+
+  const arrivalText = (who: Account, date: ISODate) => `Ha d’arribar a les ${formatTime(summaryOf(who, date).arrival)}.`
+
+  const notices = (): PortalNotice[] => {
+    const who = account()
+    const read = state.read.get(who.id)
+    const isLiveDay = (date: ISODate) => dayAppointments(who, date).some((item) => item.status !== 'cancelled')
+    const team = state.notices
+      .filter((item) => item.participant_id === who.participant_id)
+      // Si la visita s'ha tornat a moure, la data de l'avís antic ja no val.
+      .filter((item) => item.kind !== 'moved' || isLiveDay(item.visit_date!))
+      .map(({ id, at, kind, visit_date, previous_date, detail }) => ({
+        id, at, kind, visit_date, previous_date,
+        detail: kind === 'moved' ? arrivalText(who, visit_date!) : detail,
+      }))
+    return [
+      ...(who.permissions.includes('view_agenda') ? team : []),
+      ...(who.permissions.includes('receive_reminders') ? reminders(who) : []),
+    ]
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .map((item) => ({
+        ...item,
+        read: read?.has(item.id) ?? false,
+        sms: item.kind === 'reminder' && stateOf(dayAppointments(who, item.visit_date!)) === 'to_confirm',
+      }))
+  }
+
+  const readNotice = (id: string): PortalNotice => {
+    const { id: accountId } = account()
+    if (!notices().some((item) => item.id === id)) throw notFound('Aquest avís ja no existeix.')
+    state.read.set(accountId, new Set(state.read.get(accountId)).add(id))
+    return notices().find((item) => item.id === id)!
+  }
+
   const reset = () => {
     state = initialState()
   }
 
-  return { login, logout, session, visits, visit, confirm, unconfirm, reset }
+  return { login, logout, session, visits, visit, confirm, unconfirm, requests, createRequest, notices, readNotice, notify, notifyMoved, reset }
 }
 
 export type PortalApi = ReturnType<typeof createPortalApi>

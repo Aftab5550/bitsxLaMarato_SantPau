@@ -501,6 +501,19 @@
    }
   ],
   "decision": null,
+  "request": {
+   "id": "REQ-P002",
+   "visit_date": "2027-02-03",
+   "kind": "cancel",
+   "reason": "other_appointment",
+   "note": "",
+   "preferences": null,
+   "created_at": "2027-02-01T08:40",
+   "created_by": "P002",
+   "status": "sent",
+   "new_date": null,
+   "answer": null
+  },
   "scenario": "E10",
   "id": "INC-P002",
   "type": "participant_request",

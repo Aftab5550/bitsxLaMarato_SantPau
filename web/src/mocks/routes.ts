@@ -1,4 +1,5 @@
 /** Rutes de l'API simulada, sense saber qui les serveix: MSW a `npm run dev` i les proves, o el servidor de demo. */
+import type { NewPortalRequest } from '@/api/portal-contract'
 import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
 import { MockApiError, type MockApi } from './state'
 
@@ -30,6 +31,8 @@ const routes: Routes = {
   'GET /api/incidents/:id': (mock, { params }) => mock.incident(params.id!),
   'POST /api/incidents/:id/approve': (mock, { params, body }) => mock.approve(params.id!, body as DecisionRequest),
   'POST /api/incidents/:id/reject': (mock, { params, body }) => mock.reject(params.id!, body as RejectRequest),
+  'POST /api/incidents/:id/confirm-cancellation': (mock, { params, body }) =>
+    mock.confirmCancellation(params.id!, body as RejectRequest),
   'POST /api/incidents/:id/recalculate': (mock, { params }) => mock.recalculate(params.id!),
   'POST /api/incidents/:id/remind': (mock, { params }) => mock.remind(params.id!),
   'POST /api/incidents/:id/actions': (mock, { params, body }) => mock.takeAction(params.id!, body as ActionRequest),
@@ -71,6 +74,10 @@ const routes: Routes = {
   'GET /api/portal/visits/:date': (mock, { params }) => mock.portal.visit(params.date!),
   'POST /api/portal/visits/:date/confirm': (mock, { params }) => mock.portal.confirm(params.date!),
   'DELETE /api/portal/visits/:date/confirm': (mock, { params }) => mock.portal.unconfirm(params.date!),
+  'GET /api/portal/requests': (mock) => mock.portal.requests(),
+  'POST /api/portal/requests': (mock, { body }) => mock.portal.createRequest(body as NewPortalRequest),
+  'GET /api/portal/notices': (mock) => mock.portal.notices(),
+  'POST /api/portal/notices/:id/read': (mock, { params }) => mock.portal.readNotice(params.id!),
 
   'GET /api/audit?from&study_id&participant_id&actor': (mock, { query }) => mock.audit(query),
 

@@ -44,12 +44,55 @@ export interface PortalStep { start: ISODateTime; end: ISODateTime; building: 'A
 export interface PortalVisit extends PortalVisitSummary {
   steps: PortalStep[]
   confirmed: { by: string; at: ISODateTime } | null
-  request: null
+  /** La darrera petició sobre aquest dia */
+  request: PortalRequest | null
 }
 export interface PortalAgenda {
   /** On és dins de l'estudi: la visita de la propera data pendent. */
   stage: { position: number; total: number; name: string } | null
   visits: PortalVisitSummary[]
+}
+
+// ---------- Peticions ----------
+export type RequestKind = 'change_day' | 'change_time' | 'cancel'
+export type RequestReason = 'ill' | 'other_appointment' | 'companion' | 'other'
+export interface RequestPreferences {
+  /** 1 = dilluns. Buit: qualsevol dia. */
+  weekdays: number[]
+  /** Abans o després de les 11.00 */
+  part: 'early' | 'late' | 'any'
+}
+/** Es demana per dia de visita sencer. Les cites no es mouen fins que l'equip ho decideix. */
+export interface NewPortalRequest {
+  visit_date: ISODate
+  kind: RequestKind
+  reason: RequestReason
+  note: string
+  /** null només en una anul·lació */
+  preferences: RequestPreferences | null
+}
+export interface PortalRequest extends NewPortalRequest {
+  id: string
+  created_at: ISODateTime
+  created_by: string
+  status: 'sent' | 'in_review' | 'moved' | 'cancelled' | 'rejected'
+  new_date: ISODate | null
+  /** Motiu del rebuig, escrit per l'equip per al participant */
+  answer: string | null
+}
+
+// ---------- Avisos ----------
+export interface PortalNotice {
+  id: string
+  at: ISODateTime
+  /** Per compte: el familiar i el participant no comparteixen els llegits. */
+  read: boolean
+  /** També s'enviaria per SMS. A la demo no se n'envia cap. */
+  sms: boolean
+  kind: 'reminder' | 'moved' | 'cancelled' | 'request_rejected' | 'question_answered' | 'diary_reviewed'
+  visit_date: ISODate | null
+  previous_date: ISODate | null
+  detail: string | null
 }
 
 // ---------- Endpoints ----------
@@ -62,4 +105,9 @@ export interface PortalEndpoints {
   'GET /api/portal/visits/:date': { res: PortalVisit }
   'POST /api/portal/visits/:date/confirm': { res: PortalVisit } // 422 si no està per confirmar
   'DELETE /api/portal/visits/:date/confirm': { res: PortalVisit }
+
+  'GET /api/portal/requests': { res: PortalRequest[] }
+  'POST /api/portal/requests': { body: NewPortalRequest; res: PortalRequest } // 409 already_decided si ja n'hi ha una d'oberta
+  'GET /api/portal/notices': { res: PortalNotice[] }
+  'POST /api/portal/notices/:id/read': { res: PortalNotice }
 }

@@ -135,12 +135,18 @@ export function formatWeekday(iso: ISODate | ISODateTime): string {
   return WEEKDAYS_SHORT[toUTC(iso).getUTCDay()]!
 }
 
+// "u" i "onze" comencen per vocal: porten apòstrof.
+const elidesDay = (iso: ISODate | ISODateTime) => [1, 11].includes(toUTC(iso).getUTCDate())
+
+/** del 3 de febrer, de l’11 de març */
+export function formatOfDay(iso: ISODate | ISODateTime): string {
+  return `${elidesDay(iso) ? 'de l’' : 'del '}${formatDayMonth(iso)}`
+}
+
 /** del 21 al 25 de febrer, de l’1 al 5 de febrer, del 28 de febrer al 3 de març */
 export function formatDayRange(from: ISODate, to: ISODate): string {
-  // "u" i "onze" comencen per vocal: porten apòstrof.
-  const elides = (iso: ISODate) => [1, 11].includes(toUTC(iso).getUTCDate())
   const start = from.slice(0, 7) === to.slice(0, 7) ? String(toUTC(from).getUTCDate()) : formatDayMonth(from)
-  return `${elides(from) ? 'de l’' : 'del '}${start} ${elides(to) ? 'a l’' : 'al '}${formatDayMonth(to)}`
+  return `${elidesDay(from) ? 'de l’' : 'del '}${start} ${elidesDay(to) ? 'a l’' : 'al '}${formatDayMonth(to)}`
 }
 
 /** Dt. 2, 9.00 */

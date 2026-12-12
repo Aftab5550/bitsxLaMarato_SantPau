@@ -9,7 +9,7 @@
  * - La web NO calcula validesa: pinta el que diuen `checks`, `conflict` i `cause`.
  */
 
-import type { PortalEndpoints } from './portal-contract'
+import type { PortalEndpoints, PortalRequest } from './portal-contract'
 
 export type ISODate = string
 export type ISODateTime = string
@@ -226,6 +226,8 @@ export interface Incident extends IncidentSummary {
   suggested_actions: SuggestedAction[]
   taken_actions: TakenAction[]
   decision: { by: string; at: ISODateTime; alternative_id: string | null; reason: string } | null
+  /** El que ha demanat el participant. Només a participant_request. */
+  request?: PortalRequest | null
 }
 
 export interface DecisionRequest { alternative_id: string; reason: string; agenda_version: number }
@@ -370,6 +372,8 @@ export interface Endpoints extends PortalEndpoints {
   'GET /api/incidents/:id': { res: Incident }
   'POST /api/incidents/:id/approve': { body: DecisionRequest; res: Incident } // 409 agenda_changed o already_decided
   'POST /api/incidents/:id/reject': { body: RejectRequest; res: Incident }
+  /** Anul·la les cites de la petició. 422 si el participant no ho ha demanat. */
+  'POST /api/incidents/:id/confirm-cancellation': { body: RejectRequest; res: Incident }
   'POST /api/incidents/:id/recalculate': { res: Incident } // torna status = calculating
   'POST /api/incidents/:id/remind': { res: IncidentSummary }
   'POST /api/incidents/:id/actions': { body: ActionRequest; res: Incident } // 422 si no és una acció suggerida i aplicable

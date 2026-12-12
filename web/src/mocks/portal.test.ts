@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import type { Alternative } from '@/api/contract'
+import type { NewPortalRequest } from '@/api/portal-contract'
+import { addMinutes, daysBetween, isoWeekday, minutesBetween } from '@/lib/dates'
 import portalJson from './data/portal.json'
+import requestW4 from './data/request-w4.json'
 import { dispatch, type ApiCall } from './routes'
-import { createMockApi, MockApiError, type MockApi } from './state'
+import { CALCULATING_MS, createMockApi, MockApiError, type MockApi } from './state'
 
 const password = portalJson.password
 const portalAs = (portalId: string) => createMockApi({ portalId }).portal
@@ -203,4 +208,391 @@ it('un estudi importat conserva la seva guia, i se’n comprova la forma', () =>
   expect(read(undefined).study.participant_guide).toBeUndefined()
   expect(read({ Z: guide }).errors.map((error) => error.path)).toContain('participant_guide.Z')
   expect(read({ A: { name: 'Test' } }).errors.map((error) => error.path)).toContain('participant_guide.A')
+})
+
+// ---------- Peticions, anul·lacions i avisos ----------
+
+const W4 = '2027-03-11'
+const newRequest = (change: Partial<NewPortalRequest> = {}): NewPortalRequest => ({
+  visit_date: W4, kind: 'change_day', reason: 'other_appointment', note: '', preferences: { weekdays: [], part: 'any' }, ...change,
+})
+const REASON = 'Li va bé el dia nou'
+const requestIncident = (mock: MockApi) => mock.incidents().find((item) => item.title.startsWith('P001 demana'))!
+const approve = (mock: MockApi, id: string, alternative_id = 'ALT-A') =>
+  mock.approve(id, { alternative_id, reason: REASON, agenda_version: mock.session().agenda_version })
+const asPortal = <T>(mock: MockApi, portalId: string, work: () => T): T =>
+  mock.runAs({ userId: null, portalId }, work).result
+
+describe('alternatives de la setmana 4', () => {
+  // Comprovació a part, amb les dades oficials: no fa servir cap regla de l'API simulada.
+  const table = (file: string) => {
+    // trim també treu la marca BOM del principi.
+    const [head, ...rows] = readFileSync(`../data/neuro_ruta_02/${file}`, 'utf8').trim().split(/\r?\n/)
+    const names = head!.split(',')
+    return rows.map((row) => Object.fromEntries(row.split(',').map((value, index) => [names[index]!, value])))
+  }
+  const alternatives = requestW4 as Alternative[]
+
+  it('caben a l’agenda i compleixen finestra, ordre, trasllat, marge i màxim diari', () => {
+    const { appointments } = createMockApi({ userId: 'coordinacio' }).agenda({ from: '2027-01-01', to: '2027-12-31' })
+    const calendar = table('calendaris_2027.csv')
+    const resources = table('recursos.csv')
+    const activities = table('activitats.csv')
+    const me = table('participants.csv').find((item) => item.participant_id === 'P001')!
+    const d0 = appointments.find((item) => item.id === 'P001-B-A09')!.start
+    const window = table('visites.csv').find((item) => item.visit_id === 'W4')!
+
+    expect(alternatives.map((item) => [item.priority, item.changes[0]!.after.start])).toEqual([
+      ['earliest', '2027-03-15T08:30'], ['more_notice', '2027-03-16T08:05'],
+    ])
+    for (const { changes, checks, validated } of alternatives) {
+      expect(validated).toBe(true)
+      expect(checks.map((check) => check.rule)).toEqual(Array.from({ length: 12 }, (_, n) => `R${String(n + 1).padStart(2, '0')}`))
+      expect(checks.every((check) => check.ok)).toBe(true)
+      // Les proves obligatòries, en ordre i amb 5 minuts de trasllat dins l'edifici A.
+      expect(changes.map((change) => change.activity_id)).toEqual(['A03', 'A02', 'A08', 'A09', 'A10'])
+      changes.slice(1).forEach((change, index) => {
+        expect(minutesBetween(changes[index]!.after.end, change.after.start)).toBeGreaterThanOrEqual(5)
+      })
+      const active = changes.reduce((total, { after }) => total + minutesBetween(after.start, after.end), 0)
+      expect(active).toBeLessThanOrEqual(Number(me.max_min_actius_dia))
+
+      for (const { activity_id, after, before } of changes) {
+        const date = after.start.slice(0, 10)
+        const offset = daysBetween(d0, after.start)
+        expect(offset).toBeGreaterThanOrEqual(Number(window.dia_min))
+        expect(offset).toBeLessThanOrEqual(Number(window.dia_max))
+        const activity = activities.find((item) => item.activity_id === activity_id)!
+        expect(minutesBetween(after.start, after.end)).toBe(Number(activity.durada_min))
+        const free = table('disponibilitat_participants.csv').some(
+          (item) =>
+            item.participant_id === 'P001' && Number(item.dia_setmana_iso) === isoWeekday(after.start) &&
+            `${date}T${item.inici}` <= after.start && after.end <= `${date}T${item.fi}`,
+        )
+        expect(free).toBe(true)
+
+        const groups = after.resource_ids.map((id) => resources.find((item) => item.resource_id === id)!.group_id)
+        expect(groups.join(';')).toBe(activity.grups_simultanis)
+        const busyUntil = addMinutes(after.end, 10)
+        for (const id of after.resource_ids) {
+          expect(
+            calendar.some(
+              (slot) =>
+                slot.resource_id === id && slot.status === 'FREE' &&
+                `${slot.data}T${slot.inici}` <= after.start && busyUntil <= `${slot.data}T${slot.fi}`,
+            ),
+          ).toBe(true)
+          // Les cinc cites es mouen juntes: entre elles també han de respectar el marge del recurs.
+          const others = [
+            ...appointments.filter((item) => !(item.participant_id === 'P001' && item.visit_id === 'W4')),
+            ...changes.filter((item) => item.activity_id !== activity_id).map((item) => item.after),
+          ].filter((item) => item.resource_ids.includes(id))
+          expect(others.filter((item) => item.start < busyUntil && after.start < addMinutes(item.end, 10))).toEqual([])
+        }
+        const current = appointments.find((item) => item.id === `P001-W4-${activity_id}`)!
+        expect(before).toEqual({ start: current.start, end: current.end, resource_ids: current.resource_ids })
+      }
+    }
+  })
+})
+
+describe('peticions', () => {
+  it('E10 sencer: confirma, demana, coordinació aprova i P001 rep la data nova', () => {
+    const mock = both('P001')
+    mock.portal.confirm(W4)
+    const sent = mock.portal.createRequest(newRequest({ reason: 'companion', note: ' Millor al matí ' }))
+    expect(sent).toMatchObject({
+      status: 'sent', created_by: 'P001', created_at: '2027-02-01T12:10', note: 'Millor al matí', new_date: null, answer: null,
+    })
+    expect(mock.portal.visit(W4)).toMatchObject({ state: 'change_requested', can_request: false, can_confirm: false, request: sent })
+    expect(mock.audit()[0]).toMatchObject({ action: 'change_requested', actor: 'P001', actor_kind: 'participant', validation: 'pending' })
+
+    const summary = requestIncident(mock)
+    expect(summary).toMatchObject({
+      type: 'participant_request', urgency: 'pending_validation', title: 'P001 demana canviar la visita de l’11 de març',
+      action: 'choose_alternative', affected_participants: ['P001'],
+    })
+    expect(mock.participant('P001').appointments.filter((item) => item.change_requested)).toHaveLength(5)
+    const incident = mock.incident(summary.id)
+    expect(incident.request).toEqual(sent)
+    expect(incident.alternatives.map((item) => item.id)).toEqual(['ALT-A', 'ALT-B'])
+    expect(incident.alternatives[0]!.metrics.confirmed_moved).toBe(5)
+    expect(incident.alternatives[0]!.changes.every((change) => change.was_confirmed)).toBe(true)
+
+    expect(approve(mock, summary.id).status).toBe('resolved')
+    expect(mock.portal.visit('2027-03-15')).toMatchObject({ state: 'to_confirm', can_confirm: true, confirmed: null, arrival: '2027-03-15T08:15' })
+    expect(failure(() => mock.portal.visit(W4)).status).toBe(404)
+    expect(mock.portal.requests()).toMatchObject([{ id: sent.id, status: 'moved', new_date: '2027-03-15' }])
+    expect(mock.portal.notices()[0]).toMatchObject({
+      kind: 'moved', visit_date: '2027-03-15', previous_date: W4, read: false, sms: false, detail: 'Ha d’arribar a les 8.15.',
+    })
+    expect(mock.portal.notices().filter((item) => item.kind === 'moved')).toHaveLength(1)
+    expect(mock.participant('P001').appointments.some((item) => item.change_requested)).toBe(false)
+    expect(mock.incidents().some((item) => item.id === summary.id)).toBe(false)
+    expect(mock.audit()[0]).toMatchObject({ action: 'alternative_approved', affects: ['P001'], impact: '5 cites mogudes: P001.' })
+    expect(mock.audit().find((item) => item.action === 'change_requested')!.validation).toBe('approved')
+    expect(mock.portal.confirm('2027-03-15').state).toBe('confirmed')
+  })
+
+  it('demanar un canvi no mou res ni fa caducar E01', () => {
+    const mock = both('P001')
+    const before = mock.agenda()
+    mock.portal.createRequest(newRequest())
+    const after = mock.agenda()
+    expect(after.agenda_version).toBe(before.agenda_version)
+    expect(after.appointments.map((item) => item.start)).toEqual(before.appointments.map((item) => item.start))
+    expect(approve(mock, 'INC-E01').status).toBe('resolved')
+  })
+
+  it('la segona petició de la mateixa visita rep 409', () => {
+    const mock = both('P001')
+    mock.portal.createRequest(newRequest())
+    expect(failure(() => mock.portal.createRequest(newRequest({ kind: 'cancel' })))).toMatchObject({ status: 409, code: 'already_decided' })
+    expect(mock.portal.requests()).toHaveLength(1)
+    // La de P002 ja ve oberta a les dades.
+    expect(failure(() => portalAs('P002').createRequest(newRequest({ visit_date: '2027-02-03' }))).status).toBe(409)
+  })
+
+  it('una visita en revisió es pot demanar de canviar un sol cop', () => {
+    const { portal } = both('P001')
+    portal.createRequest(newRequest({ visit_date: '2027-02-02' }))
+    expect(portal.visit('2027-02-02')).toMatchObject({ can_request: false, request: { status: 'sent' } })
+    expect(failure(() => portal.createRequest(newRequest({ visit_date: '2027-02-02' }))).status).toBe(409)
+  })
+
+  it('aprovar E01 abans fa caducar la petició, i recalcular recupera les dues alternatives', () => {
+    let time = 0
+    const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001', clock: () => time })
+    mock.portal.createRequest(newRequest())
+    const { id } = requestIncident(mock)
+    approve(mock, 'INC-E01')
+    expect(failure(() => approve(mock, id))).toMatchObject({ status: 409, code: 'agenda_changed' })
+    mock.recalculate(id)
+    time = CALCULATING_MS
+    expect(mock.incident(id)).toMatchObject({ status: 'pending_decision', action: 'choose_alternative' })
+    expect(mock.incident(id).alternatives).toHaveLength(2)
+    expect(approve(mock, id, 'ALT-B').status).toBe('resolved')
+    expect(mock.portal.visit('2027-03-16').state).toBe('to_confirm')
+  })
+
+  it('si només pot dimarts, queda una alternativa; si només pot divendres, cap', () => {
+    const offered = (weekdays: number[]) => {
+      const mock = both('P001')
+      mock.portal.createRequest(newRequest({ preferences: { weekdays, part: 'early' } }))
+      return mock.incident(requestIncident(mock).id)
+    }
+    expect(offered([2]).alternatives.map((item) => item.id)).toEqual(['ALT-B'])
+    const none = offered([5])
+    expect(none).toMatchObject({ status: 'pending_decision', alternatives: [], action: 'find_options' })
+    expect(none.suggested_actions).toMatchObject([{ kind: 'ask_participant', applicable: true, title: 'Contactar amb P001' }])
+  })
+
+  it('sense alternatives segueix oberta encara que es torni a calcular', () => {
+    let time = 0
+    const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001', clock: () => time })
+    mock.portal.createRequest(newRequest({ preferences: { weekdays: [5], part: 'any' } }))
+    const { id } = requestIncident(mock)
+    mock.recalculate(id)
+    time = CALCULATING_MS
+    expect(mock.incident(id).status).toBe('pending_decision')
+  })
+
+  it('quan coordinació se n’encarrega, el participant ho veu', () => {
+    const mock = both('P001')
+    mock.portal.createRequest(newRequest({ kind: 'change_time' }))
+    const incident = mock.incident(requestIncident(mock).id)
+    expect(incident.title).toBe('P001 demana canviar l’hora de la visita de l’11 de març')
+    expect(incident.alternatives).toEqual([])
+    mock.takeAction(incident.id, { kind: 'ask_participant', note: null })
+    expect(mock.portal.visit(W4).request!.status).toBe('in_review')
+  })
+
+  it('rebutjar avisa amb el motiu i deixa la visita on era', () => {
+    const mock = both('P001')
+    mock.portal.confirm(W4)
+    mock.portal.createRequest(newRequest())
+    mock.reject(requestIncident(mock).id, { reason: 'Cap altre dia lliure' })
+    expect(mock.portal.visit(W4)).toMatchObject({
+      state: 'to_confirm', can_request: true, request: { status: 'rejected', answer: 'Cap altre dia lliure', new_date: null },
+    })
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'request_rejected', visit_date: W4, detail: 'Cap altre dia lliure' })
+  })
+
+  it('moure a mà totes les cites tanca la petició, amb un sol avís', () => {
+    const mock = both('P001')
+    mock.portal.createRequest(newRequest())
+    const { id } = requestIncident(mock)
+    const { changes } = mock.incident(id).alternatives[0]!
+    for (const [index, change] of changes.entries()) {
+      expect(mock.portal.requests()[0]!.status).toBe('sent')
+      expect(mock.incidents().some((item) => item.id === id)).toBe(true)
+      mock.move({
+        appointment_id: `P001-W4-${change.activity_id}`, start: change.after.start, resource_ids: change.after.resource_ids,
+        agenda_version: mock.session().agenda_version, reason: `Pas ${index + 1}`,
+      })
+    }
+    expect(mock.portal.requests()[0]).toMatchObject({ status: 'moved', new_date: '2027-03-15' })
+    expect(mock.incident(id)).toMatchObject({ status: 'resolved', decision: { by: 'Coordinació', alternative_id: null, reason: 'Pas 5' } })
+    expect(mock.portal.notices().filter((item) => item.kind === 'moved')).toHaveLength(1)
+  })
+
+  it('una cita moguda a mà s’ha de tornar a confirmar', () => {
+    const mock = both('P001')
+    mock.portal.confirm(W4)
+    mock.move({
+      appointment_id: 'P001-W4-A10', start: '2027-03-11T12:30', resource_ids: ['NEU01', 'CON02'],
+      agenda_version: mock.session().agenda_version, reason: REASON,
+    })
+    expect(mock.portal.visit(W4).state).toBe('to_confirm')
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'moved', visit_date: W4, previous_date: W4 })
+  })
+
+  it('una visita passada, anul·lada o inexistent no es pot canviar', () => {
+    const mock = both('P001')
+    expect(failure(() => mock.portal.createRequest(newRequest({ visit_date: '2027-02-01' }))).status).toBe(422)
+    expect(failure(() => mock.portal.createRequest(newRequest({ visit_date: '2027-03-12' }))).status).toBe(404)
+    mock.portal.createRequest(newRequest({ kind: 'cancel', preferences: null }))
+    mock.confirmCancellation(requestIncident(mock).id, { reason: REASON })
+    expect(failure(() => mock.portal.createRequest(newRequest())).status).toBe(422)
+  })
+
+  it('rebutja una petició mal formada', () => {
+    const { portal } = both('P001')
+    for (const wrong of [
+      {}, null, newRequest({ kind: 'x' as never }), newRequest({ reason: 'x' as never }), newRequest({ note: 3 as never }),
+      newRequest({ preferences: { weekdays: [9], part: 'any' } }), newRequest({ preferences: { weekdays: 'dl' as never, part: 'any' } }),
+      newRequest({ preferences: { weekdays: [], part: 'x' as never } }), newRequest({ preferences: null }), newRequest({ note: 'a'.repeat(501) }),
+    ]) {
+      expect(failure(() => portal.createRequest(wrong as NewPortalRequest)).status).toBe(422)
+    }
+    expect(portal.requests()).toEqual([])
+  })
+
+  it('el familiar sense permís veu la petició, però no en pot fer cap', () => {
+    const mock = both('P001')
+    mock.portal.createRequest(newRequest())
+    asPortal(mock, 'FAM01', () => {
+      expect(mock.portal.requests()).toHaveLength(1)
+      expect(failure(() => mock.portal.createRequest(newRequest({ visit_date: '2027-02-02' }))).status).toBe(403)
+    })
+    expect(asPortal(mock, 'P003', () => mock.portal.requests())).toEqual([])
+  })
+})
+
+describe('anul·lacions', () => {
+  it('confirmar-la allibera els recursos i deixa les proves per programar', () => {
+    const mock = both('P001')
+    const version = mock.session().agenda_version
+    mock.portal.confirm(W4)
+    mock.portal.createRequest(newRequest({ kind: 'cancel', preferences: null }))
+    const { id, title } = requestIncident(mock)
+    expect(title).toBe('P001 demana anul·lar la visita de l’11 de març')
+    expect(mock.confirmCancellation(id, { reason: 'Parlat amb P001' })).toMatchObject({
+      status: 'resolved', decision: { by: 'Coordinació', alternative_id: null, reason: 'Parlat amb P001' }, request: { status: 'cancelled' },
+    })
+    const { appointments, visits } = mock.participant('P001')
+    const week4 = appointments.filter((item) => item.visit_id === 'W4')
+    expect(week4.every((item) => item.status === 'cancelled' && !item.change_requested && !item.participant_confirmed)).toBe(true)
+    expect(visits.find((item) => item.visit_id === 'W4')!.status).toBe('pending')
+    expect(mock.session().agenda_version).toBe(version + 1)
+    // Una altra cita ja hi cap.
+    expect(
+      mock.checkMove({ appointment_id: 'P001-B-A03', start: '2027-03-11T08:00', resource_ids: ['INF02', 'BOX01'], agenda_version: version + 1 }).allowed,
+    ).toBe(true)
+    expect(mock.portal.visit(W4)).toMatchObject({ state: 'cancelled', can_request: false, can_confirm: false })
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'cancelled', visit_date: W4 })
+    expect(mock.audit()[0]).toMatchObject({ action: 'visit_cancelled', reason: 'Parlat amb P001', affects: ['P001'], incident_id: id })
+  })
+
+  it('la de P002 també, i la PET que perd queda avisada', () => {
+    const mock = both('P002')
+    mock.confirmCancellation('INC-P002', { reason: REASON })
+    expect(mock.portal.visit('2027-02-03').state).toBe('cancelled')
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'cancelled', visit_date: '2027-02-03' })
+    expect(mock.participant('P002').visits[0]!.status).toBe('partial')
+    expect(mock.participant('P002').situation).toBe('ok')
+    const { resources, risks } = mock.capacity()
+    const used = resources.flatMap((item) => item.weeks).flatMap((week) => week.used)
+    expect(used.some((item) => item.participant_id === 'P002' && item.activity_id === 'A06')).toBe(false)
+    expect(used.some((item) => item.participant_id === 'P002' && item.activity_id === 'A05')).toBe(true)
+    expect(risks).toMatchObject([{ participant_id: 'P002', incident_id: null, actions: [] }])
+    expect(risks[0]!.detail).not.toMatch(/Demana/)
+  })
+
+  it('no ofereix cap alternativa que mogui una cita anul·lada', () => {
+    let time = 0
+    const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001', clock: () => time })
+    mock.portal.createRequest(newRequest({ visit_date: '2027-02-02', kind: 'cancel', preferences: null }))
+    mock.confirmCancellation(requestIncident(mock).id, { reason: REASON })
+    mock.recalculate('INC-E01')
+    time = CALCULATING_MS
+    expect(mock.incident('INC-E01')).toMatchObject({ status: 'no_solution', alternatives: [] })
+    expect(mock.portal.visit('2027-02-02').state).toBe('cancelled')
+  })
+
+  it('només coordinació, amb motiu, i només si s’ha demanat', () => {
+    const mock = both('P001')
+    expect(failure(() => mock.confirmCancellation('INC-P002', { reason: ' ' })).status).toBe(422)
+    expect(failure(() => mock.confirmCancellation('INC-E01', { reason: REASON })).status).toBe(422)
+    mock.portal.createRequest(newRequest())
+    expect(failure(() => mock.confirmCancellation(requestIncident(mock).id, { reason: REASON })).status).toBe(422)
+    mock.login('direccio')
+    expect(failure(() => mock.confirmCancellation('INC-P002', { reason: REASON })).status).toBe(403)
+  })
+})
+
+describe('avisos', () => {
+  const kinds = (mock: MockApi, portalId: string) =>
+    asPortal(mock, portalId, () => mock.portal.notices().filter((item) => item.kind !== 'reminder').map((item) => item.kind))
+
+  it('aprovar E01 avisa P001, P003 i P004', () => {
+    const mock = both('P001')
+    approve(mock, 'INC-E01')
+    for (const id of ['P001', 'P003', 'P004', 'FAM01']) expect(kinds(mock, id)).toEqual(['moved'])
+    for (const id of ['P002', 'P005']) expect(kinds(mock, id)).toEqual([])
+    expect(mock.portal.notices().find((item) => item.kind === 'moved')).toMatchObject({
+      visit_date: '2027-02-02', previous_date: '2027-02-02', detail: 'Ha d’arribar a les 7.45.',
+    })
+  })
+
+  it('el recordatori de demà no porta SMS si la cita està en revisió, i el del dia 3 sí', () => {
+    const reminders = portalAs('P001').notices().filter((item) => item.kind === 'reminder')
+    expect(reminders.map((item) => [item.id, item.sms])).toEqual([
+      ['REM-2027-02-02-1', false], ['REM-2027-02-05-7', true], ['REM-2027-02-03-7', true],
+    ])
+  })
+
+  it('un cop confirmada, el recordatori ja no porta SMS', () => {
+    const portal = portalAs('P001')
+    portal.confirm('2027-02-03')
+    expect(portal.notices().find((item) => item.id === 'REM-2027-02-03-7')!.sms).toBe(false)
+  })
+
+  it('cada compte té els seus avisos llegits', () => {
+    const mock = both('P001')
+    expect(mock.portal.readNotice('REM-2027-02-02-1')).toMatchObject({ read: true })
+    expect(mock.portal.notices().find((item) => item.id === 'REM-2027-02-02-1')!.read).toBe(true)
+    expect(asPortal(mock, 'FAM01', () => mock.portal.notices()).find((item) => item.id === 'REM-2027-02-02-1')!.read).toBe(false)
+    expect(failure(() => mock.portal.readNotice('REM-2027-03-11-1')).status).toBe(404)
+  })
+
+  it('no en surt cap d’un altre participant ni cap dada interna', () => {
+    const mock = both('P001')
+    approve(mock, 'INC-E01')
+    mock.portal.createRequest(newRequest())
+    expect(JSON.stringify([mock.portal.notices(), mock.portal.requests()])).not.toMatch(/INC-|P003|RM01|avaria/)
+  })
+})
+
+it('les rutes noves responen i queden al registre de canvis', () => {
+  const mock = both('P001')
+  const call = (method: ApiCall['method'], path: string, body: unknown = {}) =>
+    dispatch(mock, { method, url: new URL(path, 'http://x'), body })
+  const { revision } = mock.changes()
+  expect(call('POST', '/api/portal/requests', newRequest({ kind: 'cancel', preferences: null }))).toMatchObject({ status: 200, body: { status: 'sent' } })
+  expect(call('GET', '/api/portal/requests').body).toHaveLength(1)
+  expect(call('GET', '/api/portal/notices').status).toBe(200)
+  expect(call('POST', '/api/portal/notices/REM-2027-02-02-1/read')).toMatchObject({ status: 200, body: { read: true } })
+  expect(call('POST', `/api/incidents/${requestIncident(mock).id}/confirm-cancellation`, { reason: REASON }).status).toBe(200)
+  expect(mock.changes().revision).toBe(revision + 3)
 })

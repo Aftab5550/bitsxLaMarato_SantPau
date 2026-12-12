@@ -1,0 +1,396 @@
+[
+  {
+    "id": "ALT-A",
+    "priority": "earliest",
+    "summary": "Dilluns 15 de març, de 8.30 a 13.00",
+    "metrics": {
+      "appointments_moved": 5,
+      "confirmed_moved": 0,
+      "day_changes": [
+        "P001"
+      ],
+      "last_activity_date": "2027-03-15",
+      "added_wait_min": 10,
+      "min_notice_hours": 1004,
+      "extra_presential_days": 0,
+      "other_participants_affected": []
+    },
+    "changes": [
+      {
+        "participant_id": "P001",
+        "activity_id": "A03",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T08:00",
+          "end": "2027-03-11T08:30",
+          "resource_ids": [
+            "INF02",
+            "BOX01"
+          ]
+        },
+        "after": {
+          "start": "2027-03-15T08:30",
+          "end": "2027-03-15T09:00",
+          "resource_ids": [
+            "INF01",
+            "BOX01"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "4 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A02",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T08:35",
+          "end": "2027-03-11T09:20",
+          "resource_ids": [
+            "NEU01",
+            "CON01"
+          ]
+        },
+        "after": {
+          "start": "2027-03-15T09:05",
+          "end": "2027-03-15T09:50",
+          "resource_ids": [
+            "NEU02",
+            "CON01"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "4 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A08",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T09:30",
+          "end": "2027-03-11T09:50",
+          "resource_ids": [
+            "NEU02",
+            "CON01"
+          ]
+        },
+        "after": {
+          "start": "2027-03-15T09:55",
+          "end": "2027-03-15T10:15",
+          "resource_ids": [
+            "NEU01",
+            "CON02"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "4 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A09",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T09:55",
+          "end": "2027-03-11T11:55",
+          "resource_ids": [
+            "INF02",
+            "CAD02"
+          ]
+        },
+        "after": {
+          "start": "2027-03-15T10:20",
+          "end": "2027-03-15T12:20",
+          "resource_ids": [
+            "INF01",
+            "CAD01"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "4 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A10",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T12:00",
+          "end": "2027-03-11T12:20",
+          "resource_ids": [
+            "NEU02",
+            "CON02"
+          ]
+        },
+        "after": {
+          "start": "2027-03-15T12:40",
+          "end": "2027-03-15T13:00",
+          "resource_ids": [
+            "NEU01",
+            "CON01"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "4 dies més tard"
+      }
+    ],
+    "checks": [
+      {
+        "rule": "R01",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R02",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R03",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R04",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R05",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R06",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R07",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R08",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R09",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R11",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R12",
+        "ok": true,
+        "message": null
+      }
+    ],
+    "validated": true
+  },
+  {
+    "id": "ALT-B",
+    "priority": "more_notice",
+    "summary": "Dimarts 16 de març, de 8.05 a 13.00",
+    "metrics": {
+      "appointments_moved": 5,
+      "confirmed_moved": 0,
+      "day_changes": [
+        "P001"
+      ],
+      "last_activity_date": "2027-03-16",
+      "added_wait_min": 35,
+      "min_notice_hours": 1028,
+      "extra_presential_days": 0,
+      "other_participants_affected": []
+    },
+    "changes": [
+      {
+        "participant_id": "P001",
+        "activity_id": "A03",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T08:00",
+          "end": "2027-03-11T08:30",
+          "resource_ids": [
+            "INF02",
+            "BOX01"
+          ]
+        },
+        "after": {
+          "start": "2027-03-16T08:05",
+          "end": "2027-03-16T08:35",
+          "resource_ids": [
+            "INF02",
+            "BOX02"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "5 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A02",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T08:35",
+          "end": "2027-03-11T09:20",
+          "resource_ids": [
+            "NEU01",
+            "CON01"
+          ]
+        },
+        "after": {
+          "start": "2027-03-16T08:40",
+          "end": "2027-03-16T09:25",
+          "resource_ids": [
+            "NEU01",
+            "CON02"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "5 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A08",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T09:30",
+          "end": "2027-03-11T09:50",
+          "resource_ids": [
+            "NEU02",
+            "CON01"
+          ]
+        },
+        "after": {
+          "start": "2027-03-16T09:35",
+          "end": "2027-03-16T09:55",
+          "resource_ids": [
+            "NEU01",
+            "CON02"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "5 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A09",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T09:55",
+          "end": "2027-03-11T11:55",
+          "resource_ids": [
+            "INF02",
+            "CAD02"
+          ]
+        },
+        "after": {
+          "start": "2027-03-16T10:35",
+          "end": "2027-03-16T12:35",
+          "resource_ids": [
+            "INF01",
+            "CAD02"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "5 dies més tard"
+      },
+      {
+        "participant_id": "P001",
+        "activity_id": "A10",
+        "visit_id": "W4",
+        "before": {
+          "start": "2027-03-11T12:00",
+          "end": "2027-03-11T12:20",
+          "resource_ids": [
+            "NEU02",
+            "CON02"
+          ]
+        },
+        "after": {
+          "start": "2027-03-16T12:40",
+          "end": "2027-03-16T13:00",
+          "resource_ids": [
+            "NEU01",
+            "CON01"
+          ]
+        },
+        "was_confirmed": false,
+        "effect": "5 dies més tard"
+      }
+    ],
+    "checks": [
+      {
+        "rule": "R01",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R02",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R03",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R04",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R05",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R06",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R07",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R08",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R09",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R10",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R11",
+        "ok": true,
+        "message": null
+      },
+      {
+        "rule": "R12",
+        "ok": true,
+        "message": null
+      }
+    ],
+    "validated": true
+  }
+]
