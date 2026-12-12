@@ -67,6 +67,10 @@ const routes: Routes = {
   'POST /api/portal/login': (mock, { body }) => mock.portal.login(body as { code: string; password: string }),
   'POST /api/portal/logout': (mock) => mock.portal.logout(),
   'GET /api/portal/session': (mock) => mock.portal.session(),
+  'GET /api/portal/visits': (mock) => mock.portal.visits(),
+  'GET /api/portal/visits/:date': (mock, { params }) => mock.portal.visit(params.date!),
+  'POST /api/portal/visits/:date/confirm': (mock, { params }) => mock.portal.confirm(params.date!),
+  'DELETE /api/portal/visits/:date/confirm': (mock, { params }) => mock.portal.unconfirm(params.date!),
 
   'GET /api/audit?from&study_id&participant_id&actor': (mock, { query }) => mock.audit(query),
 

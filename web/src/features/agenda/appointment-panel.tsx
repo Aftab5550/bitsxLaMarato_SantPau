@@ -95,6 +95,17 @@ export function AppointmentPanel({
                 ? text.validatedBy(item.validated.by, lowerFirst(shortDateTime(item.validated.at)))
                 : text.notValidated,
             },
+            ...(item.participant_confirmed
+              ? [
+                  {
+                    label: text.participantConfirmed,
+                    value: text.validatedBy(
+                      item.participant_confirmed.by,
+                      lowerFirst(shortDateTime(item.participant_confirmed.at)),
+                    ),
+                  },
+                ]
+              : []),
             { label: text.with, value: formatList(people.map((resource) => resource.name)) },
             { label: text.where, value: formatList(places.map(({ name, building }) => text.place(name, building))) },
             ...(result.status === 'pending' && result.expected_at

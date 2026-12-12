@@ -348,7 +348,156 @@
     "type": "SOFT",
     "description": "Minimitzar dies presencials, esperes, desplaçaments, canvis confirmats, i desviació D0 preferit; permetre comparar prioritats."
    }
-  ]
+  ],
+  "participant_guide": {
+   "A01": {
+    "name": "Consentiment informat",
+    "what": "Li expliquem l’estudi amb calma i resolem els seus dubtes. Si hi està d’acord, signa el document.",
+    "before": [
+     "Apunti les preguntes que vulgui fer.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "El document d’identitat"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "Es queda una còpia del document."
+    ]
+   },
+   "A02": {
+    "name": "Visita de neurologia",
+    "what": "Parlem de com es troba i li fem una exploració.",
+    "before": [
+     "Pensi si ha notat algun canvi des de l’última visita.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "La llista dels medicaments que pren"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "L’equip li dirà quin és el pas següent."
+    ]
+   },
+   "A03": {
+    "name": "Constants i anàlisi de sang",
+    "what": "Li prenem la tensió, la temperatura i el pes, i li traiem una mostra de sang.",
+    "before": [
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "Roba amb mànigues fàcils d’apujar"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "Premi uns minuts on li hagin punxat."
+    ]
+   },
+   "A04": {
+    "name": "Proves de memòria",
+    "what": "Li fem preguntes i exercicis de memòria i atenció. No s’aprova ni se suspèn.",
+    "before": [
+     "Procuri descansar bé la nit abans.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "Les ulleres i els audiòfons, si en fa servir"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "És normal acabar amb cansament."
+    ]
+   },
+   "A05": {
+    "name": "Ressonància del cervell",
+    "what": "Una màquina fa imatges del cervell. Ha d’estar estirat i quiet. Fa soroll, però no fa mal.",
+    "before": [
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
+     "Digui’ns si porta marcapassos, pròtesis o altres peces de metall al cos.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "Roba còmoda, sense peces de metall"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "L’equip li explicarà el que calgui a la visita següent."
+    ]
+   },
+   "A06": {
+    "name": "PET amiloide (prova d’imatge)",
+    "what": "Li posem un líquid per la vena i una màquina fa imatges del cervell.",
+    "before": [
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "Roba còmoda i alguna cosa per distreure’s"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "L’equip li dirà quan pot marxar."
+    ]
+   },
+   "A07": {
+    "name": "PET tau (prova d’imatge)",
+    "what": "És semblant a l’altra prova PET. Li posem un líquid per la vena i una màquina fa imatges del cervell.",
+    "before": [
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "Roba còmoda i alguna cosa per distreure’s"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "L’equip li dirà quan pot marxar."
+    ]
+   },
+   "A08": {
+    "name": "Revisió amb neurologia",
+    "what": "El neuròleg o la neuròloga revisa que tot estigui a punt per continuar.",
+    "before": [
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "L’equip li dirà quin és el pas següent."
+    ]
+   },
+   "A09": {
+    "name": "Tractament de l’estudi i observació",
+    "what": "Li donem el tractament de l’estudi i es queda una estona amb nosaltres per veure com es troba.",
+    "before": [
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [
+     "Alguna cosa per distreure’s"
+    ],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "L’equip li dirà quan pot marxar.",
+     "Si després es troba malament, truqui."
+    ]
+   },
+   "A10": {
+    "name": "Tancament de la visita",
+    "what": "Repassem el que s’ha fet i li diem quan és la visita següent.",
+    "before": [
+     "Apunti els dubtes que li quedin.",
+     "Avisi’ns si té febre o es troba malament."
+    ],
+    "bring": [],
+    "companion": "Pot venir amb algú, si vol.",
+    "after": [
+     "Ja pot marxar."
+    ]
+   }
+  }
  },
  {
   "id": "MEMO-PILOT-01",

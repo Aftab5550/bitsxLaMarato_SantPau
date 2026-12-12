@@ -6,12 +6,12 @@ const isObject = (value: unknown): value is Json => typeof value === 'object' &&
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
 const isWhole = (value: unknown): value is number => Number.isInteger(value)
 
-type StudyFile = Pick<Study, 'id' | 'name' | 'version' | 'participants' | 'visits' | 'activities' | 'soa' | 'rules'>
+type StudyFile = Pick<Study, 'id' | 'name' | 'version' | 'participants' | 'visits' | 'activities' | 'soa' | 'rules' | 'participant_guide'>
 
 /** null si no s'assembla a un estudi. Si s'hi assembla, l'estudi i tots els errors alhora. */
 export function readStudyFile(body: unknown): { study: Study; errors: { path: string; message: string }[] } | null {
   if (!isObject(body)) return null
-  const { visits, activities, soa, rules } = body
+  const { visits, activities, soa, rules, participant_guide: guides } = body
   const lists = [visits, activities, rules]
   if (!lists.every((list) => Array.isArray(list) && list.every(isObject))) return null
   if (!isObject(soa) || !Object.values(soa).every(isObject)) return null
@@ -66,6 +66,20 @@ export function readStudyFile(body: unknown): { study: Study; errors: { path: st
   }
   for (const id of activityIds) check(Object.hasOwn(soa, id), `soa.${id}`, 'Falta dir a quines visites es fa.')
 
+  // Opcional: sense guia, el portal del participant només diu el nom de la prova.
+  if (guides !== undefined) {
+    check(isObject(guides), 'participant_guide', 'Ha de ser un objecte amb una guia per prova.')
+    for (const [activityId, guide] of Object.entries(isObject(guides) ? guides : {})) {
+      const path = `participant_guide.${activityId}`
+      check(activityIds.has(activityId), path, 'Aquesta prova no existeix.')
+      const complete =
+        isObject(guide) &&
+        ['name', 'what', 'companion'].every((key) => isText(guide[key])) &&
+        ['before', 'bring', 'after'].every((key) => Array.isArray(guide[key]) && guide[key].every(isText))
+      check(complete, path, 'La guia no està completa.')
+    }
+  }
+
   const file = body as unknown as StudyFile
   const text = (value: unknown) => (isText(value) ? value : '')
   return structuredClone({
@@ -81,6 +95,7 @@ export function readStudyFile(body: unknown): { study: Study; errors: { path: st
       activities: file.activities,
       soa: file.soa,
       rules: file.rules,
+      ...(isObject(guides) && { participant_guide: file.participant_guide }),
     },
     errors,
   })

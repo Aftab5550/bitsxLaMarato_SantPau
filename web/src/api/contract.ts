@@ -48,6 +48,9 @@ export interface Activity { id: ActivityId; name: string; short_name: string; du
 export type SoAMark = 'X' | 'O' | '-'
 export interface Rule { id: RuleId; type: 'HARD' | 'SOFT'; description: string }
 
+/** Com s'explica una prova al participant. És una dada de l'estudi: un estudi nou porta la seva. */
+export interface ActivityGuide { name: string; what: string; before: string[]; bring: string[]; companion: string; after: string[] }
+
 export type StudyStatus = 'active' | 'to_review' | 'draft' | 'archived'
 export interface StudySummary {
   id: string
@@ -64,6 +67,8 @@ export interface Study extends StudySummary {
   activities: Activity[]
   soa: Record<ActivityId, Record<VisitId, SoAMark>>
   rules: Rule[]
+  /** Textos validats per l'equip clínic. Sense guia, el portal només diu el nom de la prova. */
+  participant_guide?: Record<ActivityId, ActivityGuide>
 }
 
 export interface ResourceDemand {
@@ -107,6 +112,8 @@ export interface Appointment {
   validated: { by: string; at: ISODateTime } | null
   /** Present si la cita ja no compleix una regla. La cita no es mou sola. */
   conflict: { rule: RuleId; message: string; incident_id: string } | null
+  /** El participant, o un familiar amb permís, ha dit que vindrà. No canvia `status`, que el posa l'equip. */
+  participant_confirmed?: { by: string; at: ISODateTime } | null
   /** El participant ha demanat canviar-la o anul·lar-la. */
   change_requested: boolean
   result: { status: 'none' | 'pending' | 'available' | 'reviewed'; expected_at: ISODateTime | null }

@@ -189,6 +189,7 @@ export const ca = {
       validated: 'Validat',
       validatedBy: (by: string, at: string) => `${by}, ${at}`,
       notValidated: 'Encara no',
+      participantConfirmed: 'Confirmada pel participant',
       with: 'Amb',
       where: 'On',
       place: (name: string, building: string) => `${name}, edifici ${building}`,

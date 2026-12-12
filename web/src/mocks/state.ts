@@ -34,7 +34,7 @@ export const CALCULATING_MS = 2000
 
 const URGENCY_ORDER: Urgency[] = ['critical', 'conflict', 'pending_validation', 'operational', 'preventive', 'info']
 
-interface Data {
+export interface Data {
   agenda: AgendaResponse
   audit: AuditEntry[]
   capacity: CapacityResponse
@@ -153,8 +153,9 @@ export function createMockApi({
     sequence += 1
     data.audit.unshift({
       id: `LOG-N${sequence}`,
-      at: now(),
-      actor: userName(),
+      // Una acció del portal porta el seu autor: no té sessió professional.
+      at: entry.at ?? now(),
+      actor: entry.actor ?? userName(),
       actor_kind: 'person',
       affects: [],
       before: null,
@@ -1064,6 +1065,9 @@ export function createMockApi({
   const portal = createPortalApi({
     // Els dos aparells han de veure el mateix moment: el de coordinació.
     now: sessions[0]!.now,
+    data: () => data,
+    log,
+    updateAppointment,
     accountId: () => currentPortalId,
     setAccountId: (id) => {
       currentPortalId = id

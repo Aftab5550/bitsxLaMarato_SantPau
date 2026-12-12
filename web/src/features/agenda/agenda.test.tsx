@@ -134,3 +134,18 @@ it('una setmana sense calendari ho explica', async () => {
   open('/agenda?dia=2027-05-03')
   expect(await screen.findByText(/Encara no hi ha calendari publicat/)).toBeDefined()
 })
+
+it('el detall diu si el participant ha confirmat que vindrà i qui ho ha fet', async () => {
+  const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001' })
+  mock.portal.confirm('2027-03-11')
+  server.resetHandlers(...createHandlers(mock, () => 0))
+  const router = createMemoryRouter(routes, { initialEntries: ['/agenda?dia=2027-03-11&cita=P001-W4-A03'] })
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  const detail = within(await panel())
+  expect(detail.getByText('Confirmada pel participant')).toBeDefined()
+  expect(detail.getByText('P001, dl. 1 de febrer, 12.10')).toBeDefined()
+})
