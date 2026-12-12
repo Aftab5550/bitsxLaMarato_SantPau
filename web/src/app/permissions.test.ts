@@ -9,7 +9,7 @@ const direccio = user('direccio')
 
 const WRITE: Action[] = [
   'incident:decide', 'incident:remind', 'appointment:move', 'availability:edit', 'participant:review',
-  'visit:validate', 'study:import',
+  'visit:validate', 'study:import', 'messages:answer',
 ]
 
 describe('permisos per rol', () => {
@@ -35,6 +35,16 @@ describe('permisos per rol', () => {
     expect(can(professional, 'view:control')).toBe(false)
     expect(can(professional, 'view:incidents')).toBe(false)
     expect(can(professional, 'visit:validate')).toBe(true)
+  })
+
+  it('el diari i les consultes els contesten coordinació i els professionals, i la secció no els veu', () => {
+    for (const user of [coordinacio, professional]) {
+      expect(can(user, 'messages:view')).toBe(true)
+      expect(can(user, 'messages:answer')).toBe(true)
+    }
+    expect(can(direccio, 'messages:view')).toBe(true)
+    expect(can(respNps, 'messages:view')).toBe(false)
+    expect(can(respNps, 'messages:answer')).toBe(false)
   })
 
   it('direcció només llegeix', () => {

@@ -597,3 +597,154 @@ it('les rutes noves responen i queden al registre de canvis', () => {
   expect(call('POST', `/api/incidents/${requestIncident(mock).id}/confirm-cancellation`, { reason: REASON }).status).toBe(200)
   expect(mock.changes().revision).toBe(revision + 3)
 })
+
+describe('diari i consultes', () => {
+  const fall = { topics: ['fall' as const], severity: 'severe' as const, text: 'He relliscat al bany' }
+  const asUser = <T>(mock: MockApi, userId: string, work: () => T): T => mock.runAs({ userId, portalId: null }, work).result
+
+  it('el que no està autoritzat no surt mai de l’API', () => {
+    const portal = portalAs('P001')
+    expect(portal.faq()).toHaveLength(8)
+    expect(portal.documents()).toHaveLength(2)
+    const hidden = [...portalJson.faq, ...portalJson.documents].filter((item) => item.authorized === null)
+    expect(hidden).toHaveLength(2)
+    const sent = JSON.stringify([portal.faq(), portal.documents()])
+    for (const { id } of hidden) expect(sent).not.toContain(id)
+    for (const { answer } of portal.faq()) expect(answer).toMatch(/^Text d’exemple\./)
+    for (const { body } of portal.documents()) expect(body[0]).toMatch(/^Text d’exemple\./)
+    expect(failure(() => createMockApi().portal.faq()).status).toBe(401)
+  })
+
+  it('el participant anota i pregunta, i ho veu amb el més nou primer', () => {
+    const portal = portalAs('P001')
+    const first = portal.addDiaryEntry({ topics: ['sleep', 'mood'], severity: 'mild', text: '' })
+    expect(first).toMatchObject({ topics: ['sleep', 'mood'], at: '2027-02-01T12:10', reviewed: null })
+    const second = portal.addDiaryEntry(fall)
+    expect(portal.diary()).toEqual([second, first])
+    const question = portal.ask({ text: ' Puc venir en taxi? ' })
+    expect(question).toMatchObject({ text: 'Puc venir en taxi?', answer: null })
+    expect(portal.questions()).toEqual([question])
+  })
+
+  it('rebutja text buit i de més de 1.000 caràcters, i desa l’HTML tal com és', () => {
+    const portal = portalAs('P001')
+    for (const text of ['', '   ', 'a'.repeat(1001), undefined as unknown as string]) {
+      expect(failure(() => portal.ask({ text })).status).toBe(422)
+      expect(failure(() => portal.addDiaryEntry({ ...fall, topics: ['other'], text })).status).toBe(422)
+    }
+    expect(failure(() => portal.addDiaryEntry({ ...fall, topics: [] })).status).toBe(422)
+    expect(failure(() => portal.addDiaryEntry({ ...fall, topics: ['pes' as 'sleep'] })).status).toBe(422)
+    expect(failure(() => portal.addDiaryEntry({ ...fall, severity: 'cap' as 'mild' })).status).toBe(422)
+    expect(portal.questions()).toEqual([])
+    expect(portal.diary()).toEqual([])
+    expect(portal.ask({ text: '<b>hola</b>' }).text).toBe('<b>hola</b>')
+    expect(portal.ask({ text: 'a'.repeat(1000) }).text).toHaveLength(1000)
+  })
+
+  it('el familiar rep 403 a diari i consultes', () => {
+    const portal = portalAs('FAM01')
+    for (const action of [
+      () => portal.diary(), () => portal.questions(), () => portal.ask({ text: 'Hola' }), () => portal.addDiaryEntry(fall),
+    ]) expect(failure(action)).toMatchObject({ status: 403, code: 'forbidden' })
+    expect(portal.faq()).toHaveLength(8)
+  })
+
+  it('cadascú veu només el seu', () => {
+    const mock = both('P001')
+    mock.portal.addDiaryEntry(fall)
+    mock.portal.ask({ text: 'Hola' })
+    asPortal(mock, 'P002', () => {
+      expect(mock.portal.diary()).toEqual([])
+      expect(mock.portal.questions()).toEqual([])
+    })
+    expect(mock.participantMessages('P002')).toEqual([])
+  })
+
+  it('l’equip veu els pendents, els greus primer', () => {
+    const mock = both('P001')
+    mock.portal.ask({ text: 'Hola' })
+    mock.portal.addDiaryEntry({ ...fall, severity: 'mild' })
+    asPortal(mock, 'P003', () => mock.portal.addDiaryEntry(fall))
+    expect(mock.pendingMessages()).toEqual([
+      { participant_id: 'P003', diary: 1, questions: 0, severe: true },
+      { participant_id: 'P001', diary: 1, questions: 1, severe: false },
+    ])
+    expect(mock.participantMessages('P001').map((item) => item.kind)).toEqual(['diary', 'question'])
+  })
+
+  it('contestar treu la consulta de pendents i avisa P001', () => {
+    const mock = both('P001')
+    const question = mock.portal.ask({ text: 'Puc venir en taxi?' })
+    expect(failure(() => mock.replyMessage('P001', question.id, { text: ' ' })).status).toBe(422)
+    const answer = { by: 'Neurologia 1', at: '2027-02-01T12:10', text: 'Sí, i tant.' }
+    asUser(mock, 'neu01', () => mock.replyMessage('P001', question.id, { text: 'Sí, i tant.' }))
+    expect(mock.portal.questions()[0]!.answer).toEqual(answer)
+    expect(mock.pendingMessages()).toEqual([])
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'question_answered', visit_date: null, detail: null })
+    // Els missatges són només del participant: els avisos, també.
+    expect(asPortal(mock, 'FAM01', () => mock.portal.notices()).some((item) => item.kind === 'question_answered')).toBe(false)
+    expect(failure(() => mock.replyMessage('P001', question.id, { text: 'Una altra' }))).toMatchObject({ status: 409 })
+    expect(mock.portal.questions()[0]!.answer).toEqual(answer)
+  })
+
+  it('revisar una anotació avisa P001, i un missatge d’un altre participant no existeix', () => {
+    const mock = both('P001')
+    const entry = mock.portal.addDiaryEntry(fall)
+    const question = mock.portal.ask({ text: 'Hola' })
+    expect(failure(() => mock.reviewMessage('P002', entry.id)).status).toBe(404)
+    expect(failure(() => mock.reviewMessage('P001', question.id)).status).toBe(404)
+    expect(failure(() => mock.replyMessage('P001', entry.id, { text: 'Hola' })).status).toBe(404)
+    expect(failure(() => mock.participantMessages('P099')).status).toBe(404)
+    mock.reviewMessage('P001', entry.id)
+    expect(mock.portal.diary()[0]!.reviewed).toEqual({ by: 'Coordinació', at: '2027-02-01T12:10' })
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'diary_reviewed' })
+    expect(failure(() => mock.reviewMessage('P001', entry.id)).status).toBe(409)
+  })
+
+  it('direcció veu els missatges però no els pot contestar, i la responsable de secció no els veu', () => {
+    const mock = both('P001')
+    const question = mock.portal.ask({ text: 'Hola' })
+    const entry = mock.portal.addDiaryEntry(fall)
+    asUser(mock, 'direccio', () => {
+      expect(mock.participantMessages('P001')).toHaveLength(2)
+      expect(mock.pendingMessages()).toHaveLength(1)
+      expect(failure(() => mock.replyMessage('P001', question.id, { text: 'Hola' })).status).toBe(403)
+      expect(failure(() => mock.reviewMessage('P001', entry.id)).status).toBe(403)
+    })
+    asUser(mock, 'resp-nps', () => {
+      expect(failure(() => mock.participantMessages('P001')).status).toBe(403)
+      expect(failure(() => mock.pendingMessages()).status).toBe(403)
+    })
+  })
+
+  it('el registre no copia el text del diari ni de les consultes', () => {
+    const mock = both('P001')
+    const entry = mock.portal.addDiaryEntry({ ...fall, topics: ['fall', 'new_medication'] })
+    const question = mock.portal.ask({ text: 'PREGUNTA SECRETA' })
+    mock.reviewMessage('P001', entry.id)
+    mock.replyMessage('P001', question.id, { text: 'RESPOSTA SECRETA' })
+    const own = mock.audit().slice(0, 4)
+    expect(own.map((item) => [item.actor, item.actor_kind])).toEqual([
+      ['Coordinació', 'person'], ['Coordinació', 'person'], ['P001', 'participant'], ['P001', 'participant'],
+    ])
+    expect(own.every((item) => item.affects.includes('P001'))).toBe(true)
+    expect(JSON.stringify(own)).not.toMatch(/relliscat|SECRETA|fall|caiguda|medicació|greu|severe/i)
+  })
+
+  it('les rutes responen, i restablir la demo ho buida', () => {
+    const mock = both('P001')
+    const call = (method: ApiCall['method'], path: string, body: unknown = {}) =>
+      dispatch(mock, { method, url: new URL(path, 'http://x'), body })
+    const { revision } = mock.changes()
+    const entry = call('POST', '/api/portal/diary', fall).body as { id: string }
+    const question = call('POST', '/api/portal/questions', { text: 'Hola' }).body as { id: string }
+    expect(call('POST', `/api/participants/P001/messages/${entry.id}/review`).status).toBe(200)
+    expect(call('POST', `/api/participants/P001/messages/${question.id}/reply`, { text: 'Hola' }).status).toBe(200)
+    expect(mock.changes().revision).toBe(revision + 4)
+    for (const path of ['diary', 'questions', 'faq', 'documents']) expect(call('GET', `/api/portal/${path}`).status).toBe(200)
+    expect(call('GET', '/api/participants/P001/messages').body).toHaveLength(2)
+    expect(call('GET', '/api/messages/pending').body).toEqual([])
+    mock.reset()
+    expect(mock.portal.diary()).toEqual([])
+  })
+})

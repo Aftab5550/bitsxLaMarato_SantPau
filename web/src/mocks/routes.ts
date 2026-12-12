@@ -1,5 +1,5 @@
 /** Rutes de l'API simulada, sense saber qui les serveix: MSW a `npm run dev` i les proves, o el servidor de demo. */
-import type { NewPortalRequest } from '@/api/portal-contract'
+import type { DiaryEntry, NewPortalRequest } from '@/api/portal-contract'
 import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
 import { MockApiError, type MockApi } from './state'
 
@@ -45,6 +45,13 @@ const routes: Routes = {
   'GET /api/participants/:id': (mock, { params }) => mock.participant(params.id!),
   'POST /api/participants/:id/review': (mock, { params }) => mock.reviewParticipant(params.id!),
 
+  'GET /api/participants/:id/messages': (mock, { params }) => mock.participantMessages(params.id!),
+  'POST /api/participants/:id/messages/:message_id/review': (mock, { params }) =>
+    mock.reviewMessage(params.id!, params.message_id!),
+  'POST /api/participants/:id/messages/:message_id/reply': (mock, { params, body }) =>
+    mock.replyMessage(params.id!, params.message_id!, body as { text: string }),
+  'GET /api/messages/pending': (mock) => mock.pendingMessages(),
+
   'GET /api/capacity?from&weeks': (mock, { query }) =>
     mock.capacity({ from: query.from, weeks: query.weeks ? Number(query.weeks) : undefined }),
   'GET /api/availability/sections': (mock) => mock.availabilitySections(),
@@ -78,6 +85,13 @@ const routes: Routes = {
   'POST /api/portal/requests': (mock, { body }) => mock.portal.createRequest(body as NewPortalRequest),
   'GET /api/portal/notices': (mock) => mock.portal.notices(),
   'POST /api/portal/notices/:id/read': (mock, { params }) => mock.portal.readNotice(params.id!),
+  'GET /api/portal/diary': (mock) => mock.portal.diary(),
+  'POST /api/portal/diary': (mock, { body }) =>
+    mock.portal.addDiaryEntry(body as Pick<DiaryEntry, 'topics' | 'severity' | 'text'>),
+  'GET /api/portal/questions': (mock) => mock.portal.questions(),
+  'POST /api/portal/questions': (mock, { body }) => mock.portal.ask(body as { text: string }),
+  'GET /api/portal/faq': (mock) => mock.portal.faq(),
+  'GET /api/portal/documents': (mock) => mock.portal.documents(),
 
   'GET /api/audit?from&study_id&participant_id&actor': (mock, { query }) => mock.audit(query),
 

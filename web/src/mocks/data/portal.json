@@ -18,5 +18,105 @@
       "participant_id": "P001",
       "permissions": ["view_agenda", "receive_reminders"]
     }
+  ],
+  "faq": [
+    {
+      "id": "FAQ-EDIFICIS",
+      "question": "On és l’edifici B?",
+      "answer": "Text d’exemple. L’edifici A i l’edifici B comparteixen l’entrada principal. Al detall de cada visita hi ha un plànol amb l’edifici on ha d’anar.",
+      "keywords": ["edificis", "planol", "mapa", "entrada", "lloc"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-TRANSPORT",
+      "question": "Com hi puc arribar amb transport públic?",
+      "answer": "Text d’exemple. Hi ha metro i autobusos a prop de l’entrada principal. Si li costa arribar-hi, truqui i l’orientarem.",
+      "keywords": ["metro", "autobus", "bus", "taxi", "cotxe", "aparcar", "aparcament"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-ARRIBAR",
+      "question": "Amb quanta antelació he d’arribar?",
+      "answer": "Text d’exemple. Vingui 15 minuts abans de la primera prova. L’hora que surt a l’app ja els té en compte.",
+      "keywords": ["abans", "minuts", "hora", "puntual"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-TARD",
+      "question": "Què passa si faig tard?",
+      "answer": "Text d’exemple. Truqui tan aviat com pugui. Mirarem si podem fer les proves el mateix dia.",
+      "keywords": ["retard", "tardar", "endarrerir"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-DURADA",
+      "question": "Quant dura una visita?",
+      "answer": "Text d’exemple. Depèn de les proves del dia. Al detall de cada visita hi ha l’hora d’arribada i l’hora en què acabarà.",
+      "keywords": ["durada", "hores", "estona", "acabar", "llarg"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-ACOMPANYANT",
+      "question": "Pot venir algú amb mi?",
+      "answer": "Text d’exemple. Sí, pot venir amb qui vulgui. Si en alguna prova cal acompanyant, ho trobarà al detall de la visita.",
+      "keywords": ["acompanyant", "filla", "fill", "familiar", "familia", "parella", "marit", "dona", "sol"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-CANVI",
+      "question": "Com puc canviar el dia de la visita?",
+      "answer": "Text d’exemple. Obri la visita i premi «No puc venir». La cita es manté fins que l’equip li respongui.",
+      "keywords": ["canvi", "data", "anullar", "moure", "ajornar"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-ESPERA",
+      "question": "Hi ha un lloc per esperar?",
+      "answer": "Text d’exemple. Hi ha una sala d’espera i una cafeteria. Abans d’una prova, segueixi sempre les indicacions de l’equip.",
+      "keywords": ["cafeteria", "sala", "espera", "bar"],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "FAQ-DESPESES",
+      "question": "Em paguen el desplaçament?",
+      "answer": "Pendent de revisar.",
+      "keywords": ["diners", "despeses", "pagar"],
+      "authorized": null
+    }
+  ],
+  "documents": [
+    {
+      "id": "DOC-GUIA",
+      "title": "Guia de les visites",
+      "version": "1.2",
+      "body": [
+        "Text d’exemple. El document real l’ha de validar l’equip.",
+        "L’estudi té vuit visites. Algunes es fan en més d’un dia.",
+        "Abans de cada visita trobarà a l’app què farem, què ha de portar i a quin edifici ha d’anar.",
+        "Si no pot venir, avisi’ns des de l’app o truqui."
+      ],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "DOC-DRETS",
+      "title": "Els seus drets com a participant",
+      "version": "2.0",
+      "body": [
+        "Text d’exemple. El document real l’ha de validar l’equip i el comitè ètic.",
+        "Participar és voluntari. Pot deixar l’estudi quan vulgui, sense donar cap explicació.",
+        "Pot demanar una còpia del document que va signar.",
+        "Les seves dades es guarden amb un codi, sense el seu nom."
+      ],
+      "authorized": {"by": "Unitat de Memòria", "at": "2027-01-15"}
+    },
+    {
+      "id": "DOC-ESBORRANY",
+      "title": "Esborrany de la versió 3",
+      "version": "3.0",
+      "body": [
+        "Pendent de revisar."
+      ],
+      "authorized": null
+    }
   ]
 }

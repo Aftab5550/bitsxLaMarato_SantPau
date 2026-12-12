@@ -9,7 +9,7 @@
  * - La web NO calcula validesa: pinta el que diuen `checks`, `conflict` i `cause`.
  */
 
-import type { PortalEndpoints, PortalRequest } from './portal-contract'
+import type { DiaryEntry, PortalEndpoints, PortalRequest, Question } from './portal-contract'
 
 export type ISODate = string
 export type ISODateTime = string
@@ -338,6 +338,11 @@ export interface MyDay {
 }
 
 // ---------- Registre ----------
+/** El que escriu el participant des del portal. */
+export type ParticipantMessage = { kind: 'diary'; entry: DiaryEntry } | { kind: 'question'; question: Question }
+/** Anotacions sense revisar i consultes sense resposta */
+export interface PendingMessages { participant_id: string; diary: number; questions: number; severe: boolean }
+
 export interface AuditEntry {
   id: string
   at: ISODateTime
@@ -385,6 +390,10 @@ export interface Endpoints extends PortalEndpoints {
   'GET /api/participants?study_id&phase': { res: ParticipantSummary[] }
   'GET /api/participants/:id': { res: Participant }
   'POST /api/participants/:id/review': { res: ParticipantSummary }
+  'GET /api/participants/:id/messages': { res: ParticipantMessage[] } // el més nou, primer
+  'POST /api/participants/:id/messages/:message_id/review': { res: ParticipantMessage } // només el diari
+  'POST /api/participants/:id/messages/:message_id/reply': { body: { text: string }; res: ParticipantMessage }
+  'GET /api/messages/pending': { res: PendingMessages[] } // els greus, primer
 
   'GET /api/capacity?from&weeks': { res: CapacityResponse }
   'GET /api/availability/sections': { res: SectionAvailability[] }

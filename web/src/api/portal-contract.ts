@@ -95,6 +95,29 @@ export interface PortalNotice {
   detail: string | null
 }
 
+// ---------- Diari, consultes i contingut autoritzat ----------
+export type DiaryTopic =
+  | 'sleep' | 'memory' | 'mood' | 'fall' | 'headache' | 'dizziness' | 'new_medication' | 'emergency' | 'other'
+export type Severity = 'mild' | 'moderate' | 'severe'
+/** Només el veuen el participant i l'equip, mai un familiar. El text arriba tal com l'han escrit: no és HTML. */
+export interface DiaryEntry {
+  id: string
+  at: ISODateTime
+  topics: DiaryTopic[]
+  severity: Severity
+  text: string
+  reviewed: { by: string; at: ISODateTime } | null
+}
+export interface Question {
+  id: string
+  at: ISODateTime
+  text: string
+  answer: { by: string; at: ISODateTime; text: string } | null
+}
+/** El que no té autorització no surt mai de l'API. */
+export interface FaqEntry { id: string; question: string; answer: string; keywords: string[]; authorized: { by: string; at: ISODate } }
+export interface PortalDocument { id: string; title: string; version: string; body: string[]; authorized: { by: string; at: ISODate } }
+
 // ---------- Endpoints ----------
 export interface PortalEndpoints {
   'POST /api/portal/login': { body: { code: string; password: string }; res: PortalSession } // 401 sense dir què ha fallat
@@ -110,4 +133,13 @@ export interface PortalEndpoints {
   'POST /api/portal/requests': { body: NewPortalRequest; res: PortalRequest } // 409 already_decided si ja n'hi ha una d'oberta
   'GET /api/portal/notices': { res: PortalNotice[] }
   'POST /api/portal/notices/:id/read': { res: PortalNotice }
+
+  // 403 per als familiars, tinguin els permisos que tinguin
+  'GET /api/portal/diary': { res: DiaryEntry[] }
+  'POST /api/portal/diary': { body: Pick<DiaryEntry, 'topics' | 'severity' | 'text'>; res: DiaryEntry }
+  'GET /api/portal/questions': { res: Question[] }
+  'POST /api/portal/questions': { body: { text: string }; res: Question }
+
+  'GET /api/portal/faq': { res: FaqEntry[] }
+  'GET /api/portal/documents': { res: PortalDocument[] }
 }

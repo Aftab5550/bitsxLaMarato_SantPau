@@ -1239,6 +1239,8 @@ export function createMockApi({
     log,
     updateAppointment,
     openRequest,
+    authorize,
+    userName,
     accountId: () => currentPortalId,
     setAccountId: (id) => {
       currentPortalId = id
@@ -1256,6 +1258,10 @@ export function createMockApi({
     myDay, saveForm, addAdverseEvent, validateForm,
     studies, study, importStudy, studyImport, saveStudyDraft, activateStudy,
     audit,
+    participantMessages: portal.team.messages,
+    reviewMessage: portal.team.review,
+    replyMessage: portal.team.reply,
+    pendingMessages: portal.team.pending,
     runScenario, reset,
     portal,
   }

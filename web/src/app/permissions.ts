@@ -16,6 +16,8 @@ export type Action =
   | 'participant:review'
   | 'visit:validate'
   | 'study:import'
+  | 'messages:view'
+  | 'messages:answer'
 
 /** Grup de recursos (NPS, RM…) sobre el qual s'actua. */
 export interface Target {
@@ -26,14 +28,16 @@ const ALLOWED: Record<Role, readonly Action[]> = {
   coordinacio: [
     'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:studies', 'view:audit',
     'incident:decide', 'incident:remind', 'appointment:move', 'availability:edit', 'participant:review', 'study:import',
+    'messages:view', 'messages:answer',
   ],
   responsable_seccio: [
     'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:audit',
     'availability:edit',
   ],
-  professional: ['view:my_day', 'view:agenda', 'view:participants', 'visit:validate'],
+  professional: ['view:my_day', 'view:agenda', 'view:participants', 'visit:validate', 'messages:view', 'messages:answer'],
   direccio: [
     'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:studies', 'view:audit',
+    'messages:view',
   ],
 }
 
