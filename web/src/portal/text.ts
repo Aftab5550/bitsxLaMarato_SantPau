@@ -1,5 +1,5 @@
 import type {
-  DiaryEntry, DiaryTopic, FaqEntry, PortalNotice, PortalVisitState, RequestPreferences, Severity,
+  AccessEvent, DiaryEntry, DiaryTopic, FaqEntry, PortalNotice, PortalPermission, PortalVisitState, Relation, RequestPreferences, Severity,
 } from '@/api/portal-contract'
 import { formatDayLong, formatDayMonth, formatMonth, weekdayName } from '@/lib/dates'
 import { formatList, upperFirst } from '@/lib/text'
@@ -71,6 +71,7 @@ export const text = {
     openRelative: 'Veure com es prepara',
     empty: 'Encara no té cap visita programada. L’avisarem.',
     emptyRelative: 'Encara no hi ha cap visita programada.',
+    noAgenda: (participant: string) => `${participant} encara no li ha donat permís per veure l’agenda.`,
   },
 
   visits: {
@@ -230,6 +231,55 @@ export const text = {
     documents: 'Material de l’estudi',
     authorized: ({ by, at }: FaqEntry['authorized']) => `Autoritzat per ${by} ${onDay(at)}.`,
     version: (version: string) => `Versió ${version}.`,
+  },
+
+  family: {
+    title: 'Família',
+    intro: 'Pot donar accés a un familiar o a qui l’acompanya. Vostè decideix què pot fer. Mai no veurà el seu diari ni les seves consultes.',
+    empty: 'Encara no ha donat accés a ningú.',
+    code: 'Codi per entrar:',
+    lastLogin: (day: string) => `Última entrada: ${day}.`,
+    neverLogin: 'Encara no ha entrat mai.',
+    can: 'Què pot fer?',
+    permission: {
+      view_agenda: 'Veure l’agenda', receive_reminders: 'Rebre recordatoris',
+      manage_appointments: 'Confirmar les cites i demanar canvis',
+    } satisfies Record<PortalPermission, string>,
+    saved: 'Canvi desat.',
+    remove: 'Treure l’accés',
+    removeTitle: (who: string) => `Vol treure l’accés a ${who}?`,
+    removeDetail: 'Deixarà de veure l’agenda ara mateix. El codi ja no servirà.',
+    removeYes: 'Sí, treure l’accés',
+    removeNo: 'No, deixar-ho com està',
+    add: 'Afegir una persona',
+    who: 'Qui és aquesta persona?',
+    noName: 'No cal dir-ne el nom.',
+    relation: {
+      daughter: 'Filla', son: 'Fill', partner: 'Parella', sibling: 'Germà o germana', carer: 'Persona cuidadora',
+      other: 'Un altre familiar o una amistat',
+    } satisfies Record<Relation, string>,
+    missing: 'Triï qui és aquesta persona.',
+    give: 'Donar accés',
+    cancel: 'Tornar sense afegir ningú',
+    added: (who: string, code: string) =>
+      `Fet. El codi per entrar de ${who} és ${code}. A la demostració, la contrasenya és la mateixa que la seva.`,
+    history: 'Historial',
+    event: ({ actor, kind, detail }: AccessEvent): string => {
+      switch (kind) {
+        case 'login':
+          return `${actor} ha entrat`
+        case 'relative_added':
+          return `${actor} ha donat accés a ${detail}`
+        case 'relative_removed':
+          return `${actor} ha tret l’accés a ${detail}`
+        case 'permissions_changed':
+          return `${actor} ha canviat què pot fer ${detail}`
+        case 'visit_confirmed':
+          return `${actor} ha confirmat la cita. ${detail}`
+        case 'request_sent':
+          return `${actor} ha demanat un canvi. ${detail}`
+      }
+    },
   },
 
   calendar: {

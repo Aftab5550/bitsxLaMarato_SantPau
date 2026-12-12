@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import {
-  ArrowLeft, CalendarClock, Check, CircleCheck, CircleUserRound, CircleX, Clock, LogOut, MessageSquare, Phone, Search, Siren,
+  ArrowLeft, CalendarClock, Check, CircleCheck, CircleUserRound, CircleX, Clock, LogOut, MessageSquare, Phone, Search, Siren, Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Dialog as DialogPrimitive, DropdownMenu as Menu } from 'radix-ui'
@@ -52,7 +52,7 @@ export function PortalScreen({ title, back, children }: PortalScreenProps) {
         <CallButton />
         <AccountMenu />
       </header>
-      {session.kind === 'relative' && (
+      {session.kind === 'relative' && session.permissions.includes('view_agenda') && (
         <p className="mb-4 rounded-control bg-info-bg px-4 py-2 text-info">{text.watching(session.participant_id)}</p>
       )}
       {back && (
@@ -137,6 +137,12 @@ function AccountMenu() {
           className="z-50 min-w-64 rounded-panel border border-line-strong bg-surface p-2 text-portal shadow-lg"
         >
           <Menu.Label className="px-4 py-2 font-semibold">{session.label}</Menu.Label>
+          {session.kind === 'participant' && (
+            <Menu.Item className={menuItem} onSelect={() => void navigate('/pacient/familia')}>
+              <Users aria-hidden />
+              {text.family.title}
+            </Menu.Item>
+          )}
           <Menu.Item
             className={menuItem}
             onSelect={() => logout.mutate(undefined, { onSuccess: () => void navigate('/pacient/entrar') })}

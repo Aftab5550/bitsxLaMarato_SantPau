@@ -1,5 +1,5 @@
 /** Rutes de l'API simulada, sense saber qui les serveix: MSW a `npm run dev` i les proves, o el servidor de demo. */
-import type { DiaryEntry, NewPortalRequest } from '@/api/portal-contract'
+import type { DiaryEntry, NewPortalRequest, PortalPermission, Relative } from '@/api/portal-contract'
 import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
 import { MockApiError, type MockApi } from './state'
 
@@ -90,6 +90,12 @@ const routes: Routes = {
     mock.portal.addDiaryEntry(body as Pick<DiaryEntry, 'topics' | 'severity' | 'text'>),
   'GET /api/portal/questions': (mock) => mock.portal.questions(),
   'POST /api/portal/questions': (mock, { body }) => mock.portal.ask(body as { text: string }),
+  'GET /api/portal/relatives': (mock) => mock.portal.family(),
+  'POST /api/portal/relatives': (mock, { body }) =>
+    mock.portal.addRelative(body as Pick<Relative, 'relation' | 'permissions'>),
+  'PUT /api/portal/relatives/:id': (mock, { params, body }) =>
+    mock.portal.setPermissions(params.id!, body as { permissions: PortalPermission[] }),
+  'DELETE /api/portal/relatives/:id': (mock, { params }) => mock.portal.removeRelative(params.id!),
   'GET /api/portal/faq': (mock) => mock.portal.faq(),
   'GET /api/portal/documents': (mock) => mock.portal.documents(),
 

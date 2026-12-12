@@ -4,8 +4,8 @@ import type {
   PendingMessages,
 } from '@/api/contract'
 import type {
-  DiaryEntry, DiaryTopic, FaqEntry, NewPortalRequest, PortalAgenda, PortalDocument, PortalNotice, PortalPermission, PortalRequest, PortalSession, PortalStep, PortalVisit,
-  PortalVisitState, PortalVisitSummary, Question, RequestKind, RequestPreferences, RequestReason, Severity,
+  AccessEvent, DiaryEntry, DiaryTopic, Family, FaqEntry, NewPortalRequest, PortalAgenda, PortalDocument, PortalNotice, PortalPermission, PortalRequest, PortalSession, PortalStep, PortalVisit,
+  PortalVisitState, PortalVisitSummary, Question, Relation, Relative, RequestKind, RequestPreferences, RequestReason, Severity,
 } from '@/api/portal-contract'
 import {
   addDays, addMinutes, dayOf, daysBetween, formatDayLong, formatOfDay, formatTime, isoWeekday, weekdayName,
@@ -20,16 +20,20 @@ import type { Data } from './state'
 interface Account extends Pick<PortalSession, 'kind' | 'label' | 'participant_id' | 'permissions'> {
   /** És també el codi d'entrada. */
   id: string
+  /** Només els familiars */
+  relation?: Relation
 }
-interface AccessEntry {
-  at: ISODateTime
-  participant_id: string
-  actor: string
-  kind: 'login'
-  detail: string | null
-}
+/** Dos familiars poden tenir la mateixa etiqueta: per saber qui ha entrat cal el compte. */
+type AccessEntry = AccessEvent & { participant_id: string; actor_id: string }
 
 const ALL_PERMISSIONS: PortalPermission[] = ['view_agenda', 'receive_reminders', 'manage_appointments']
+const PERMISSION_TEXT: Record<PortalPermission, string> = {
+  view_agenda: 'veure l’agenda', receive_reminders: 'rebre recordatoris', manage_appointments: 'gestionar les cites',
+}
+const RELATION_TEXT: Record<Relation, string> = {
+  daughter: 'Filla', son: 'Fill', partner: 'Parella', sibling: 'Germà o germana', carer: 'Persona cuidadora',
+  other: 'Familiar o amistat',
+}
 
 const ARRIVE_BEFORE_MIN = 15
 const WITH_COMPANION = 'Ha de venir amb el seu acompanyant.'
@@ -95,6 +99,9 @@ export const requestAlternatives = (request: PortalRequest, appointments: readon
 /** Escrit tal com ha arribat. Qui el pinta no l'ha de tractar mai com a HTML. */
 type StoredMessage = ParticipantMessage & { participant_id: string }
 
+const describeAccess = (label: string, permissions: readonly PortalPermission[]) =>
+  `${label}: ${permissions.length > 0 ? formatList(permissions.map((item) => PERMISSION_TEXT[item])) : 'cap permís'}`
+
 type StoredNotice = Omit<PortalNotice, 'read' | 'sms'> & { participant_id: string }
 
 const initialState = () => ({
@@ -103,6 +110,8 @@ const initialState = () => ({
     (account) => ({ permissions: [...ALL_PERMISSIONS], ...account }) as Account,
   ),
   access_log: [] as AccessEntry[],
+  /** El codi d'algú a qui s'ha tret l'accés no es torna a donar. */
+  last_relative: portalJson.accounts.filter((account) => account.kind === 'relative').length,
   /** La darrera, primer. Els recordatoris no hi són: es calculen en llegir-los. */
   notices: [] as StoredNotice[],
   /** Avisos llegits per cada compte */
@@ -150,9 +159,7 @@ export function createPortalApi(context: PortalContext) {
       throw new MockApiError(401, 'unauthorized', 'El codi o la contrasenya no són correctes.')
     }
     context.setAccountId(found.id)
-    state.access_log.unshift({
-      at: now, participant_id: found.participant_id, actor: found.label, kind: 'login', detail: null,
-    })
+    recordAccess('login', null)
     return session()
   }
 
@@ -171,6 +178,12 @@ export function createPortalApi(context: PortalContext) {
   const record = (entry: Pick<AuditEntry, 'action' | 'title' | 'detail'> & Partial<AuditEntry>) => {
     const { label, participant_id } = account()
     context.log({ at: now, actor: label, actor_kind: 'participant', affects: [participant_id], ...entry })
+  }
+
+  /** Historial que veu el participant a Família. */
+  const recordAccess = (kind: AccessEvent['kind'], detail: string | null) => {
+    const { id, label, participant_id } = account()
+    state.access_log.unshift({ at: now, participant_id, actor_id: id, actor: label, kind, detail })
   }
 
   // ---------- Visites ----------
@@ -302,6 +315,7 @@ export function createPortalApi(context: PortalContext) {
     record({
       action: 'visit_confirmed', title: 'Visita confirmada pel participant', detail: `Vindrà ${formatDayLong(date)}`,
     })
+    recordAccess('visit_confirmed', `Visita de ${formatDayLong(date)}`)
     return setConfirmed(who, date, { by: who.label, at: now })
   }
 
@@ -353,6 +367,7 @@ export function createPortalApi(context: PortalContext) {
     record({
       action: 'change_requested', title: incident.title, detail: incident.detail, validation: 'pending', incident_id: incident.id,
     })
+    recordAccess('request_sent', `Visita de ${formatDayLong(asked.visit_date)}`)
     return structuredClone(request)
   }
 
@@ -480,6 +495,80 @@ export function createPortalApi(context: PortalContext) {
     return structuredClone(question)
   }
 
+  // ---------- Família ----------
+
+  const family = (): Family => {
+    const { participant_id } = participantOnly()
+    const own = <T extends { participant_id: string }>(items: readonly T[]) =>
+      items.filter((item) => item.participant_id === participant_id)
+    return {
+      relatives: own(state.accounts).flatMap(({ id, kind, label, relation, permissions }): Relative[] =>
+        kind === 'relative'
+          ? [{
+              id, label, relation: relation!, code: id, permissions: [...permissions],
+              last_login: state.access_log.find((entry) => entry.kind === 'login' && entry.actor_id === id)?.at ?? null,
+            }]
+          : [],
+      ),
+      history: own(state.access_log).map(({ at, actor, kind, detail }) => ({ at, actor, kind, detail })),
+    }
+  }
+
+  /** Sempre en el mateix ordre. Qui gestiona les cites les ha de poder veure. */
+  const readPermissions = (value: unknown): PortalPermission[] => {
+    const valid = Array.isArray(value) && value.every((item) => ALL_PERMISSIONS.includes(item as PortalPermission))
+    if (!valid) throw invalid('Cal dir què pot fer aquesta persona.')
+    return ALL_PERMISSIONS.filter(
+      (item) => value.includes(item) || (item === 'view_agenda' && value.includes('manage_appointments')),
+    )
+  }
+
+  /** Amb el codi d'un altre participant, com si no existís. */
+  const relativeOf = ({ participant_id }: Account, id: string): Account => {
+    const found = state.accounts.find(
+      (item) => item.id === id && item.kind === 'relative' && item.participant_id === participant_id,
+    )
+    if (!found) throw notFound('Aquesta persona ja no té accés.')
+    return found
+  }
+
+  const addRelative = (body: Pick<Relative, 'relation' | 'permissions'>): Family => {
+    const { participant_id } = participantOnly()
+    const { relation, permissions } = (body ?? {}) as Partial<Relative>
+    if (!relation || !Object.hasOwn(RELATION_TEXT, relation)) throw invalid('Cal dir qui és aquesta persona.')
+    const allowed = readPermissions(permissions)
+    state.last_relative += 1
+    const label = `${RELATION_TEXT[relation]} de ${participant_id}`
+    state.accounts.push({
+      id: `FAM${String(state.last_relative).padStart(2, '0')}`, kind: 'relative', label, participant_id, relation,
+      permissions: allowed,
+    })
+    recordAccess('relative_added', label)
+    record({ action: 'relative_added', title: 'Accés donat a un familiar', detail: describeAccess(label, allowed) })
+    return family()
+  }
+
+  const setPermissions = (id: string, body: { permissions: PortalPermission[] }): Family => {
+    const found = relativeOf(participantOnly(), id)
+    const before = describeAccess(found.label, found.permissions)
+    found.permissions = readPermissions((body ?? {}).permissions)
+    const after = describeAccess(found.label, found.permissions)
+    if (after !== before) {
+      recordAccess('permissions_changed', after)
+      record({ action: 'relative_permissions_changed', title: 'Permisos d’un familiar canviats', detail: after, before, after })
+    }
+    return family()
+  }
+
+  /** La sessió que tingui oberta deixa de valer: el compte es busca a cada petició. */
+  const removeRelative = (id: string): Family => {
+    const found = relativeOf(participantOnly(), id)
+    state.accounts = state.accounts.filter((item) => item !== found)
+    recordAccess('relative_removed', found.label)
+    record({ action: 'relative_removed', title: 'Accés tret a un familiar', detail: found.label })
+    return family()
+  }
+
   // ---------- Contingut autoritzat ----------
 
   const authorizedOnly = <T extends { authorized: unknown }>(items: readonly T[]) =>
@@ -576,6 +665,7 @@ export function createPortalApi(context: PortalContext) {
     requests, createRequest,
     notices, readNotice, notify, notifyMoved,
     diary, addDiaryEntry, questions, ask, faq, documents,
+    family, addRelative, setPermissions, removeRelative,
     team, reset,
   }
 }

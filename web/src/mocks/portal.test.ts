@@ -748,3 +748,135 @@ describe('diari i consultes', () => {
     expect(mock.portal.diary()).toEqual([])
   })
 })
+
+describe('família', () => {
+  const family = (mock: MockApi) => mock.portal.family()
+  const asRelative = <T>(mock: MockApi, work: () => T) => asPortal(mock, 'FAM01', work)
+  const ALL = ['view_agenda', 'receive_reminders', 'manage_appointments'] as const
+
+  it('P001 veu la seva filla, amb el codi i el que pot fer', () => {
+    expect(family(both('P001')).relatives).toEqual([{
+      id: 'FAM01', label: 'Filla de P001', relation: 'daughter', code: 'FAM01',
+      permissions: ['view_agenda', 'receive_reminders'], last_login: null,
+    }])
+    expect(family(both('P002'))).toEqual({ relatives: [], history: [] })
+  })
+
+  it('en donar el permís, la filla pot confirmar; en treure’l, rep 403 encara que cridi l’API', () => {
+    const mock = both('P001')
+    expect(asRelative(mock, () => failure(() => mock.portal.confirm('2027-03-11'))).status).toBe(403)
+    mock.portal.setPermissions('FAM01', { permissions: [...ALL] })
+    asRelative(mock, () => {
+      expect(mock.portal.confirm('2027-03-11').confirmed).toMatchObject({ by: 'Filla de P001' })
+    })
+    mock.portal.setPermissions('FAM01', { permissions: ['view_agenda'] })
+    asRelative(mock, () => {
+      expect(failure(() => mock.portal.unconfirm('2027-03-11')).status).toBe(403)
+      expect(failure(() => mock.portal.createRequest(newRequest())).status).toBe(403)
+      expect(mock.portal.notices().some((item) => item.kind === 'reminder')).toBe(false)
+      expect(mock.portal.session().permissions).toEqual(['view_agenda'])
+    })
+  })
+
+  it('gestionar cites inclou veure l’agenda, i sense cap permís no la veu', () => {
+    const mock = both('P001')
+    mock.portal.setPermissions('FAM01', { permissions: ['manage_appointments'] })
+    expect(family(mock).relatives[0]!.permissions).toEqual(['view_agenda', 'manage_appointments'])
+    mock.portal.setPermissions('FAM01', { permissions: [] })
+    asRelative(mock, () => {
+      expect(mock.portal.session().permissions).toEqual([])
+      expect(failure(() => mock.portal.visits()).status).toBe(403)
+      expect(failure(() => mock.portal.visit('2027-03-11')).status).toBe(403)
+      expect(failure(() => mock.portal.requests()).status).toBe(403)
+      expect(mock.portal.notices()).toEqual([])
+    })
+    for (const permissions of [['cap'], 'view_agenda', undefined] as unknown as typeof ALL[number][][]) {
+      expect(failure(() => mock.portal.setPermissions('FAM01', { permissions })).status).toBe(422)
+    }
+  })
+
+  it('s’afegeix un familiar per la relació, amb un codi nou, i pot entrar', () => {
+    const mock = both('P001')
+    const { relatives } = mock.portal.addRelative({ relation: 'partner', permissions: ['view_agenda'] })
+    expect(relatives.map((item) => [item.code, item.label])).toEqual([['FAM01', 'Filla de P001'], ['FAM02', 'Parella de P001']])
+    const { identity } = mock.runAs({ userId: null, portalId: null }, () => mock.portal.login({ code: 'FAM02', password }))
+    expect(identity.portalId).toBe('FAM02')
+    expect(family(mock).relatives[1]!.last_login).toBe('2027-02-01T12:10')
+    expect(failure(() => mock.portal.addRelative({ relation: 'amic' as 'other', permissions: [] })).status).toBe(422)
+    // Un codi que s'ha tret no es torna a donar a una altra persona.
+    mock.portal.removeRelative('FAM02')
+    expect(mock.portal.addRelative({ relation: 'son', permissions: [] }).relatives[1]!.code).toBe('FAM03')
+  })
+
+  it('no es pot tocar un familiar d’un altre participant, ni el mateix participant', () => {
+    const mock = both('P001')
+    asPortal(mock, 'P002', () => {
+      expect(failure(() => mock.portal.setPermissions('FAM01', { permissions: [] })).status).toBe(404)
+      expect(failure(() => mock.portal.removeRelative('FAM01')).status).toBe(404)
+    })
+    expect(failure(() => mock.portal.setPermissions('P001', { permissions: [] })).status).toBe(404)
+    expect(failure(() => mock.portal.removeRelative('P001')).status).toBe(404)
+    expect(family(mock).relatives[0]!.permissions).toHaveLength(2)
+  })
+
+  it('en treure l’accés, la sessió oberta rep 401 i el codi ja no serveix', () => {
+    const mock = both('P001')
+    expect(asRelative(mock, () => mock.portal.session().label)).toBe('Filla de P001')
+    expect(mock.portal.removeRelative('FAM01').relatives).toEqual([])
+    expect(asRelative(mock, () => failure(() => mock.portal.session())).status).toBe(401)
+    expect(asRelative(mock, () => failure(() => mock.portal.visits())).status).toBe(401)
+    expect(failure(() => mock.portal.login({ code: 'FAM01', password })).status).toBe(401)
+  })
+
+  it('després de restablir la demo, un familiar afegit ha de tornar a entrar', () => {
+    const mock = both('P001')
+    mock.portal.addRelative({ relation: 'son', permissions: ['view_agenda'] })
+    expect(asPortal(mock, 'FAM02', () => mock.portal.session().label)).toBe('Fill de P001')
+    mock.reset()
+    expect(asPortal(mock, 'FAM02', () => failure(() => mock.portal.session())).status).toBe(401)
+    expect(asRelative(mock, () => mock.portal.session().label)).toBe('Filla de P001')
+  })
+
+  it('el familiar no pot cridar la seva API', () => {
+    const portal = portalAs('FAM01')
+    for (const action of [
+      () => portal.family(), () => portal.addRelative({ relation: 'son', permissions: [] }),
+      () => portal.setPermissions('FAM01', { permissions: [...ALL] }), () => portal.removeRelative('FAM01'),
+    ]) expect(failure(action).status).toBe(403)
+  })
+
+  it('l’historial diu qui ha entrat, confirmat i canviat permisos, i només al seu participant', () => {
+    const mock = both('P001')
+    mock.runAs({ userId: null, portalId: null }, () => mock.portal.login({ code: 'FAM01', password }))
+    mock.portal.setPermissions('FAM01', { permissions: ['manage_appointments'] })
+    asRelative(mock, () => {
+      mock.portal.confirm('2027-03-11')
+      mock.portal.createRequest(newRequest())
+    })
+    mock.portal.addRelative({ relation: 'carer', permissions: [] })
+    mock.portal.removeRelative('FAM02')
+    expect(family(mock).history.map((item) => [item.actor, item.kind, item.detail])).toEqual([
+      ['P001', 'relative_removed', 'Persona cuidadora de P001'],
+      ['P001', 'relative_added', 'Persona cuidadora de P001'],
+      ['Filla de P001', 'request_sent', 'Visita de dijous 11 de març'],
+      ['Filla de P001', 'visit_confirmed', 'Visita de dijous 11 de març'],
+      ['P001', 'permissions_changed', 'Filla de P001: veure l’agenda i gestionar les cites'],
+      ['Filla de P001', 'login', null],
+    ])
+    expect(asPortal(mock, 'P002', () => mock.portal.family().history)).toEqual([])
+    // A la web professional també queda qui ha canviat l'accés.
+    expect(mock.audit().filter((entry) => entry.action.startsWith('relative_')).map((entry) => entry.actor)).toEqual(['P001', 'P001', 'P001'])
+  })
+
+  it('les rutes responen', () => {
+    const mock = both('P001')
+    const call = (method: ApiCall['method'], path: string, body: unknown = {}) =>
+      dispatch(mock, { method, url: new URL(path, 'http://x'), body })
+    const { revision } = mock.changes()
+    expect(call('GET', '/api/portal/relatives').body).toMatchObject({ relatives: [{ id: 'FAM01' }] })
+    expect(call('POST', '/api/portal/relatives', { relation: 'son', permissions: [] }).status).toBe(200)
+    expect(call('PUT', '/api/portal/relatives/FAM02', { permissions: ['view_agenda'] }).status).toBe(200)
+    expect(call('DELETE', '/api/portal/relatives/FAM02').status).toBe(200)
+    expect(mock.changes().revision).toBe(revision + 3)
+  })
+})

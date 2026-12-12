@@ -452,3 +452,90 @@ it('el familiar té Ajuda sense consultes ni enviament, i no entra al Diari', as
   const diary = open('/pacient/diari', 'FAM01')
   await waitFor(() => expect(diary.router.state.location.pathname).toBe('/pacient'))
 })
+
+// ---------- Família ----------
+
+const openMenu = async (item: string) => {
+  await userEvent.click(await button(/^El seu compte/))
+  await userEvent.click(await screen.findByRole('menuitem', { name: item }))
+}
+
+it('P001 dona i treu permisos a la seva filla, i li treu l’accés amb confirmació', async () => {
+  const { mock, router } = open('/pacient', 'P001')
+  await openMenu('Família')
+  await waitFor(() => expect(router.state.location.pathname).toBe('/pacient/familia'))
+  const daughter = within(await screen.findByRole('region', { name: 'Filla de P001' }))
+  expect(daughter.getByText('FAM01')).toBeDefined()
+  expect(daughter.getByText('Encara no ha entrat mai.')).toBeDefined()
+  const box = (name: string) => daughter.getByRole<HTMLInputElement>('checkbox', { name })
+  expect(box('Veure l’agenda').checked).toBe(true)
+  expect(box('Confirmar les cites i demanar canvis').checked).toBe(false)
+
+  await userEvent.click(box('Confirmar les cites i demanar canvis'))
+  expect(await daughter.findByText('Canvi desat.')).toBeDefined()
+  expect(mock.portal.family().relatives[0]!.permissions).toHaveLength(3)
+  // Sense veure l'agenda tampoc no la pot gestionar.
+  await userEvent.click(box('Veure l’agenda'))
+  await waitFor(() => expect(mock.portal.family().relatives[0]!.permissions).toEqual(['receive_reminders']))
+  await waitFor(() => expect(box('Confirmar les cites i demanar canvis').checked).toBe(false))
+
+  await userEvent.click(daughter.getByRole('button', { name: 'Treure l’accés' }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'Vol treure l’accés a Filla de P001?' }))
+  await userEvent.click(dialog.getByRole('button', { name: 'No, deixar-ho com està' }))
+  expect(mock.portal.family().relatives).toHaveLength(1)
+  await userEvent.click(daughter.getByRole('button', { name: 'Treure l’accés' }))
+  await userEvent.click(await button('Sí, treure l’accés'))
+  expect(await screen.findByText('Encara no ha donat accés a ningú.')).toBeDefined()
+  expect(mock.portal.family().relatives).toEqual([])
+})
+
+it('s’afegeix un familiar i es veu el seu codi i l’historial', async () => {
+  const { mock } = open('/pacient/familia', 'P001')
+  await userEvent.click(await button('Afegir una persona'))
+  await userEvent.click(screen.getByRole('button', { name: 'Donar accés' }))
+  expect((await screen.findByRole('alert')).textContent).toBe('Triï qui és aquesta persona.')
+  await userEvent.click(screen.getByRole('radio', { name: 'Parella' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Donar accés' }))
+  expect(await screen.findByText(/El codi per entrar de Parella de P001 és FAM02/)).toBeDefined()
+  expect(mock.portal.family().relatives[1]!.permissions).toEqual(['view_agenda', 'receive_reminders'])
+  const history = within(await screen.findByRole('list', { name: 'Historial' }))
+  expect(history.getByText('P001 ha donat accés a Parella de P001')).toBeDefined()
+})
+
+it('el familiar no pot obrir /pacient/familia ni té l’opció al menú', async () => {
+  const { router } = open('/pacient/familia', 'FAM01')
+  await waitFor(() => expect(router.state.location.pathname).toBe('/pacient'))
+  await userEvent.click(await button(/^El seu compte/))
+  expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Sortir'])
+})
+
+it('si perd el permís amb la pantalla oberta, el botó desapareix i un 403 es llegeix clar', async () => {
+  const mock = createMockApi({ portalId: 'P001' })
+  const set = (permissions: ('view_agenda' | 'manage_appointments')[]) =>
+    mock.runAs({ userId: null, portalId: 'P001' }, () => mock.portal.setPermissions('FAM01', { permissions }))
+  set(['manage_appointments'])
+  mock.portal.login({ code: 'FAM01', password: 'demo-2027' })
+  open('/pacient/visites/2027-03-11', undefined, mock)
+  const confirm = await button('Confirmar la visita')
+  set(['view_agenda'])
+  await userEvent.click(confirm)
+  expect((await screen.findByRole('alert')).textContent).toBe('P001 no li ha donat permís per fer això.')
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Confirmar la visita' })).toBeNull())
+  expect(screen.getByRole('alert')).toBeDefined()
+})
+
+it('sense permís per veure l’agenda ho diu, i sense accés torna a l’entrada', async () => {
+  const mock = createMockApi({ portalId: 'P001' })
+  mock.portal.setPermissions('FAM01', { permissions: ['receive_reminders'] })
+  mock.portal.login({ code: 'FAM01', password: 'demo-2027' })
+  open('/pacient/visites', undefined, mock)
+  expect(await screen.findByText('P001 encara no li ha donat permís per veure l’agenda.')).toBeDefined()
+  // Els recordatoris sí que els ha de rebre.
+  expect(await screen.findByRole('heading', { name: 'Recordatoris' })).toBeDefined()
+  expect(screen.queryByText('Està veient l’agenda de P001')).toBeNull()
+  cleanup()
+  mock.runAs({ userId: null, portalId: 'P001' }, () => mock.portal.removeRelative('FAM01'))
+  const { router } = open('/pacient', undefined, mock)
+  expect(await button('Entrar')).toBeDefined()
+  expect(router.state.location.pathname).toBe('/pacient/entrar')
+})

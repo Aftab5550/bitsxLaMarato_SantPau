@@ -118,6 +118,26 @@ export interface Question {
 export interface FaqEntry { id: string; question: string; answer: string; keywords: string[]; authorized: { by: string; at: ISODate } }
 export interface PortalDocument { id: string; title: string; version: string; body: string[]; authorized: { by: string; at: ISODate } }
 
+// ---------- Família ----------
+export type Relation = 'daughter' | 'son' | 'partner' | 'sibling' | 'carer' | 'other'
+/** Es demana la relació i mai el nom: així no s'hi desa cap dada personal. */
+export interface Relative {
+  id: string
+  /** "Filla de P001" */
+  label: string
+  relation: Relation
+  code: string
+  permissions: PortalPermission[]
+  last_login: ISODateTime | null
+}
+export interface AccessEvent {
+  at: ISODateTime
+  actor: string
+  kind: 'login' | 'relative_added' | 'relative_removed' | 'permissions_changed' | 'visit_confirmed' | 'request_sent'
+  detail: string | null
+}
+export interface Family { relatives: Relative[]; history: AccessEvent[] }
+
 // ---------- Endpoints ----------
 export interface PortalEndpoints {
   'POST /api/portal/login': { body: { code: string; password: string }; res: PortalSession } // 401 sense dir què ha fallat
@@ -139,6 +159,12 @@ export interface PortalEndpoints {
   'POST /api/portal/diary': { body: Pick<DiaryEntry, 'topics' | 'severity' | 'text'>; res: DiaryEntry }
   'GET /api/portal/questions': { res: Question[] }
   'POST /api/portal/questions': { body: { text: string }; res: Question }
+
+  // 403 per als familiars. `manage_appointments` afegeix `view_agenda`.
+  'GET /api/portal/relatives': { res: Family }
+  'POST /api/portal/relatives': { body: Pick<Relative, 'relation' | 'permissions'>; res: Family }
+  'PUT /api/portal/relatives/:id': { body: { permissions: PortalPermission[] }; res: Family }
+  'DELETE /api/portal/relatives/:id': { res: Family } // la seva sessió rep 401 a la petició següent
 
   'GET /api/portal/faq': { res: FaqEntry[] }
   'GET /api/portal/documents': { res: PortalDocument[] }

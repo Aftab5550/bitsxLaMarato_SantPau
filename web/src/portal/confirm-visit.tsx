@@ -10,7 +10,8 @@ export function ConfirmVisit({ visit }: { visit: PortalVisit }) {
   const manages = usePortalCan('manage_appointments')
   const confirm = useConfirmVisit(visit.date)
   const { confirmed } = visit
-  if (!visit.can_confirm && !confirmed) return null
+  // Si li acaben de treure el permís, el botó marxa però ha de poder llegir per què no s'ha enviat.
+  if (!visit.can_confirm && !confirmed) return <SendError error={confirm.error} />
   const action = kind === 'participant' ? text.confirm.button : text.confirm.buttonRelative
   return (
     <div className="flex flex-col gap-3 print:hidden">

@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 import { api, ApiRequestError } from '@/api/client'
 import type { ISODate } from '@/api/contract'
 import type {
-  DiaryEntry, NewPortalRequest, PortalPermission, PortalRequest, PortalSession, PortalVisit,
+  DiaryEntry, Family, NewPortalRequest, PortalPermission, PortalRequest, PortalSession, PortalVisit, Relative,
 } from '@/api/portal-contract'
 import { text } from './text'
 
@@ -131,6 +131,34 @@ export const useFaq = () =>
 
 export const useDocuments = () =>
   useQuery({ queryKey: [PORTAL, 'documents'], queryFn: ({ signal }) => api.get('/api/portal/documents', { signal }) })
+
+// ---------- Família ----------
+
+const FAMILY = [PORTAL, 'family']
+
+export const useFamily = () =>
+  useQuery({ queryKey: FAMILY, queryFn: ({ signal }) => api.get('/api/portal/relatives', { signal }) })
+
+/** Cada canvi torna la família sencera, amb l'historial al dia. */
+function useFamilyMutation<V = void>(mutationFn: (variables: V) => Promise<Family>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: (family) => client.setQueryData(FAMILY, family),
+    onError: () => client.invalidateQueries({ queryKey: FAMILY }),
+  })
+}
+
+export const useAddRelative = () =>
+  useFamilyMutation((body: Pick<Relative, 'relation' | 'permissions'>) => api.post('/api/portal/relatives', { body }))
+
+export const useSetPermissions = (id: string) =>
+  useFamilyMutation((permissions: PortalPermission[]) =>
+    api.put('/api/portal/relatives/:id', { params: { id }, body: { permissions } }),
+  )
+
+export const useRemoveRelative = (id: string) =>
+  useFamilyMutation(() => api.delete('/api/portal/relatives/:id', { params: { id } }))
 
 // ---------- Errors ----------
 

@@ -2,8 +2,9 @@ import { CalendarDays, CircleQuestionMark, House, NotebookPen, type LucideIcon }
 import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { ApiRequestError } from '@/api/client'
 import { useLiveChanges } from '@/api/live'
-import { PortalSessionContext, usePortalSessionQuery } from './api'
+import { PortalSessionContext, usePortalCan, usePortalSession, usePortalSessionQuery } from './api'
 import { BigButton, PortalQuery, PortalScreen } from './components'
+import { Reminders } from './notices'
 import { text } from './text'
 
 const CONTENT_ID = 'contingut'
@@ -64,6 +65,18 @@ export function PortalLayout() {
         </div>
       </div>
     </PortalSessionContext>
+  )
+}
+
+/** Un familiar sense permís per veure l'agenda. Els recordatoris, si els pot rebre, sí que li arriben. */
+export function AgendaGate() {
+  const { participant_id } = usePortalSession()
+  if (usePortalCan('view_agenda')) return <Outlet />
+  return (
+    <PortalScreen title={text.home.title}>
+      <p className="rounded-panel bg-page px-5 py-8 text-portal-lead">{text.home.noAgenda(participant_id)}</p>
+      <Reminders />
+    </PortalScreen>
   )
 }
 
