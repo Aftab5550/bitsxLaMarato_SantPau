@@ -10,6 +10,7 @@ from engine.models import (
     ScheduleSolution,
     Task,
     day_to_date,
+    day_to_iso_weekday,
 )
 from engine.validator import build_usable_resource_intervals
 
@@ -41,6 +42,7 @@ class SaturationAlert:
     required_slots: float
     deficit_slots: float
     message: str
+    participants_at_risk: Tuple[str, ...] = ()
 
 
 @dataclass
@@ -124,27 +126,53 @@ def analyze_capacity(
     pids_by_gw: Dict[Tuple[str, int], Set[str]] = defaultdict(set)
     tasks_by_group: Dict[str, List[Tuple[Task, int, int]]] = defaultdict(list)
 
+    group_weekdays: Dict[str, Set[int]] = {}
+    for grp in target_groups:
+        wds: Set[int] = set()
+        for rid in dataset.resources_by_group.get(grp, []):
+            wds.update(dataset.resources[rid].weekdays_iso)
+        group_weekdays[grp] = wds or {1, 2, 3, 4, 5}
+
     for task in tasks:
         p = dataset.participants[task.participant_id]
         v = dataset.protocol.visits[task.visit_id]
         w_lo = max(dataset.start_day, p.d0_preferred + v.day_min)
         w_hi = max(w_lo, p.d0_preferred + v.day_max)
+        p_wds = set(p.availability.keys())
 
-        task_weeks: List[int] = []
-        cur_ws = _week_start_day(w_lo)
-        end_ws = _week_start_day(w_hi)
-        while cur_ws <= end_ws:
-            task_weeks.append(cur_ws)
-            cur_ws += 7
-
-        weight = 1.0 / max(1, len(task_weeks))
         for grp in task.required_groups:
             if grp not in target_group_set:
                 continue
             tasks_by_group[grp].append((task, w_lo, w_hi))
-            for ws in task_weeks:
+
+            g_wds = group_weekdays[grp]
+            week_day_counts: Dict[int, int] = defaultdict(int)
+            for d in range(w_lo, w_hi + 1):
+                if d in dataset.closures:
+                    continue
+                wd = day_to_iso_weekday(d)
+                if wd in g_wds and (not p_wds or wd in p_wds):
+                    week_day_counts[_week_start_day(d)] += 1
+
+            if not week_day_counts:
+                for d in range(w_lo, w_hi + 1):
+                    if d in dataset.closures:
+                        continue
+                    wd = day_to_iso_weekday(d)
+                    if wd in g_wds:
+                        week_day_counts[_week_start_day(d)] += 1
+
+            if not week_day_counts:
+                cur_ws = _week_start_day(w_lo)
+                end_ws = _week_start_day(w_hi)
+                while cur_ws <= end_ws:
+                    week_day_counts[cur_ws] = 1
+                    cur_ws += 7
+
+            total_days = sum(week_day_counts.values())
+            for ws, cnt in week_day_counts.items():
                 weeks_by_group[grp].add(ws)
-                demand_by_gw[(grp, ws)] += weight
+                demand_by_gw[(grp, ws)] += cnt / total_days
                 pids_by_gw[(grp, ws)].add(task.participant_id)
 
     scheduled_by_gw: Dict[Tuple[str, int], int] = defaultdict(int)
@@ -221,6 +249,7 @@ def analyze_capacity(
             weekly_points.append(point)
 
             if severity in ("WARNING", "CRITICAL"):
+                risk_pids = tuple(sorted(pids_by_gw[(grp, ws)]))
                 alerts.append(
                     SaturationAlert(
                         group_id=grp,
@@ -235,6 +264,7 @@ def analyze_capacity(
                             f"demanda {effective_demand:.1f} vs {avail_slots} franjas de {b_size} min "
                             f"(déficit {deficit:.1f})."
                         ),
+                        participants_at_risk=risk_pids,
                     )
                 )
 
@@ -250,6 +280,9 @@ def analyze_capacity(
                         total_avail += sum((e - s) // b_size for s, e in ivs)
             if total_req > total_avail:
                 deficit = round(total_req - total_avail, 2)
+                all_risk_pids = tuple(
+                    sorted({t.participant_id for t, _, _ in grp_task_windows})
+                )
                 alerts.append(
                     SaturationAlert(
                         group_id=grp,
@@ -264,6 +297,7 @@ def analyze_capacity(
                             f"se requieren {int(total_req)} pruebas y solo hay {total_avail} franjas útiles "
                             f"(faltan {int(deficit)})."
                         ),
+                        participants_at_risk=all_risk_pids,
                     )
                 )
 

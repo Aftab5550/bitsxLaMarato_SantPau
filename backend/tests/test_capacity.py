@@ -18,6 +18,11 @@ def test_capacity_base_dataset_pet_and_rm():
     assert all(p.block_min == 130 for p in pet_points)
     assert all(p.block_min == 60 for p in rm_points)
     assert all(p.available_slots >= 0 for p in report.weekly_points)
+    assert not any(
+        p.week_start_date == "2027-01-25" for p in report.weekly_points
+    )
+    for alert in report.alerts:
+        assert len(alert.participants_at_risk) > 0
 
 
 def test_capacity_with_solved_schedule():

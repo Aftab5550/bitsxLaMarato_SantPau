@@ -7,7 +7,10 @@ from engine.models import (
     InitialAppointment,
     RuleViolation,
     ScheduledActivity,
+    ScheduleDiff,
     ScheduleMetrics,
+    ScheduleSolution,
+    TaskChange,
     ValidationResult,
     day_to_date,
     day_to_iso_weekday,
@@ -143,7 +146,9 @@ def validate_schedule(
     releasable_refs = {
         ap_id
         for ap_id, ap in dataset.initial_appointments.items()
-        if ap.participant_id in target_pids or ap_id in cancelled_ids
+        if ap.participant_id in target_pids
+        or ap_id in cancelled_ids
+        or ap.status == "CANCELLED"
     }
     usable_intervals = build_usable_resource_intervals(dataset, releasable_refs)
 
@@ -450,30 +455,29 @@ def validate_schedule(
                     )
                 )
 
-        for idx in range(len(dataset.protocol.visit_order) - 1):
-            last_closing_sa: Optional[ScheduledActivity] = None
-            last_visit_id: Optional[str] = None
-            for vid in dataset.protocol.visit_order:
-                v_acts = by_participant_visit.get((pid, vid), {})
-                if not v_acts:
-                    continue
-                if last_closing_sa is not None:
-                    for next_sa in v_acts.values():
-                        if not _precedes_with_gap(dataset, last_closing_sa, next_sa):
-                            violations.append(
-                                RuleViolation(
-                                    "R12",
-                                    f"Visit {vid} task {next_sa.task_id} starts before visit {last_visit_id} closes ({last_closing_sa.task_id})",
-                                    participant_id=pid,
-                                    task_id=next_sa.task_id,
-                                )
+        last_closing_sa: Optional[ScheduledActivity] = None
+        last_visit_id: Optional[str] = None
+        for vid in dataset.protocol.visit_order:
+            v_acts = by_participant_visit.get((pid, vid), {})
+            if not v_acts:
+                continue
+            if last_closing_sa is not None:
+                for next_sa in v_acts.values():
+                    if not _precedes_with_gap(dataset, last_closing_sa, next_sa):
+                        violations.append(
+                            RuleViolation(
+                                "R12",
+                                f"Visit {vid} task {next_sa.task_id} starts before visit {last_visit_id} closes ({last_closing_sa.task_id})",
+                                participant_id=pid,
+                                task_id=next_sa.task_id,
                             )
-                close_aid = rules.last_activity_in_visit.get(vid)
-                if close_aid and close_aid in v_acts:
-                    last_closing_sa = v_acts[close_aid]
-                else:
-                    last_closing_sa = max(v_acts.values(), key=lambda x: (x.day, x.end_min))
-                last_visit_id = vid
+                        )
+            close_aid = rules.last_activity_in_visit.get(vid)
+            if close_aid and close_aid in v_acts:
+                last_closing_sa = v_acts[close_aid]
+            else:
+                last_closing_sa = max(v_acts.values(), key=lambda x: (x.day, x.end_min))
+            last_visit_id = vid
 
     mandatory_tasks = [
         t
@@ -504,7 +508,11 @@ def validate_schedule(
 
     moved_confirmed = 0
     for ap_id, ap in dataset.initial_appointments.items():
-        if ap_id in cancelled_ids or ap.participant_id not in target_pids:
+        if (
+            ap_id in cancelled_ids
+            or ap.status == "CANCELLED"
+            or ap.participant_id not in target_pids
+        ):
             continue
         tid = f"{ap.participant_id}:{ap.visit_id}:{ap.activity_id}"
         sa = by_task.get(tid)
@@ -533,4 +541,101 @@ def validate_schedule(
         is_valid=len(violations) == 0,
         violations=violations,
         metrics=metrics,
+    )
+
+
+def compare_schedules(
+    base: ScheduleSolution,
+    candidate: ScheduleSolution,
+) -> ScheduleDiff:
+    base_by_id = {sa.task_id: sa for sa in base.activities}
+    cand_by_id = {sa.task_id: sa for sa in candidate.activities}
+
+    changes: List[TaskChange] = []
+    affected_pids: Set[str] = set()
+    affected_rids: Set[str] = set()
+
+    for tid in sorted(base_by_id.keys() & cand_by_id.keys()):
+        old = base_by_id[tid]
+        new = cand_by_id[tid]
+        if (
+            old.day != new.day
+            or old.start_min != new.start_min
+            or old.end_min != new.end_min
+            or set(old.resource_ids) != set(new.resource_ids)
+        ):
+            changes.append(
+                TaskChange(
+                    task_id=tid,
+                    participant_id=new.participant_id,
+                    visit_id=new.visit_id,
+                    activity_id=new.activity_id,
+                    old_day=old.day,
+                    old_start_min=old.start_min,
+                    old_end_min=old.end_min,
+                    old_resource_ids=old.resource_ids,
+                    new_day=new.day,
+                    new_start_min=new.start_min,
+                    new_end_min=new.end_min,
+                    new_resource_ids=new.resource_ids,
+                )
+            )
+            affected_pids.add(new.participant_id)
+            affected_rids.update(old.resource_ids)
+            affected_rids.update(new.resource_ids)
+
+    return ScheduleDiff(
+        moved_count=len(changes),
+        affected_participants=tuple(sorted(affected_pids)),
+        affected_resources=tuple(sorted(affected_rids)),
+        changes=tuple(changes),
+    )
+
+
+
+def compare_schedules(
+    base: ScheduleSolution,
+    candidate: ScheduleSolution,
+) -> ScheduleDiff:
+    base_by_id = {sa.task_id: sa for sa in base.activities}
+    cand_by_id = {sa.task_id: sa for sa in candidate.activities}
+
+    changes: List[TaskChange] = []
+    affected_pids: Set[str] = set()
+    affected_rids: Set[str] = set()
+
+    for tid in sorted(base_by_id.keys() & cand_by_id.keys()):
+        old = base_by_id[tid]
+        new = cand_by_id[tid]
+        if (
+            old.day != new.day
+            or old.start_min != new.start_min
+            or old.end_min != new.end_min
+            or set(old.resource_ids) != set(new.resource_ids)
+        ):
+            changes.append(
+                TaskChange(
+                    task_id=tid,
+                    participant_id=new.participant_id,
+                    visit_id=new.visit_id,
+                    activity_id=new.activity_id,
+                    old_day=old.day,
+                    old_start_min=old.start_min,
+                    old_end_min=old.end_min,
+                    old_resource_ids=old.resource_ids,
+                    new_day=new.day,
+                    new_start_min=new.start_min,
+                    new_end_min=new.end_min,
+                    new_resource_ids=new.resource_ids,
+                )
+            )
+            affected_pids.add(new.participant_id)
+            affected_rids.update(old.resource_ids)
+            affected_rids.update(new.resource_ids)
+
+    return ScheduleDiff(
+        moved_count=len(changes),
+        affected_participants=tuple(sorted(affected_pids)),
+        affected_resources=tuple(sorted(affected_rids)),
+        changes=tuple(changes),
     )

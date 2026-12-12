@@ -1,0 +1,1175 @@
+{
+  "groups_analyzed": [
+    "PET",
+    "RM"
+  ],
+  "has_critical_alerts": true,
+  "alerts": [
+    {
+      "group_id": "PET",
+      "severity": "WARNING",
+      "period_start_date": "2027-02-01",
+      "period_end_date": "2027-02-07",
+      "available_slots": 4,
+      "required_slots": 3.25,
+      "deficit_slots": 0.0,
+      "participants_at_risk": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006"
+      ],
+      "message": "Saturación WARNING en PET (2027-02-01 a 2027-02-07): demanda 3.2 vs 4 franjas de 130 min (déficit 0.0)."
+    },
+    {
+      "group_id": "PET",
+      "severity": "CRITICAL",
+      "period_start_date": "2027-02-08",
+      "period_end_date": "2027-02-14",
+      "available_slots": 2,
+      "required_slots": 4.0,
+      "deficit_slots": 2.0,
+      "participants_at_risk": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008"
+      ],
+      "message": "Saturación CRITICAL en PET (2027-02-08 a 2027-02-14): demanda 4.0 vs 2 franjas de 130 min (déficit 2.0)."
+    },
+    {
+      "group_id": "PET",
+      "severity": "CRITICAL",
+      "period_start_date": "2027-02-15",
+      "period_end_date": "2027-02-21",
+      "available_slots": 4,
+      "required_slots": 4.0,
+      "deficit_slots": 0.0,
+      "participants_at_risk": [
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ],
+      "message": "Saturación CRITICAL en PET (2027-02-15 a 2027-02-21): demanda 4.0 vs 4 franjas de 130 min (déficit 0.0)."
+    },
+    {
+      "group_id": "PET",
+      "severity": "CRITICAL",
+      "period_start_date": "2027-08-16",
+      "period_end_date": "2027-08-22",
+      "available_slots": 2,
+      "required_slots": 2.0,
+      "deficit_slots": 0.0,
+      "participants_at_risk": [
+        "P003",
+        "P005",
+        "P008"
+      ],
+      "message": "Saturación CRITICAL en PET (2027-08-16 a 2027-08-22): demanda 2.0 vs 2 franjas de 130 min (déficit 0.0)."
+    },
+    {
+      "group_id": "RM",
+      "severity": "CRITICAL",
+      "period_start_date": "2027-08-16",
+      "period_end_date": "2027-08-22",
+      "available_slots": 0,
+      "required_slots": 2.0,
+      "deficit_slots": 2.0,
+      "participants_at_risk": [
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008"
+      ],
+      "message": "Saturación CRITICAL en RM (2027-08-16 a 2027-08-22): demanda 2.0 vs 0 franjas de 60 min (déficit 2.0)."
+    }
+  ],
+  "weekly_points": [
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-02-01",
+      "week_end_date": "2027-02-07",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 3.25,
+      "scheduled_slots": 3,
+      "utilization_pct": 81.2,
+      "deficit_slots": 0.0,
+      "severity": "WARNING",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-02-08",
+      "week_end_date": "2027-02-14",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 4.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 200.0,
+      "deficit_slots": 2.0,
+      "severity": "CRITICAL",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-02-15",
+      "week_end_date": "2027-02-21",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 3.0,
+      "scheduled_slots": 4,
+      "utilization_pct": 100.0,
+      "deficit_slots": 0.0,
+      "severity": "CRITICAL",
+      "participants_in_window": [
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-02-22",
+      "week_end_date": "2027-02-28",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 3,
+      "utilization_pct": 75.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P005",
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-03-01",
+      "week_end_date": "2027-03-07",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 1.25,
+      "scheduled_slots": 1,
+      "utilization_pct": 62.5,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-03-08",
+      "week_end_date": "2027-03-14",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.5,
+      "scheduled_slots": 1,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-03-15",
+      "week_end_date": "2027-03-21",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-03-22",
+      "week_end_date": "2027-03-28",
+      "block_min": 130,
+      "free_minutes": 240,
+      "available_slots": 1,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-03-29",
+      "week_end_date": "2027-04-04",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-04-05",
+      "week_end_date": "2027-04-11",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-04-12",
+      "week_end_date": "2027-04-18",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-04-19",
+      "week_end_date": "2027-04-25",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-04-26",
+      "week_end_date": "2027-05-02",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-05-03",
+      "week_end_date": "2027-05-09",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-05-10",
+      "week_end_date": "2027-05-16",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-05-17",
+      "week_end_date": "2027-05-23",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-05-24",
+      "week_end_date": "2027-05-30",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-05-31",
+      "week_end_date": "2027-06-06",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-06-07",
+      "week_end_date": "2027-06-13",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-06-14",
+      "week_end_date": "2027-06-20",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-06-21",
+      "week_end_date": "2027-06-27",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-06-28",
+      "week_end_date": "2027-07-04",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-07-05",
+      "week_end_date": "2027-07-11",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-07-12",
+      "week_end_date": "2027-07-18",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-07-19",
+      "week_end_date": "2027-07-25",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.17,
+      "scheduled_slots": 0,
+      "utilization_pct": 4.2,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-07-26",
+      "week_end_date": "2027-08-01",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.5,
+      "scheduled_slots": 1,
+      "utilization_pct": 50.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P003"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-08-02",
+      "week_end_date": "2027-08-08",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 1.0,
+      "scheduled_slots": 1,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P003",
+        "P005"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-08-09",
+      "week_end_date": "2027-08-15",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.83,
+      "scheduled_slots": 0,
+      "utilization_pct": 20.8,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P003",
+        "P005"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-08-16",
+      "week_end_date": "2027-08-22",
+      "block_min": 130,
+      "free_minutes": 480,
+      "available_slots": 2,
+      "expected_demand_slots": 0.83,
+      "scheduled_slots": 2,
+      "utilization_pct": 100.0,
+      "deficit_slots": 0.0,
+      "severity": "CRITICAL",
+      "participants_in_window": [
+        "P003",
+        "P005",
+        "P008"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-08-23",
+      "week_end_date": "2027-08-29",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.33,
+      "scheduled_slots": 0,
+      "utilization_pct": 8.2,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P008"
+      ]
+    },
+    {
+      "group_id": "PET",
+      "week_start_date": "2027-08-30",
+      "week_end_date": "2027-09-05",
+      "block_min": 130,
+      "free_minutes": 720,
+      "available_slots": 4,
+      "expected_demand_slots": 0.33,
+      "scheduled_slots": 0,
+      "utilization_pct": 8.2,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P008"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-02-01",
+      "week_end_date": "2027-02-07",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.96,
+      "scheduled_slots": 5,
+      "utilization_pct": 41.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-02-08",
+      "week_end_date": "2027-02-14",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 2.46,
+      "scheduled_slots": 0,
+      "utilization_pct": 30.8,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-02-15",
+      "week_end_date": "2027-02-21",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.96,
+      "scheduled_slots": 2,
+      "utilization_pct": 16.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-02-22",
+      "week_end_date": "2027-02-28",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.75,
+      "scheduled_slots": 2,
+      "utilization_pct": 16.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-03-01",
+      "week_end_date": "2027-03-07",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 1.12,
+      "scheduled_slots": 1,
+      "utilization_pct": 14.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-03-08",
+      "week_end_date": "2027-03-14",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.62,
+      "scheduled_slots": 0,
+      "utilization_pct": 5.2,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-03-15",
+      "week_end_date": "2027-03-21",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.12,
+      "scheduled_slots": 0,
+      "utilization_pct": 1.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-03-22",
+      "week_end_date": "2027-03-28",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-03-29",
+      "week_end_date": "2027-04-04",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-04-05",
+      "week_end_date": "2027-04-11",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.33,
+      "scheduled_slots": 0,
+      "utilization_pct": 2.8,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-04-12",
+      "week_end_date": "2027-04-18",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-04-19",
+      "week_end_date": "2027-04-25",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 3,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P003",
+        "P004",
+        "P005"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-04-26",
+      "week_end_date": "2027-05-02",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 2.17,
+      "scheduled_slots": 1,
+      "utilization_pct": 18.1,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P005",
+        "P006",
+        "P007"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-05-03",
+      "week_end_date": "2027-05-09",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 1.5,
+      "scheduled_slots": 2,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P007",
+        "P008"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-05-10",
+      "week_end_date": "2027-05-16",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 16.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-05-17",
+      "week_end_date": "2027-05-23",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-05-24",
+      "week_end_date": "2027-05-30",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-05-31",
+      "week_end_date": "2027-06-06",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 16.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-06-07",
+      "week_end_date": "2027-06-13",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.5,
+      "scheduled_slots": 0,
+      "utilization_pct": 12.5,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-06-14",
+      "week_end_date": "2027-06-20",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P003",
+        "P004",
+        "P005",
+        "P006"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-06-21",
+      "week_end_date": "2027-06-27",
+      "block_min": 60,
+      "free_minutes": 360,
+      "available_slots": 6,
+      "expected_demand_slots": 1.17,
+      "scheduled_slots": 1,
+      "utilization_pct": 19.5,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P004",
+        "P005",
+        "P006"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-06-28",
+      "week_end_date": "2027-07-04",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 2.75,
+      "scheduled_slots": 5,
+      "utilization_pct": 41.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-07-05",
+      "week_end_date": "2027-07-11",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 1.33,
+      "scheduled_slots": 0,
+      "utilization_pct": 16.6,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-07-12",
+      "week_end_date": "2027-07-18",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.25,
+      "scheduled_slots": 0,
+      "utilization_pct": 2.1,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-07-19",
+      "week_end_date": "2027-07-25",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 0.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 0.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": []
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-07-26",
+      "week_end_date": "2027-08-01",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 0.67,
+      "scheduled_slots": 1,
+      "utilization_pct": 12.5,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-08-02",
+      "week_end_date": "2027-08-08",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.33,
+      "scheduled_slots": 3,
+      "utilization_pct": 25.0,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003",
+        "P004"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-08-09",
+      "week_end_date": "2027-08-15",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 16.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-08-16",
+      "week_end_date": "2027-08-22",
+      "block_min": 60,
+      "free_minutes": 0,
+      "available_slots": 0,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 0,
+      "utilization_pct": 999.0,
+      "deficit_slots": 2.0,
+      "severity": "CRITICAL",
+      "participants_in_window": [
+        "P003",
+        "P004",
+        "P005",
+        "P006",
+        "P007",
+        "P008"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-08-23",
+      "week_end_date": "2027-08-29",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 2.0,
+      "scheduled_slots": 2,
+      "utilization_pct": 16.7,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P005",
+        "P006",
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-08-30",
+      "week_end_date": "2027-09-05",
+      "block_min": 60,
+      "free_minutes": 720,
+      "available_slots": 12,
+      "expected_demand_slots": 1.33,
+      "scheduled_slots": 1,
+      "utilization_pct": 11.1,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P007",
+        "P008",
+        "P009",
+        "P010"
+      ]
+    },
+    {
+      "group_id": "RM",
+      "week_start_date": "2027-09-06",
+      "week_end_date": "2027-09-12",
+      "block_min": 60,
+      "free_minutes": 480,
+      "available_slots": 8,
+      "expected_demand_slots": 0.67,
+      "scheduled_slots": 1,
+      "utilization_pct": 12.5,
+      "deficit_slots": 0.0,
+      "severity": "OK",
+      "participants_in_window": [
+        "P009",
+        "P010"
+      ]
+    }
+  ]
+}

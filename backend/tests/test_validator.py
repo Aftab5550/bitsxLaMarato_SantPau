@@ -468,7 +468,9 @@ def test_r12_visit_order():
     ds, d0_map, schedule = _make_mini_dataset_and_valid_schedule()
     early_b = _replace_task(schedule, "P001:S:A10", day=45, start_min=480, end_min=500)
     res = validate_schedule(ds, d0_map, early_b)
-    assert "R12" in _rule_ids(res)
+    r12 = [v for v in res.violations if v.rule_id == "R12"]
+    assert len(r12) == 1
+    assert r12[0].task_id == "P001:B:A03"
 
 
 def test_subset_participant_keeps_other_reserved_slots_blocked():

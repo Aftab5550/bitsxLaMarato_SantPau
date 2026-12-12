@@ -397,9 +397,11 @@ def _structural_diagnostics(
     target_pids: List[str],
     tasks: List[Task],
     valid_days: Dict[str, List[int]],
+    completed_map: Optional[Dict[str, InitialAppointment]] = None,
 ) -> List[str]:
     reasons: List[str] = []
     rules = dataset.protocol.rules
+    done_map = completed_map or {}
 
     empty_by_group: Dict[Tuple[str, str, Tuple[str, ...]], List[str]] = defaultdict(list)
     for task in tasks:
@@ -420,7 +422,8 @@ def _structural_diagnostics(
 
     tasks_by_pv: Dict[Tuple[str, str], List[Task]] = defaultdict(list)
     for task in tasks:
-        tasks_by_pv[(task.participant_id, task.visit_id)].append(task)
+        if task.task_id not in done_map:
+            tasks_by_pv[(task.participant_id, task.visit_id)].append(task)
 
     for pid in target_pids:
         participant = dataset.participants[pid]
@@ -652,7 +655,11 @@ def _build_macro_model(
     else:
         moved_terms: List[cp_model.LinearExpr] = []
         for ap_id, ap in dataset.initial_appointments.items():
-            if ap_id in cancelled_ids or ap.participant_id not in target_pids:
+            if (
+                ap_id in cancelled_ids
+                or ap.status == "CANCELLED"
+                or ap.participant_id not in target_pids
+            ):
                 continue
             tid = f"{ap.participant_id}:{ap.visit_id}:{ap.activity_id}"
             if tid in completed_map or tid not in day_vars:
@@ -910,6 +917,7 @@ def _solve_micro_day(
     day_solver = cp_model.CpSolver()
     day_solver.parameters.max_time_in_seconds = 1.0
     day_solver.parameters.num_search_workers = 1
+    day_solver.parameters.random_seed = 42
     st = day_solver.Solve(model)
 
     if use_assumptions:
@@ -985,7 +993,7 @@ def _solve_benders_loop(
     confirmed_by_tid = {
         f"{ap.participant_id}:{ap.visit_id}:{ap.activity_id}": ap
         for ap_id, ap in dataset.initial_appointments.items()
-        if ap_id not in cancelled_ids
+        if ap_id not in cancelled_ids and ap.status != "CANCELLED"
     }
 
     added_cuts: Set[Tuple[Tuple[str, int], ...]] = set()
@@ -1000,6 +1008,7 @@ def _solve_benders_loop(
         iter_budget = min(rem, per_iter_limit_sec)
         macro_solver.parameters.max_time_in_seconds = iter_budget
         macro_solver.parameters.num_search_workers = min(8, os.cpu_count() or 4)
+        macro_solver.parameters.random_seed = 42
 
         t_m = time.perf_counter()
         m_status = macro_solver.Solve(macro_model)
@@ -1103,7 +1112,7 @@ def _order_participants_for_sequential(
     has_ap: Set[str] = {
         ap.participant_id
         for ap_id, ap in dataset.initial_appointments.items()
-        if ap_id not in cancelled_ids
+        if ap_id not in cancelled_ids and ap.status != "CANCELLED"
     }
     has_ap.update(ap.participant_id for ap in completed_map.values())
 
@@ -1140,87 +1149,116 @@ def _solve_sequential_exact(
 ):
     deadline = time.perf_counter() + time_limit_sec
     buf = dataset.protocol.rules.resource_buffer_min
-    ordered_pids = _order_participants_for_sequential(
+    base_order = _order_participants_for_sequential(
         dataset, target_pids, completed_map, cancelled_ids
     )
+    has_ap_pids: Set[str] = {
+        ap.participant_id
+        for ap_id, ap in dataset.initial_appointments.items()
+        if ap_id not in cancelled_ids and ap.status != "CANCELLED"
+    }
+    has_ap_pids.update(ap.participant_id for ap in completed_map.values())
+
     tasks_by_p: Dict[str, List[Task]] = defaultdict(list)
     for t in tasks:
         tasks_by_p[t.participant_id].append(t)
 
-    cur_usable: Dict[Tuple[str, int], List[Tuple[int, int]]] = {
-        k: list(v) for k, v in base_usable_intervals.items()
-    }
+    ordered_pids = list(base_order)
+    tried_orders: Set[Tuple[str, ...]] = set()
 
-    d0_all: Dict[str, int] = {}
-    day_all: Dict[str, int] = {}
-    s_all: Dict[str, int] = {}
-    res_all: Dict[str, Tuple[str, ...]] = {}
+    for _attempt in range(3):
+        order_key = tuple(ordered_pids)
+        if order_key in tried_orders:
+            break
+        tried_orders.add(order_key)
 
-    for idx, pid in enumerate(ordered_pids):
-        rem = deadline - time.perf_counter()
-        if rem <= 0.15:
-            return "UNKNOWN", {}, {}, {}, {}
+        cur_usable: Dict[Tuple[str, int], List[Tuple[int, int]]] = {
+            k: list(v) for k, v in base_usable_intervals.items()
+        }
 
-        p_tasks = tasks_by_p[pid]
-        p_usable = {k: list(v) for k, v in cur_usable.items()}
-        for ap in completed_map.values():
-            if ap.participant_id != pid:
-                for rid in ap.resource_ids:
-                    p_usable[(rid, ap.day)] = _subtract_half_open_interval(
-                        p_usable.get((rid, ap.day), []),
-                        ap.start_min,
-                        ap.end_min + buf,
+        d0_all: Dict[str, int] = {}
+        day_all: Dict[str, int] = {}
+        s_all: Dict[str, int] = {}
+        res_all: Dict[str, Tuple[str, ...]] = {}
+        failed_pid: Optional[str] = None
+
+        for idx, pid in enumerate(ordered_pids):
+            rem = deadline - time.perf_counter()
+            if rem <= 0.15:
+                return "UNKNOWN", {}, {}, {}, {}
+
+            p_tasks = tasks_by_p[pid]
+            p_usable = {k: list(v) for k, v in cur_usable.items()}
+            for ap in completed_map.values():
+                if ap.participant_id != pid:
+                    for rid in ap.resource_ids:
+                        p_usable[(rid, ap.day)] = _subtract_half_open_interval(
+                            p_usable.get((rid, ap.day), []),
+                            ap.start_min,
+                            ap.end_min + buf,
+                        )
+
+            p_valid_days, p_res_valid_days, p_eligible = _precompute_task_domains(
+                dataset, p_tasks, p_usable, completed_map, forbidden_map
+            )
+            if any(len(p_valid_days[t.task_id]) == 0 for t in p_tasks):
+                if debug:
+                    print(f"  [seq {pid}] empty domain after prior bookings")
+                failed_pid = pid
+                break
+
+            remaining_count = len(ordered_pids) - idx
+            p_budget = max(0.8, min(rem, rem / max(1, remaining_count) * 2.0))
+            st_name, d0_p, day_p, s_p, res_p = _solve_benders_loop(
+                dataset=dataset,
+                target_pids=[pid],
+                tasks=p_tasks,
+                usable_intervals=p_usable,
+                valid_days=p_valid_days,
+                res_valid_days=p_res_valid_days,
+                eligible_res_by_group=p_eligible,
+                tasks_by_pv=tasks_by_pv,
+                visit_edges_cache=visit_edges_cache,
+                profile=profile,
+                completed_map=completed_map,
+                cancelled_ids=cancelled_ids,
+                forbidden_map=forbidden_map,
+                tick=tick,
+                time_limit_sec=p_budget,
+                per_iter_limit_sec=min(1.0, p_budget),
+                debug=debug,
+            )
+            if st_name not in ("OPTIMAL", "FEASIBLE"):
+                if debug:
+                    print(f"  [seq {pid}] failed with {st_name}")
+                failed_pid = pid
+                break
+
+            d0_all.update(d0_p)
+            day_all.update(day_p)
+            s_all.update(s_p)
+            res_all.update(res_p)
+
+            for t in p_tasks:
+                d = day_p[t.task_id]
+                s = s_p[t.task_id]
+                e_block = s + t.duration_min + buf
+                for rid in res_p[t.task_id]:
+                    cur_usable[(rid, d)] = _subtract_half_open_interval(
+                        cur_usable.get((rid, d), []), s, e_block
                     )
 
-        p_valid_days, p_res_valid_days, p_eligible = _precompute_task_domains(
-            dataset, p_tasks, p_usable, completed_map, forbidden_map
-        )
-        if any(len(p_valid_days[t.task_id]) == 0 for t in p_tasks):
-            if debug:
-                print(f"  [seq {pid}] empty domain after prior bookings")
-            return "FAILED_SEQ", {}, {}, {}, {}
+        if failed_pid is None:
+            return "FEASIBLE", d0_all, day_all, s_all, res_all
 
-        remaining_count = len(ordered_pids) - idx
-        p_budget = max(0.8, min(rem, rem / max(1, remaining_count) * 2.0))
-        st_name, d0_p, day_p, s_p, res_p = _solve_benders_loop(
-            dataset=dataset,
-            target_pids=[pid],
-            tasks=p_tasks,
-            usable_intervals=p_usable,
-            valid_days=p_valid_days,
-            res_valid_days=p_res_valid_days,
-            eligible_res_by_group=p_eligible,
-            tasks_by_pv=tasks_by_pv,
-            visit_edges_cache=visit_edges_cache,
-            profile=profile,
-            completed_map=completed_map,
-            cancelled_ids=cancelled_ids,
-            forbidden_map=forbidden_map,
-            tick=tick,
-            time_limit_sec=p_budget,
-            per_iter_limit_sec=min(1.0, p_budget),
-            debug=debug,
-        )
-        if st_name not in ("OPTIMAL", "FEASIBLE"):
-            if debug:
-                print(f"  [seq {pid}] failed with {st_name}")
-            return "FAILED_SEQ", {}, {}, {}, {}
+        if failed_pid in has_ap_pids:
+            ordered_pids = [failed_pid] + [p for p in ordered_pids if p != failed_pid]
+        else:
+            ap_front = [p for p in ordered_pids if p in has_ap_pids]
+            rest = [p for p in ordered_pids if p not in has_ap_pids and p != failed_pid]
+            ordered_pids = ap_front + [failed_pid] + rest
 
-        d0_all.update(d0_p)
-        day_all.update(day_p)
-        s_all.update(s_p)
-        res_all.update(res_p)
-
-        for t in p_tasks:
-            d = day_p[t.task_id]
-            s = s_p[t.task_id]
-            e_block = s + t.duration_min + buf
-            for rid in res_p[t.task_id]:
-                cur_usable[(rid, d)] = _subtract_half_open_interval(
-                    cur_usable.get((rid, d), []), s, e_block
-                )
-
-    return "FEASIBLE", d0_all, day_all, s_all, res_all
+    return "FAILED_SEQ", {}, {}, {}, {}
 
 
 def diagnose_infeasibility(
@@ -1238,7 +1276,9 @@ def diagnose_infeasibility(
     forbidden_map: Dict[str, List[Tuple[int, int, int]]],
     tick: int,
 ) -> List[str]:
-    reasons = _structural_diagnostics(dataset, target_pids, tasks, valid_days)
+    reasons = _structural_diagnostics(
+        dataset, target_pids, tasks, valid_days, completed_map=completed_map
+    )
     if reasons:
         return reasons
 
@@ -1342,7 +1382,9 @@ def solve_schedule(
     releasable_refs = {
         ap_id
         for ap_id, ap in dataset.initial_appointments.items()
-        if ap.participant_id in target_set or ap_id in cancelled_ids
+        if ap.participant_id in target_set
+        or ap_id in cancelled_ids
+        or ap.status == "CANCELLED"
     }
     usable_intervals = build_usable_resource_intervals(dataset, releasable_refs)
     tick = _determine_tick_min(
@@ -1369,7 +1411,9 @@ def solve_schedule(
         for (pid, vid), v_map in tasks_by_pv.items()
     }
 
-    structural_issues = _structural_diagnostics(dataset, target_pids, tasks, valid_days)
+    structural_issues = _structural_diagnostics(
+        dataset, target_pids, tasks, valid_days, completed_map=completed_map
+    )
     if structural_issues or any(len(valid_days[t.task_id]) == 0 for t in tasks):
         reasons = structural_issues or diagnose_infeasibility(
             dataset,
@@ -1478,7 +1522,7 @@ def solve_schedule(
     confirmed_by_tid = {
         f"{ap.participant_id}:{ap.visit_id}:{ap.activity_id}": ap
         for ap_id, ap in dataset.initial_appointments.items()
-        if ap_id not in cancelled_ids
+        if ap_id not in cancelled_ids and ap.status != "CANCELLED"
     }
 
     for task in tasks:

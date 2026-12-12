@@ -240,3 +240,51 @@ class ScheduleSolution:
     activities: List[ScheduledActivity] = field(default_factory=list)
     metrics: Optional[ScheduleMetrics] = None
     infeasibility_reasons: List[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class TaskChange:
+    task_id: str
+    participant_id: str
+    visit_id: str
+    activity_id: str
+    old_day: int
+    old_start_min: int
+    old_end_min: int
+    old_resource_ids: Tuple[str, ...]
+    new_day: int
+    new_start_min: int
+    new_end_min: int
+    new_resource_ids: Tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ScheduleDiff:
+    moved_count: int
+    affected_participants: Tuple[str, ...]
+    affected_resources: Tuple[str, ...]
+    changes: Tuple[TaskChange, ...]
+
+
+@dataclass(frozen=True)
+class TaskChange:
+    task_id: str
+    participant_id: str
+    visit_id: str
+    activity_id: str
+    old_day: int
+    old_start_min: int
+    old_end_min: int
+    old_resource_ids: Tuple[str, ...]
+    new_day: int
+    new_start_min: int
+    new_end_min: int
+    new_resource_ids: Tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ScheduleDiff:
+    moved_count: int
+    affected_participants: Tuple[str, ...]
+    affected_resources: Tuple[str, ...]
+    changes: Tuple[TaskChange, ...]
