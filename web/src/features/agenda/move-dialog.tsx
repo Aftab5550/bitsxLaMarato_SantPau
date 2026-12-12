@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useCheckMove, useMoveAppointment } from '@/api/agenda'
-import { API_MODE } from '@/api/config'
+import { IS_DEMO } from '@/api/demo'
 import type { Appointment, MoveCheck, MoveRequest, Resource } from '@/api/contract'
 import { ActionError } from '@/components/data-states'
 import { Field } from '@/components/field'
@@ -172,7 +172,7 @@ function CheckResult({ check }: { check: MoveCheck }) {
         </ul>
       )}
       <p className="mt-2 text-small text-ink-soft">
-        {text.affected(check.affected_participants)} {API_MODE === 'mock' && text.example}
+        {text.affected(check.affected_participants)} {IS_DEMO && text.example}
       </p>
     </>
   )

@@ -1,5 +1,5 @@
 import { Info } from 'lucide-react'
-import { API_MODE } from '@/api/config'
+import { IS_DEMO } from '@/api/demo'
 import type { Alternative } from '@/api/contract'
 import { ScrollTable } from '@/components/scroll-table'
 import { StatusTag } from '@/components/status-tag'
@@ -139,7 +139,7 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
           </TableBody>
         </Table>
       </ScrollTable>
-      {API_MODE === 'mock' && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>}
+      {IS_DEMO && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>}
     </section>
   )
 }

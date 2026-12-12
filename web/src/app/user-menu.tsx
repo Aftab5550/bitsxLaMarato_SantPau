@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { API_MODE } from '@/api/config'
+import { IS_DEMO } from '@/api/demo'
 import { useLogin, useResetDemo, useRunScenario } from '@/api/session'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem,
@@ -20,7 +20,7 @@ export function UserMenu() {
       <span className="block text-small text-ink-soft">{ca.header.loggedIn(formatTime(user.logged_in_at))}</span>
     </>
   )
-  return API_MODE === 'mock' ? <DemoMenu>{identity}</DemoMenu> : <div>{identity}</div>
+  return IS_DEMO ? <DemoMenu>{identity}</DemoMenu> : <div>{identity}</div>
 }
 
 /** Panell de la demo, separat de la feina diària. No existeix amb l'API real. */

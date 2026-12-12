@@ -6,7 +6,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'public/mockServiceWorker.js']),
+  globalIgnores(['dist', 'dist-server', 'public/mockServiceWorker.js']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -24,6 +24,10 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': ['error', { patterns: ['@/mocks/*', '**/mocks/*'] }],
     },
+  },
+  {
+    files: ['server/**/*.ts'],
+    languageOptions: { globals: globals.node },
   },
   {
     // shadcn exporta les variants al costat del component.

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "demo": "tsc -b && vite build --mode demo && vite build --mode demo --ssr server/demo.ts --outDir dist-server && node dist-server/demo.js",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run"

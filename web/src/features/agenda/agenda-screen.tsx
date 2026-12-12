@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAgenda } from '@/api/agenda'
-import { API_MODE } from '@/api/config'
+import { IS_DEMO } from '@/api/demo'
 import type { AgendaResponse, ISODate } from '@/api/contract'
 import { useActivityNames, useStudyNames } from '@/api/studies'
 import { focusContent } from '@/app/focus'
@@ -92,7 +92,7 @@ export function AgendaScreen() {
           <ConflictBanner key={group.incidentId} group={group} names={names} />
         ))}
         {data.slots.length === 0 && <p className="mb-3 text-small text-ink-soft">{text.notPublished}</p>}
-        {API_MODE === 'mock' && monday !== FULL_EXAMPLE_WEEK && (
+        {IS_DEMO && monday !== FULL_EXAMPLE_WEEK && (
           <p className="mb-3 text-small text-ink-soft">{text.onlyP001}</p>
         )}
         {rows.length === 0 ? (
