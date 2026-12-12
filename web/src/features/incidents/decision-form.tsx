@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Alternative, Incident } from '@/api/contract'
-import { useApprove, useReject } from '@/api/incidents'
+import { useApprove, useConfirmCancellation, useReject } from '@/api/incidents'
 import { ActionError } from '@/components/data-states'
 import { Field } from '@/components/field'
 import { Button } from '@/components/ui/button'
@@ -16,14 +16,16 @@ interface DecisionFormProps {
   alternative: Alternative | undefined
 }
 
-/** Aprovar o rebutjar sempre demana un motiu escrit per una persona. */
+/** Aprovar, rebutjar o anul·lar sempre demana un motiu escrit per una persona. */
 export function DecisionForm({ incident, alternative }: DecisionFormProps) {
   const [reason, setReason] = useState('')
   const [attempted, setAttempted] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const approve = useApprove(incident.id)
   const reject = useReject(incident.id)
-  const busy = approve.isPending || reject.isPending
+  const cancel = useConfirmCancellation(incident.id)
+  const busy = approve.isPending || reject.isPending || cancel.isPending
+  const cancels = incident.request?.kind === 'cancel'
   const written = reason.trim()
   const people = new Set(alternative?.changes.map((change) => change.participant_id))
 
@@ -33,6 +35,7 @@ export function DecisionForm({ incident, alternative }: DecisionFormProps) {
     else decide()
   }
   const submitReject = () => withReason(() => reject.mutate({ reason: written }))
+  const submitCancel = () => withReason(() => cancel.mutate({ reason: written }))
   const submitApprove = (chosen: Alternative) =>
     withReason(() =>
       approve.mutate({
@@ -49,14 +52,16 @@ export function DecisionForm({ incident, alternative }: DecisionFormProps) {
       onSubmit={(event) => {
         event.preventDefault()
         if (alternative) submitApprove(alternative)
+        else if (cancels) submitCancel()
         else submitReject()
       }}
     >
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <Field
-            label={alternative ? text.reason : text.rejectReason}
-            error={attempted && written === '' ? text.reasonMissing : null}
+            label={alternative ? text.reason : cancels ? text.decideReason : text.rejectReason}
+            hint={incident.type === 'participant_request' ? text.reasonIsRead : undefined}
+            error={attempted && written === '' ? (cancels ? text.decideReasonMissing : text.reasonMissing) : null}
           >
             {(field) => (
               <Input
@@ -79,8 +84,13 @@ export function DecisionForm({ incident, alternative }: DecisionFormProps) {
             {text.approve(people.size)}
           </Button>
         )}
+        {!alternative && cancels && (
+          <Button type="submit" className="mt-6" disabled={busy}>
+            {text.confirmCancellation}
+          </Button>
+        )}
       </div>
-      <ActionError error={approve.error ?? reject.error} />
+      <ActionError error={approve.error ?? reject.error ?? cancel.error} />
     </form>
   )
 }

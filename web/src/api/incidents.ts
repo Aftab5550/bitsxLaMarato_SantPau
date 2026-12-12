@@ -38,6 +38,11 @@ export const useApprove = (id: string) =>
 export const useReject = (id: string) =>
   useIncidentMutation((body: RejectRequest) => api.post('/api/incidents/:id/reject', { params: { id }, body }))
 
+export const useConfirmCancellation = (id: string) =>
+  useIncidentMutation((body: RejectRequest) =>
+    api.post('/api/incidents/:id/confirm-cancellation', { params: { id }, body }),
+  )
+
 export const useRecalculate = (id: string) =>
   useIncidentMutation(() => api.post('/api/incidents/:id/recalculate', { params: { id } }))
 

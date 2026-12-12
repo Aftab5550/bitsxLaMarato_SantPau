@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { addDays, dayOf, formatTime } from '@/lib/dates'
-import { usePortalSession, useVisit, useVisits } from './api'
+import { isOpenRequest, usePortalSession, useVisit, useVisits } from './api'
 import { BigButton, PortalQuery, PortalScreen } from './components'
 import { ConfirmVisit } from './confirm-visit'
+import { Reminders, TeamNotices } from './notices'
+import { RequestLink, RequestStatus } from './request-status'
 import { dateFrom, text } from './text'
 
 export function HomeScreen() {
@@ -10,6 +12,7 @@ export function HomeScreen() {
   const visits = useVisits()
   return (
     <PortalScreen title={text.home.title}>
+      <TeamNotices />
       <PortalQuery query={visits}>
         {(agenda) => {
           const next = agenda.visits.find((visit) => visit.date > dayOf(now) && visit.state !== 'cancelled')
@@ -21,6 +24,7 @@ export function HomeScreen() {
           )
         }}
       </PortalQuery>
+      <Reminders />
     </PortalScreen>
   )
 }
@@ -53,12 +57,15 @@ function NextVisit({ date }: { date: string }) {
             </div>
             {detail && <p className="mt-4 font-semibold">{detail}</p>}
             <div className="mt-4 flex flex-col gap-3">
+              {/* Un rebuig ja surt als avisos. */}
+              {isOpenRequest(data.request) && <RequestStatus request={data.request} />}
               <ConfirmVisit visit={data} />
               <BigButton asChild variant="secondary">
                 <Link to={`/pacient/visites/${date}`}>
                   {kind === 'participant' ? text.home.open : text.home.openRelative}
                 </Link>
               </BigButton>
+              <RequestLink visit={data} />
             </div>
           </section>
         )

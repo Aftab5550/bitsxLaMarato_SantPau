@@ -111,7 +111,7 @@ it('E05 explica per què no hi ha solució i deixa encarregar-se d’una acció'
 
 it('una petició es pot rebutjar amb motiu', async () => {
   open('/imprevistos/INC-P002')
-  await userEvent.type(await screen.findByRole('textbox', { name: /Motiu del rebuig/ }), 'Finalment pot venir')
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Motiu, obligatori' }), 'Finalment pot venir')
   await userEvent.click(await button('Rebutjar la petició'))
   expect(await screen.findByText('Proposta rebutjada')).toBeDefined()
 })
@@ -143,4 +143,29 @@ it('el registre filtra, conserva el focus i explica les pestanyes pendents', asy
 
   await userEvent.click(screen.getByRole('tab', { name: 'Accessos' }))
   expect(await screen.findByText('Encara sense dades')).toBeDefined()
+})
+
+it('coordinació confirma l’anul·lació de P002 amb un motiu', async () => {
+  const { mock } = open('/imprevistos/INC-P002')
+  expect(await screen.findByRole('link', { name: 'Obrir l’agenda' })).toBeDefined()
+  await userEvent.click(await button('Confirmar l’anul·lació'))
+  expect(screen.getByText('Escriu el motiu per poder decidir.')).toBeDefined()
+  expect(mock.incident('INC-P002').status).toBe('pending_decision')
+  await userEvent.type(screen.getByRole('textbox', { name: /Motiu/ }), 'Parlat amb P002')
+  await userEvent.click(await button('Confirmar l’anul·lació'))
+  expect(await screen.findByText('Anul·lació confirmada')).toBeDefined()
+  expect(mock.participant('P002').appointments.filter((item) => item.status === 'cancelled')).toHaveLength(4)
+})
+
+it('una petició de canvi no ofereix anul·lar, i l’avís mínim es llegeix en dies', async () => {
+  open('/imprevistos/INC-N1', {
+    prepare: (api) =>
+      api.runAs({ userId: null, portalId: 'P001' }, () => {
+        api.portal.createRequest({
+          visit_date: '2027-03-11', kind: 'change_day', reason: 'other', note: '', preferences: { weekdays: [], part: 'any' },
+        })
+      }),
+  })
+  expect((await screen.findAllByText('41 dies')).length).toBeGreaterThan(0)
+  expect(screen.queryByRole('button', { name: 'Confirmar l’anul·lació' })).toBeNull()
 })

@@ -1,6 +1,8 @@
 import { formatList, lowerFirst } from '@/lib/text'
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const notice = (hours: number) =>
+  hours < 72 ? count(hours, 'hora', 'hores') : count(Math.floor(hours / 24), 'dia', 'dies')
 
 /** Tots els textos de la interfície. Els textos lliures (motius, títols, causes) venen de l'API. */
 export const ca = {
@@ -268,13 +270,14 @@ export const ca = {
     },
     none: 'Cap',
     minutes: (n: number) => `${n} min`,
-    hours: (n: number) => count(n, 'hora', 'hores'),
+    /** A partir de tres dies, les hores ja no es llegeixen bé. */
+    hours: (n: number) => notice(n),
     same: {
       dayChanges: (people: string[]) =>
         people.length === 0 ? 'cap cita canvia de dia' : `canvia de dia ${formatList(people)}`,
       lastActivity: (day: string) => `última prova el ${day}`,
       addedWait: (n: number) => `${n} min d’espera afegida`,
-      minNotice: (n: number) => `${count(n, 'hora', 'hores')} d’avís mínim`,
+      minNotice: (n: number) => `${notice(n)} d’avís mínim`,
       moved: (n: number) => count(n, 'cita moguda', 'cites mogudes'),
       confirmedMoved: (n: number) => (n === 0 ? 'cap de confirmada' : `${n} de ${n === 1 ? 'confirmada' : 'confirmades'}`),
       extraDays: (n: number) => (n === 0 ? 'cap dia presencial més' : `${count(n, 'dia presencial', 'dies presencials')} més`),
@@ -289,9 +292,14 @@ export const ca = {
     exampleChecks: 'Dades d’exemple: aquestes comprovacions no venen del validador real.',
     reason: 'Motiu del canvi, obligatori',
     reasonMissing: 'Escriu el motiu per poder aprovar o rebutjar.',
+    decideReason: 'Motiu, obligatori',
+    decideReasonMissing: 'Escriu el motiu per poder decidir.',
+    reasonIsRead: 'El participant llegirà aquest motiu si rebutges la petició.',
+    participantNote: (note: string) => `Nota del participant: «${note}»`,
     approve: (n: number) => `Aprovar i avisar ${count(n, 'participant', 'participants')}`,
     rejectAll: 'Rebutjar totes',
     rejectRequest: 'Rebutjar la petició',
+    confirmCancellation: 'Confirmar l’anul·lació',
     rejectReason: 'Motiu del rebuig, obligatori',
     calculating: 'S’estan calculant les alternatives',
     calculatingDetail: 'Trigarà uns segons. Pots continuar amb una altra feina.',
@@ -299,6 +307,9 @@ export const ca = {
     expiredDetail: 'Ja no es poden aprovar. Cal tornar-les a calcular amb l’agenda actual.',
     recalculate: 'Tornar a calcular',
     approved: 'Alternativa aprovada',
+    cancelled: 'Anul·lació confirmada',
+    cancelledDetail: 'Els recursos han quedat lliures i les proves, per programar.',
+    movedByHand: 'Cites mogudes a mà',
     rejected: 'Proposta rebutjada',
     rejectedDetail: 'L’agenda no ha canviat. Les cites afectades segueixen pendents de resoldre.',
     rejectedRequestDetail: 'Les cites es mantenen com estaven.',

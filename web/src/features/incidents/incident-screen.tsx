@@ -77,6 +77,7 @@ function LoadedIncident({ incident }: { incident: Incident }) {
       >
         {incident.title}
       </ScreenTitle>
+      <RequestDetail incident={incident} withReason={selected !== undefined} />
 
       {selected && (
         <>
@@ -99,6 +100,18 @@ function LoadedIncident({ incident }: { incident: Incident }) {
       {status === 'no_solution' && <NoSolution incident={incident} studyId={studyId} />}
       {(status === 'resolved' || status === 'rejected') && <Decided incident={incident} activityName={activityName} />}
     </Screen>
+  )
+}
+
+/** El que ha escrit el participant. El motiu ja surt sota el títol quan no hi ha alternatives. */
+function RequestDetail({ incident, withReason }: { incident: Incident; withReason: boolean }) {
+  const note = incident.request?.note
+  if (!incident.request || (!withReason && !note)) return null
+  return (
+    <div className="mb-4 short:mb-2">
+      {withReason && <p>{incident.detail}</p>}
+      {note && <p className="break-words text-ink-soft">{text.participantNote(note)}</p>}
+    </div>
   )
 }
 
@@ -130,18 +143,34 @@ function Recalculate({ id }: { id: string }) {
 
 function NoAlternatives({ incident }: { incident: Incident }) {
   if (incident.suggested_actions.length > 0 || incident.action === 'send_reminder') {
-    return <SuggestedActions incident={incident} />
+    return (
+      <>
+        <SuggestedActions incident={incident} />
+        {incident.type === 'participant_request' && (
+          <div className="mt-5">
+            <p className="mb-3 text-ink-soft">{text.noAlternativesDetail}</p>
+            <OpenAgenda incident={incident} />
+          </div>
+        )}
+      </>
+    )
   }
   return (
     <EmptyState
       title={text.noAlternatives}
       detail={text.noAlternativesDetail}
-      action={
-        <Button asChild variant="secondary">
-          <Link to="/agenda">{text.openAgenda}</Link>
-        </Button>
-      }
+      action={<OpenAgenda incident={incident} />}
     />
+  )
+}
+
+/** Si és una petició, obre l'agenda el dia de la visita. */
+function OpenAgenda({ incident }: { incident: Incident }) {
+  const date = incident.request?.visit_date
+  return (
+    <Button asChild variant="secondary">
+      <Link to={date ? `/agenda?dia=${date}&per=participant` : '/agenda'}>{text.openAgenda}</Link>
+    </Button>
   )
 }
 
@@ -168,11 +197,14 @@ function Decided({ incident, activityName }: { incident: Incident; activityName:
   const { decision } = incident
   const approved = incident.status === 'resolved'
   const chosen = incident.alternatives.find((item) => item.id === decision?.alternative_id)
+  const cancelled = incident.request?.status === 'cancelled'
+  const outcome = !approved ? text.rejected : cancelled ? text.cancelled : chosen ? text.approved : text.movedByHand
   return (
     <>
       <section className="rounded-panel border border-line bg-page px-6 py-5">
         <div role="status">
-          <StatusTag tone={approved ? 'confirmed' : 'neutral'}>{approved ? text.approved : text.rejected}</StatusTag>
+          <StatusTag tone={approved ? 'confirmed' : 'neutral'}>{outcome}</StatusTag>
+          {cancelled && <p className="mt-2 text-ink-soft">{text.cancelledDetail}</p>}
           {!approved && (
             <p className="mt-2 text-ink-soft">
               {incident.type === 'participant_request' ? text.rejectedRequestDetail : text.rejectedDetail}

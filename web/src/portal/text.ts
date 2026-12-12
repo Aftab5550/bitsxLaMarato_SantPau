@@ -1,13 +1,15 @@
-import type { PortalVisitState } from '@/api/portal-contract'
-import { formatDayLong, formatMonth } from '@/lib/dates'
-import { upperFirst } from '@/lib/text'
+import type { PortalNotice, PortalVisitState, RequestPreferences } from '@/api/portal-contract'
+import { formatDayLong, formatMonth, weekdayName } from '@/lib/dates'
+import { formatList, upperFirst } from '@/lib/text'
 
 /**
  * Textos del portal: de vostè, frases curtes, sense sigles ni codis.
  * El que s'explica de cada prova ve de l'API, perquè és de l'estudi.
  */
+const APP = 'La Meva Ruta'
+
 export const text = {
-  app: 'La Meva Ruta',
+  app: APP,
   unit: 'Unitat de Memòria',
   skip: 'Ves al contingut',
   watching: (participant: string) => `Està veient l’agenda de ${participant}`,
@@ -48,7 +50,6 @@ export const text = {
   } satisfies Record<PortalVisitState, string>,
   stateDetail: {
     under_review: 'L’equip està revisant l’hora d’aquesta cita. L’avisarem.',
-    change_requested: 'Ha demanat un canvi. La cita es manté fins que l’equip li respongui.',
     cancelled: 'Aquesta visita està anul·lada. No ha de venir.',
   } as Partial<Record<PortalVisitState, string>>,
 
@@ -103,6 +104,76 @@ export const text = {
     doneBy: (who: string) => `${who} ha confirmat la visita. L’esperem.`,
     undo: 'Desfer la confirmació',
     sending: 'S’està enviant…',
+  },
+
+  request: {
+    title: 'No puc venir',
+    titleRelative: 'No pot venir',
+    back: 'Tornar sense demanar res',
+    kept: 'La cita es manté fins que l’equip li respongui.',
+    position: (n: number, total: number) => `Pas ${n} de ${total}`,
+    steps: {
+      kind: 'Què necessita?', reason: 'Per què?', when: 'Quins dies li van bé?', summary: 'Revisi-ho i enviï-ho',
+    },
+    kind: { change_day: 'Canviar el dia', change_time: 'Canviar l’hora', cancel: 'Anul·lar la visita' },
+    reason: {
+      ill: 'No em trobo bé', other_appointment: 'Tinc una altra cita', companion: 'L’acompanyant no pot venir', other: 'Un altre motiu',
+    },
+    note: 'Vol afegir alguna cosa? No és obligatori.',
+    anyDay: 'Pot triar més d’un dia. Si no en tria cap, entendrem que li va bé qualsevol.',
+    partTitle: 'A quina hora li va bé?',
+    whenTime: 'A quina hora li va bé?',
+    whenSummary: 'Quan li va bé',
+    part: { early: 'Abans de les 11.00', late: 'Després de les 11.00', any: 'Qualsevol hora' },
+    preferences: ({ weekdays, part }: RequestPreferences) => {
+      const days = weekdays.length > 0 ? formatList(weekdays.map(weekdayName)) : 'Qualsevol dia'
+      const hours = { early: 'abans de les 11.00', late: 'després de les 11.00', any: 'a qualsevol hora' }[part]
+      return `${upperFirst(days)}, ${hours}`
+    },
+    missing: 'Triï una opció per continuar.',
+    next: 'Continuar',
+    previous: 'Enrere',
+    send: 'Enviar la petició',
+    changed: 'Aquesta visita ha canviat mentre omplia la petició.',
+    notAllowed: 'Aquesta visita no es pot canviar des d’aquí. Si no pot venir, truqui a la Unitat.',
+    seeVisits: 'Veure les visites',
+    backToVisit: 'Tornar a la visita',
+    status: {
+      sent: 'Petició enviada',
+      in_review: 'L’equip ho està mirant',
+      rejected: 'No s’ha pogut canviar la visita. La cita es manté.',
+    },
+    answer: (reason: string) => `L’equip li diu: ${reason}`,
+  },
+
+  notices: {
+    title: 'Avisos',
+    reminders: 'Recordatoris',
+    see: 'Veure la visita',
+    ok: 'D’acord',
+    okFor: (day: string) => `D’acord, recordatori de ${day}`,
+    of: ({ kind, visit_date, previous_date, detail }: PortalNotice): { title: string; detail: string | null } => {
+      const day = visit_date ? formatDayLong(visit_date) : ''
+      switch (kind) {
+        case 'moved':
+          return visit_date === previous_date
+            ? { title: `Nova hora: ${day}`, detail }
+            : { title: `Nova data: ${day}`, detail: `Abans era ${formatDayLong(previous_date!)}. ${detail}` }
+        case 'cancelled':
+          return { title: `Visita anul·lada: ${day}`, detail: 'Aquest dia no ha de venir.' }
+        case 'request_rejected':
+          return { title: 'No s’ha pogut canviar la visita', detail: `La cita de ${day} es manté. L’equip li diu: ${detail}` }
+        case 'question_answered':
+          return { title: 'L’equip ha respost la seva consulta', detail }
+        case 'diary_reviewed':
+          return { title: 'L’equip ha llegit la seva anotació', detail }
+        case 'reminder':
+          return { title: `Recordatori: ${day}`, detail }
+      }
+    },
+    smsExample: 'Simulació: no s’envia cap SMS',
+    sms: ({ visit_date, detail }: PortalNotice) =>
+      `Hospital de Sant Pau: té una visita el ${formatDayLong(visit_date!)}. ${detail} Confirmi-la a ${APP} o truqui’ns.`,
   },
 
   calendar: {

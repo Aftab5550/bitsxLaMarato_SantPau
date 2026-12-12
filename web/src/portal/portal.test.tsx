@@ -7,6 +7,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/api/query-client'
 import { routes } from '@/app/router'
+import w4Json from '@/mocks/data/request-w4.json'
 import { createHandlers } from '@/mocks/handlers'
 import { createMockApi, type MockApi } from '@/mocks/state'
 
@@ -153,4 +154,189 @@ it('un canvi de l’equip arriba a la pantalla oberta', async () => {
   mock.approve('INC-E01', { alternative_id: 'ALT-A', reason: 'Avaria', agenda_version: 1 })
   mock.touch()
   expect(await screen.findByText('Arribi a les 7.45')).toBeDefined()
+})
+
+// ---------- No puc venir ----------
+
+const KEPT = 'La cita es manté fins que l’equip li respongui.'
+const W4 = '/pacient/no-puc-venir/2027-03-11'
+const next = async () => userEvent.click(await button('Continuar'))
+const question = (name: string) => screen.findByRole('heading', { level: 2, name })
+const choose = async (name: string) => userEvent.click(await screen.findByRole('radio', { name }))
+
+/** Arriba al resum d'un canvi de dia, amb dilluns i dimarts. */
+async function fillRequest() {
+  await choose('Canviar el dia')
+  await next()
+  await choose('Tinc una altra cita')
+  await userEvent.type(screen.getByRole('textbox'), 'Metge de capçalera')
+  await next()
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Dilluns' }))
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Dimarts' }))
+  await choose('Abans de les 11.00')
+  await next()
+  await question('Revisi-ho i enviï-ho')
+}
+
+it('demana canviar l’11 de març i llegeix que la cita es manté', async () => {
+  const { mock, router } = open('/pacient/visites/2027-03-11', 'P001')
+  await userEvent.click(await screen.findByRole('link', { name: 'No puc venir' }))
+  await question('Què necessita?')
+  expect(router.state.location.pathname).toBe(W4)
+  expect(screen.getByText('Dijous 11 de març')).toBeDefined()
+  expect(screen.getByText(KEPT)).toBeDefined()
+  expect(screen.getByText('Pas 1 de 4')).toBeDefined()
+
+  await fillRequest()
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 2 }))
+  for (const line of ['Canviar el dia', 'Tinc una altra cita', 'Metge de capçalera', 'Dilluns i dimarts, abans de les 11.00', KEPT]) {
+    expect(screen.getByText(line)).toBeDefined()
+  }
+  expect(mock.portal.requests()).toEqual([])
+  await userEvent.click(await button('Enviar la petició'))
+
+  expect(await screen.findByText('Petició enviada')).toBeDefined()
+  expect(screen.getByText(KEPT)).toBeDefined()
+  expect(mock.portal.requests()).toMatchObject([{
+    visit_date: '2027-03-11', kind: 'change_day', reason: 'other_appointment', note: 'Metge de capçalera',
+    preferences: { weekdays: [1, 2], part: 'early' },
+  }])
+  await userEvent.click(screen.getByRole('link', { name: 'Tornar a la visita' }))
+  expect(await screen.findByText('Canvi demanat')).toBeDefined()
+  expect(screen.getByText('Petició enviada')).toBeDefined()
+  expect(screen.queryByRole('link', { name: 'No puc venir' })).toBeNull()
+})
+
+it('no avança sense resposta, i Enrere conserva el que s’ha escrit', async () => {
+  open(W4, 'P001')
+  await next()
+  expect(await screen.findByRole('alert')).toBeDefined()
+  await fillRequest()
+  for (const title of ['Quins dies li van bé?', 'Per què?']) {
+    await userEvent.click(await button('Enrere'))
+    await question(title)
+  }
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Metge de capçalera')
+  expect((screen.getByRole('radio', { name: 'Tinc una altra cita' }) as HTMLInputElement).checked).toBe(true)
+})
+
+it('una anul·lació no pregunta quins dies van bé', async () => {
+  const { mock } = open(W4, 'P001')
+  await choose('Anul·lar la visita')
+  await next()
+  expect(await screen.findByText('Pas 2 de 3')).toBeDefined()
+  await choose('No em trobo bé')
+  await next()
+  await userEvent.click(await button('Enviar la petició'))
+  expect(await screen.findByText('Petició enviada')).toBeDefined()
+  expect(mock.portal.requests()).toMatchObject([{ kind: 'cancel', reason: 'ill', preferences: null }])
+})
+
+it('un doble toc envia una sola petició', async () => {
+  let posts = 0
+  open(W4, 'P001')
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'POST') posts += 1
+  })
+  await fillRequest()
+  const send = await button('Enviar la petició')
+  send.click()
+  send.click()
+  expect(await screen.findByText('Petició enviada')).toBeDefined()
+  expect(posts).toBe(1)
+  server.events.removeAllListeners()
+})
+
+it('si ja n’hi havia una, ensenya la que hi ha', async () => {
+  const { mock } = open(W4, 'P001')
+  await fillRequest()
+  mock.portal.createRequest({ visit_date: '2027-03-11', kind: 'cancel', reason: 'ill', note: '', preferences: null })
+  await userEvent.click(await button('Enviar la petició'))
+  expect(await screen.findByText('Petició enviada')).toBeDefined()
+  expect(screen.getByText('Anul·lar la visita')).toBeDefined()
+})
+
+it('si coordinació mou la cita mentrestant, ho diu i porta a Visites', async () => {
+  const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001' })
+  open(W4, undefined, mock)
+  await fillRequest()
+  for (const change of w4Json[0]!.changes) {
+    mock.move({
+      appointment_id: `P001-W4-${change.activity_id}`, start: change.after.start, resource_ids: change.after.resource_ids,
+      agenda_version: mock.session().agenda_version, reason: 'Motiu',
+    })
+  }
+  await userEvent.click(await button('Enviar la petició'))
+  expect(await screen.findByText('Aquesta visita ha canviat mentre omplia la petició.')).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Enviar la petició' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'Veure les visites' }).getAttribute('href')).toBe('/pacient/visites')
+})
+
+it('sense connexió, la petició no es perd i es pot reintentar', async () => {
+  const { mock } = open(W4, 'P001')
+  await fillRequest()
+  server.use(http.post('*/api/portal/requests', () => HttpResponse.error(), { once: true }))
+  await userEvent.click(await button('Enviar la petició'))
+  expect(await screen.findByText(/No s’ha pogut enviar/)).toBeDefined()
+  expect(mock.portal.requests()).toEqual([])
+  await userEvent.click(await button('Enviar la petició'))
+  expect(await screen.findByText('Petició enviada')).toBeDefined()
+})
+
+it('una visita que no es pot canviar ho diu, i el familiar sense permís no hi té botó', async () => {
+  open('/pacient/no-puc-venir/2027-02-01', 'P001')
+  expect(await screen.findByText(/Aquesta visita no es pot canviar des d’aquí/)).toBeDefined()
+  cleanup()
+  open('/pacient/visites/2027-03-11', 'FAM01')
+  expect(await screen.findByText('Què farem')).toBeDefined()
+  expect(screen.queryByRole('link', { name: /venir/ })).toBeNull()
+})
+
+it('coordinació veu el motiu i les preferències, aprova dilluns 15 i el mòbil mostra la data nova', async () => {
+  const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001' })
+  open(W4, undefined, mock)
+  await fillRequest()
+  await userEvent.click(await button('Enviar la petició'))
+  await screen.findByText('Petició enviada')
+  cleanup()
+
+  const id = mock.incidents().find((item) => item.title.startsWith('P001'))!.id
+  open(`/imprevistos/${id}`, undefined, mock)
+  expect(await screen.findByText(/té una altra cita.*dilluns i dimarts, abans de les 11.00/)).toBeDefined()
+  expect(screen.getByText(/Metge de capçalera/)).toBeDefined()
+  expect(screen.getByText(/El participant llegirà aquest motiu/)).toBeDefined()
+  expect(screen.getAllByRole('radio')).toHaveLength(2)
+  await userEvent.type(screen.getByRole('textbox'), 'Li va bé dilluns')
+  await userEvent.click(await button('Aprovar i avisar 1 participant'))
+  expect(await screen.findByText('Alternativa aprovada')).toBeDefined()
+  cleanup()
+
+  open('/pacient', undefined, mock)
+  expect(await screen.findByText('Nova data: dilluns 15 de març')).toBeDefined()
+  expect(screen.getByText(/Abans era dijous 11 de març/)).toBeDefined()
+  await userEvent.click(screen.getByRole('link', { name: 'Veure la visita' }))
+  await userEvent.click(await button('Confirmo que vindré'))
+  expect(await screen.findByText(/Ha confirmat que vindrà/)).toBeDefined()
+  await userEvent.click(screen.getByRole('link', { name: 'Inici' }))
+  await screen.findByText('Demà, dimarts 2 de febrer')
+  expect(screen.queryByText(/Nova data/)).toBeNull()
+})
+
+it('un rebuig es llegeix a Inici amb el motiu, i l’avís es pot tancar', async () => {
+  const mock = createMockApi({ userId: 'coordinacio', portalId: 'P002' })
+  mock.reject('INC-P002', { reason: 'No queda cap altre dia' })
+  open('/pacient', undefined, mock)
+  const notice = within(await screen.findByRole('region', { name: 'Avisos' }))
+  expect(notice.getByText('No s’ha pogut canviar la visita')).toBeDefined()
+  expect(notice.getByText(/dimecres 3 de febrer.*No queda cap altre dia/)).toBeDefined()
+  await userEvent.click(notice.getAllByRole('button', { name: 'D’acord' })[0]!)
+  await waitFor(() => expect(screen.queryByText('No s’ha pogut canviar la visita')).toBeNull())
+})
+
+it('els recordatoris ensenyen l’SMS que s’enviaria, marcat com a simulació', async () => {
+  open('/pacient', 'P001')
+  const reminders = within(await screen.findByRole('region', { name: 'Recordatoris' }))
+  expect(reminders.getByText('Dimecres 3 de febrer')).toBeDefined()
+  // La de demà està en revisió: no se li demana que confirmi.
+  expect(reminders.getAllByText('Simulació: no s’envia cap SMS')).toHaveLength(2)
 })

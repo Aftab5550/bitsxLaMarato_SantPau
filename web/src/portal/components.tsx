@@ -46,7 +46,7 @@ export function PortalScreen({ title, back, children }: PortalScreenProps) {
     <div className="mx-auto w-full max-w-160 px-4 pb-8">
       <title>{`${title} | ${text.app}`}</title>
       <header className="flex min-h-18 flex-wrap items-center gap-2 py-2 print:hidden">
-        <h1 ref={heading} tabIndex={-1} className="min-w-0 flex-1 basis-32 text-portal-lead font-semibold outline-none">
+        <h1 ref={heading} tabIndex={-1} className="min-w-0 flex-1 basis-24 text-portal-lead font-semibold outline-none">
           {title}
         </h1>
         <CallButton />

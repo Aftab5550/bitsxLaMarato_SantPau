@@ -9,6 +9,7 @@ import { BuildingMap } from './building-map'
 import { BigButton, PortalQuery, PortalScreen, VisitState } from './components'
 import { ConfirmVisit } from './confirm-visit'
 import { downloadCalendar } from './ics'
+import { RequestLink, RequestStatus } from './request-status'
 import { text } from './text'
 
 export function VisitScreen() {
@@ -64,7 +65,13 @@ function Visit({ visit }: { visit: PortalVisit }) {
           <p>{text.visit.ends(formatTime(visit.ends_at))}</p>
         </div>
       )}
-      <ConfirmVisit visit={visit} />
+      {(visit.request || visit.can_confirm || visit.confirmed || visit.can_request) && (
+        <div className="flex flex-col gap-3">
+          <RequestStatus request={visit.request} />
+          <ConfirmVisit visit={visit} />
+          <RequestLink visit={visit} />
+        </div>
+      )}
       <section>
         <h3 className="text-portal-lead font-semibold">{text.visit.steps}</h3>
         <ul ref={steps} className="mt-2 divide-y divide-line border-y border-line">

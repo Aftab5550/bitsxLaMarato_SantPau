@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext } from 'react'
 import { api, ApiRequestError } from '@/api/client'
 import type { ISODate } from '@/api/contract'
-import type { PortalPermission, PortalSession } from '@/api/portal-contract'
+import type { NewPortalRequest, PortalPermission, PortalRequest, PortalSession, PortalVisit } from '@/api/portal-contract'
 import { text } from './text'
 
 const PORTAL = 'portal'
@@ -67,6 +67,36 @@ export function useConfirmVisit(date: ISODate) {
         : api.delete('/api/portal/visits/:date/confirm', { params: { date } }),
     onSuccess: (visit) => client.setQueryData(visitKey(date), visit),
     onSettled: () => client.invalidateQueries({ queryKey: [PORTAL] }),
+  })
+}
+
+// ---------- Peticions i avisos ----------
+
+type OpenRequest = PortalRequest & { status: 'sent' | 'in_review' }
+
+/** L'equip encara no l'ha contestada. */
+export const isOpenRequest = (request: PortalRequest | null): request is OpenRequest =>
+  request?.status === 'sent' || request?.status === 'in_review'
+
+/** En acabar, la visita ja porta la petició: la que s'ha enviat o, si n'hi havia una, la que ja hi era. */
+export function useSendRequest(date: ISODate) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: NewPortalRequest) => api.post('/api/portal/requests', { body }),
+    onSuccess: (request) =>
+      client.setQueryData<PortalVisit>(visitKey(date), (visit) => visit && { ...visit, request, can_request: false }),
+    onSettled: () => client.invalidateQueries({ queryKey: [PORTAL] }),
+  })
+}
+
+export const useNotices = () =>
+  useQuery({ queryKey: [PORTAL, 'notices'], queryFn: ({ signal }) => api.get('/api/portal/notices', { signal }) })
+
+export function useReadNotice(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post('/api/portal/notices/:id/read', { params: { id } }),
+    onSettled: () => client.invalidateQueries({ queryKey: [PORTAL, 'notices'] }),
   })
 }
 
