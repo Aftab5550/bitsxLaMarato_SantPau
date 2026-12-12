@@ -2,7 +2,7 @@ import type {
   AccessEvent, DeviceOrigin, DeviceType, DiaryEntry, DiaryTopic, DocumentType, FaqEntry, PortalNotice, PortalPermission,
   PortalVisitState, QuestionTopic, Relation, RequestPreferences, Review, Severity, StudyStage, TeamContact,
 } from '@/api/portal-contract'
-import { formatDayLong, formatDayMonth, formatMonth, weekdayName } from '@/lib/dates'
+import { formatDayLong, formatDayMonth, formatMonth, formatOfDay, weekdayName } from '@/lib/dates'
 import { formatList, lowerFirst, upperFirst } from '@/lib/text'
 
 /**
@@ -219,10 +219,16 @@ export const text = {
     seeAnswer: 'Veure la resposta',
     ok: 'D’acord',
     okFor: (day: string) => `D’acord, recordatori de ${day}`,
-    of: ({ kind, visit_date, previous_date, detail }: PortalNotice): { title: string; detail: string | null } => {
+    of: ({ kind, visit_date, previous_date, detail, tests }: PortalNotice): { title: string; detail: string | null } => {
       const day = visit_date ? formatDayLong(visit_date) : ''
       switch (kind) {
         case 'moved':
+          if (tests) {
+            return {
+              title: `Nova data per a ${tests}: ${day}`,
+              detail: `La resta de la visita ${formatOfDay(previous_date!)} es manté. ${detail}`,
+            }
+          }
           return visit_date === previous_date
             ? { title: `Nova hora: ${day}`, detail }
             : { title: `Nova data: ${day}`, detail: `Abans era ${formatDayLong(previous_date!)}. ${detail}` }

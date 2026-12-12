@@ -139,7 +139,7 @@ const REVIEWED: Record<Exclude<Kind, 'question'>, { notice: PortalNotice['kind']
 const describeAccess = (label: string, permissions: readonly PortalPermission[]) =>
   `${label}: ${permissions.length > 0 ? formatList(permissions.map((item) => PERMISSION_TEXT[item])) : 'cap permís'}`
 
-type StoredNotice = Omit<PortalNotice, 'read' | 'sms'> & { participant_id: string }
+type StoredNotice = Omit<PortalNotice, 'read' | 'sms'> & { participant_id: string; moved_tests?: string[] }
 
 const initialState = () => ({
   // El participant ho pot fer tot amb les seves dades: a les dades només hi ha els permisos dels familiars.
@@ -456,14 +456,17 @@ export function createPortalApi(context: PortalContext) {
   }
 
   /** Un avís per dia que canvia, encara que coordinació mogui les proves d'una en una. */
-  const notifyMoved = (participantId: string, from: ISODateTime, to: ISODateTime) => {
-    const [previous_date, visit_date] = [dayOf(from), dayOf(to)]
-    state.notices = state.notices.filter(
-      (item) =>
-        !(item.kind === 'moved' && item.participant_id === participantId &&
-          item.visit_date === visit_date && item.previous_date === previous_date),
-    )
-    notify(participantId, { kind: 'moved', visit_date, previous_date })
+  const notifyMoved = (from: ISODateTime, moved: Appointment) => {
+    const { participant_id } = moved
+    const [previous_date, visit_date] = [dayOf(from), dayOf(moved.start)]
+    const isSame = (item: StoredNotice) =>
+      item.kind === 'moved' && item.participant_id === participant_id &&
+      item.visit_date === visit_date && item.previous_date === previous_date
+    const names = state.notices.find(isSame)?.moved_tests ?? []
+    state.notices = state.notices.filter((item) => !isSame(item))
+    notify(participant_id, {
+      kind: 'moved', visit_date, previous_date, moved_tests: [...new Set([...names, testName(moved)])],
+    })
   }
 
   /** Coordinació anul·la una sola prova. Si aquell dia en queden d'altres, hi ha d'anar igualment. */
@@ -495,9 +498,11 @@ export function createPortalApi(context: PortalContext) {
       .filter((item) => who.kind === 'participant' || !PRIVATE_NOTICES.includes(item.kind))
       // Si la visita s'ha tornat a moure, la data de l'avís antic ja no val.
       .filter((item) => item.kind !== 'moved' || isLiveDay(item.visit_date!))
-      .map(({ id, at, kind, visit_date, previous_date, detail }) => ({
+      .map(({ id, at, kind, visit_date, previous_date, detail, moved_tests }) => ({
         id, at, kind, visit_date, previous_date,
         detail: kind === 'moved' ? arrivalText(who, visit_date!) : detail,
+        // Si el dia d'abans encara hi ha proves, només ha canviat una part de la visita.
+        tests: moved_tests && previous_date !== visit_date && isLiveDay(previous_date!) ? formatList(moved_tests) : null,
       }))
     return [
       ...(who.permissions.includes('view_agenda') ? team : []),

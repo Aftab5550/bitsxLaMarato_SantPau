@@ -112,6 +112,8 @@ export interface PortalNotice {
   visit_date: ISODate | null
   previous_date: ISODate | null
   detail: string | null
+  /** Proves que canvien de dia quan la resta de la visita es manté. Sense valor, es mou tota la visita. */
+  tests?: string | null
 }
 
 // ---------- Diari, consultes i contingut autoritzat ----------

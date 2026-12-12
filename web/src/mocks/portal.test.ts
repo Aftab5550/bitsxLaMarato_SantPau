@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Alternative } from '@/api/contract'
 import type { NewPortalRequest } from '@/api/portal-contract'
 import { addMinutes, daysBetween, isoWeekday, minutesBetween } from '@/lib/dates'
+import { text } from '@/portal/text'
 import portalJson from './data/portal.json'
 import requestW4 from './data/request-w4.json'
 import { withPartialAgenda } from './partial-agenda'
@@ -447,6 +448,27 @@ describe('peticions', () => {
     })
     expect(mock.portal.visit(W4).state).toBe('to_confirm')
     expect(mock.portal.notices()[0]).toMatchObject({ kind: 'moved', visit_date: W4, previous_date: W4 })
+  })
+
+  it('si només canvia de dia una prova, l’avís diu quina i que la resta es manté', () => {
+    const mock = both('P001')
+    const own = () => mock.participant('P001').appointments
+    const moveTo = (id: string, start: string, resource_ids: string[]) =>
+      mock.move({ appointment_id: id, start, resource_ids, agenda_version: mock.session().agenda_version, reason: REASON })
+    // Aquell dia només hi havia la ressonància: es mou tota la visita.
+    const rm = own().find((item) => item.visit_id === 'S' && item.activity_id === 'A05')!
+    moveTo(rm.id, '2027-02-09T08:00', rm.resource_ids)
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'moved', tests: null })
+
+    const sameDay = own().filter((item) => item.start.startsWith('2027-02-05'))
+    expect(sameDay.length).toBeGreaterThan(1)
+    const last = sameDay.at(-1)!
+    moveTo(last.id, '2027-02-10T13:00', last.resource_ids)
+    const notice = mock.portal.notices().find((item) => item.kind === 'moved' && item.previous_date === '2027-02-05')!
+    expect(text.notices.of(notice)).toMatchObject({
+      title: expect.stringContaining(`${notice.tests}`) as string,
+      detail: expect.stringContaining('La resta de la visita del 5 de febrer es manté.') as string,
+    })
   })
 
   it('una visita passada, anul·lada o inexistent no es pot canviar', () => {
