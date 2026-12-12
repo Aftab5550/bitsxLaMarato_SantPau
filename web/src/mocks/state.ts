@@ -26,6 +26,8 @@ import sectionsJson from './data/sections.json'
 import sessionsJson from './data/sessions.json'
 import studiesJson from './data/studies.json'
 import importPreviewJson from './data/study-import-preview.json'
+import type { Planner, ReplanRequest, ValidateRequest } from '../../server/planner'
+import { toAlternatives } from './alternatives'
 import { invalid, MockApiError, notFound } from './errors'
 import { createPortalApi, describeRequest, requestAlternatives } from './portal'
 import { readStudyFile, sameProtocol } from './study-file'
@@ -83,6 +85,8 @@ export interface MockApiOptions {
   onPortalChange?: (portalId: string | null) => void
   /** Rellotge real, només per a la durada de "calculating". */
   clock?: () => number
+  /** Motor real de planificació. Sense ell, s'usen les alternatives preparades. */
+  planner?: Planner
 }
 
 /** Qui fa la petició: usuari de la web professional i compte del portal. */
@@ -92,14 +96,16 @@ export interface Identity {
 }
 
 export function createMockApi({
-  userId = null, onUserChange, portalId = null, onPortalChange, clock = Date.now,
+  userId = null, onUserChange, portalId = null, onPortalChange, clock = Date.now, planner,
 }: MockApiOptions = {}) {
   let data = initialData()
   let currentUserId = userId
   let currentPortalId = portalId
   let revision = 0
   let sequence = 0
+  let calculationSeq = 0
   const readyAt = new Map<string, number>()
+  const activeCalculation = new Map<string, number>()
 
   // ---------- Identitat i canvis ----------
 
@@ -355,6 +361,102 @@ export function createMockApi({
     incident.status = incident.cause || lostAll ? 'no_solution' : 'pending_decision'
   }
 
+  const buildReplanRequest = (target: Incident): ReplanRequest => {
+    const affectedIds = new Set(target.affected_appointments)
+    const liveAppointments = data.agenda.appointments.filter(isLive)
+    const move = liveAppointments
+      .filter((item) => affectedIds.has(item.id))
+      .map(({ participant_id, visit_id, activity_id }) => ({ participant_id, visit_id, activity_id }))
+
+    const req: ReplanRequest = {
+      now: sessions[0]!.now,
+      appointments: liveAppointments.map(
+        ({ participant_id, visit_id, activity_id, start, end, resource_ids, status }) => ({
+          participant_id,
+          visit_id,
+          activity_id,
+          start,
+          end,
+          resource_ids: [...resource_ids],
+          status,
+        }),
+      ),
+      blocks: data.agenda.blocks.map(({ resource_id, start, end }) => ({ resource_id, start, end })),
+      move,
+      avoid_days: target.request?.kind === 'change_day' ? [target.request.visit_date] : [],
+      weekdays: target.request?.preferences?.weekdays ? [...target.request.preferences.weekdays] : [],
+      part: target.request?.preferences?.part ?? 'any',
+      limit: 3,
+    }
+
+    if (target.scenario === 'E05') {
+      req.availability = { participant_id: 'P003', weekdays: [2, 5], from: '08:00', to: '12:00' }
+      req.move = []
+    }
+    return req
+  }
+
+  const startLiveCalculation = (target: Incident) => {
+    if (!planner) return
+    calculationSeq += 1
+    const runId = calculationSeq
+    activeCalculation.set(target.id, runId)
+    const dataSnapshot = data
+    const version = data.agenda.agenda_version
+    const snapshotAppointments = structuredClone(data.agenda.appointments)
+    const initialParticipants = [...target.affected_participants]
+    const payload = buildReplanRequest(target)
+
+    void planner
+      .replan(payload)
+      .then((response) => {
+        if (data !== dataSnapshot || activeCalculation.get(target.id) !== runId) return
+        const live = data.incidents.find((item) => item.id === target.id)
+        if (!live || isClosed(live)) {
+          activeCalculation.delete(target.id)
+          return
+        }
+        if (data.agenda.agenda_version !== version) {
+          startLiveCalculation(live)
+          return
+        }
+        activeCalculation.delete(live.id)
+        const nonEmpty = response.options.filter((opt) => opt.changes.length > 0)
+        const mapped =
+          response.status === 'ok'
+            ? toAlternatives(nonEmpty, snapshotAppointments, sessions[0]!.now, initialParticipants)
+            : []
+        live.base_agenda_version = version
+        live.alternatives = mapped
+        if (mapped.length > 0) {
+          live.status = 'pending_decision'
+          live.action = 'choose_alternative'
+        } else if (live.request) {
+          live.status = 'pending_decision'
+          live.action = 'find_options'
+        } else {
+          live.status = 'no_solution'
+          live.action = live.cause ? 'review_cause' : 'find_options'
+          if (!live.cause && response.reasons.length > 0) {
+            const rules = [...new Set(response.reasons.flatMap((item) => item.rules))]
+            if (rules.length > 0 && !live.detail.includes('Sense encaix automàtic')) {
+              live.detail = `${live.detail} Sense encaix automàtic (${rules.join(', ')}).`
+            }
+          }
+        }
+        touch()
+      })
+      .catch((error: unknown) => {
+        console.error('[motor] Error en calcular alternatives; es fan servir les preparades.', error)
+        if (data !== dataSnapshot || activeCalculation.get(target.id) !== runId) return
+        activeCalculation.delete(target.id)
+        const live = data.incidents.find((item) => item.id === target.id)
+        if (!live || isClosed(live)) return
+        finishCalculation(live)
+        touch()
+      })
+  }
+
   const findIncident = (id: string): Incident => {
     const incident = data.incidents.find((item) => item.id === id)
     if (!incident) throw notFound(`No existeix l’imprevist ${id}.`)
@@ -502,6 +604,8 @@ export function createMockApi({
     const target = findIncident(id)
     assertOpen(target)
     const reason = requireReason(body.reason)
+    readyAt.delete(target.id)
+    activeCalculation.delete(target.id)
     target.status = 'rejected'
     target.decision = { by: userName(), at: now(), alternative_id: null, reason }
     settleAudit(target.id, 'pending', 'rejected')
@@ -568,6 +672,12 @@ export function createMockApi({
       reminder: null,
       decision: null,
       request: { ...request },
+    }
+    if (planner && request.kind !== 'cancel') {
+      target.status = 'calculating'
+      data.incidents.push(target)
+      startLiveCalculation(target)
+      return target
     }
     finishCalculation(target)
     data.incidents.push(target)
@@ -643,7 +753,12 @@ export function createMockApi({
     const target = findIncident(id)
     assertOpen(target)
     target.status = 'calculating'
-    readyAt.set(id, clock() + CALCULATING_MS)
+    if (planner) {
+      readyAt.delete(id)
+      startLiveCalculation(target)
+    } else {
+      readyAt.set(id, clock() + CALCULATING_MS)
+    }
     return structuredClone(target)
   }
 
@@ -741,6 +856,38 @@ export function createMockApi({
       allowed: messages.length === 0,
       checks,
       affected_participants: [...new Set([appointment.participant_id, ...affected])],
+    }
+  }
+
+  /** Prepara l'agenda actual i la proposta per validar un moviment manual contra el motor (R01-R12). */
+  const buildMoveValidation = (body: MoveRequest): { current: ValidateRequest; proposed: ValidateRequest } => {
+    const appointment = findAppointment(body.appointment_id)
+    const end = addMinutes(body.start, minutesBetween(appointment.start, appointment.end))
+    const blocks = data.agenda.blocks.map(({ resource_id, start, end: blockEnd }) => ({
+      resource_id,
+      start,
+      end: blockEnd,
+    }))
+    const live = data.agenda.appointments.filter(isLive)
+    const toInput = (item: Appointment) => ({
+      participant_id: item.participant_id,
+      visit_id: item.visit_id,
+      activity_id: item.activity_id,
+      start: item.start,
+      end: item.end,
+      resource_ids: [...item.resource_ids],
+      status: item.status,
+    })
+    const currentAppointments = live.map(toInput)
+    const proposedAppointments = live.map((item) =>
+      item.id === appointment.id
+        ? { ...toInput(item), start: body.start, end, resource_ids: [...body.resource_ids] }
+        : toInput(item),
+    )
+    const nowValue = sessions[0]!.now
+    return {
+      current: { now: nowValue, appointments: currentAppointments, blocks },
+      proposed: { now: nowValue, appointments: proposedAppointments, blocks },
     }
   }
 
@@ -917,13 +1064,15 @@ export function createMockApi({
           }
         })
       }
-      data.incidents.push({
+      const newIncident: Incident = {
         id: incidentId,
         type: 'resource_block',
-        status: 'pending_decision',
+        status: planner ? 'calculating' : 'pending_decision',
         urgency: 'critical',
         title: `${resource.name}: franja tancada ${when}`,
-        detail: `Participants afectats: ${formatList(people)}. La demo no pot calcular alternatives per a aquest cas.`,
+        detail: planner
+          ? `Participants afectats: ${formatList(people)}.`
+          : `Participants afectats: ${formatList(people)}. La demo no pot calcular alternatives per a aquest cas.`,
         created_at: now(),
         scenario: null,
         affected_participants: people,
@@ -936,8 +1085,10 @@ export function createMockApi({
         taken_actions: [],
         reminder: null,
         decision: null,
-      })
+      }
+      data.incidents.push(newIncident)
       refreshParticipants()
+      if (planner) startLiveCalculation(newIncident)
     }
     const section = data.sections.find((item) => item.group === resource.group)
     if (section) section.updated_at = now()
@@ -1179,6 +1330,7 @@ export function createMockApi({
     const open = (target: Incident): Incident => {
       target.base_agenda_version = data.agenda.agenda_version
       readyAt.delete(target.id)
+      activeCalculation.delete(target.id)
       data.incidents = [...data.incidents.filter((item) => item.id !== target.id), target]
       refreshParticipants()
       return structuredClone(target)
@@ -1225,6 +1377,7 @@ export function createMockApi({
     baseSession()
     data = initialData()
     readyAt.clear()
+    activeCalculation.clear()
     sequence = 0
     portal.reset()
     return session()
@@ -1252,7 +1405,7 @@ export function createMockApi({
     runAs, touch, changes,
     login, session,
     incidents, incident, approve, reject, confirmCancellation, recalculate, remind, takeAction,
-    agenda, checkMove, move,
+    agenda, checkMove, move, buildMoveValidation,
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,
     myDay, saveForm, addAdverseEvent, validateForm,
