@@ -6,7 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/api/query-client'
 import { createHandlers } from '@/mocks/handlers'
-import { createMockApi } from '@/mocks/state'
+import { createMockApi, type MockApi } from '@/mocks/state'
 import { routes } from './router'
 
 vi.mock('@/api/config', () => ({ API_MODE: 'mock', API_URL: 'http://api.test' }))
@@ -21,8 +21,9 @@ afterEach(() => {
 })
 afterAll(() => server.close())
 
-function open(path: string, userId?: string) {
-  if (userId) server.resetHandlers(...createHandlers(createMockApi({ userId }), () => 0))
+function open(path: string, userId?: string, mock?: MockApi) {
+  if (mock) server.resetHandlers(...createHandlers(mock, () => 0))
+  else if (userId) server.resetHandlers(...createHandlers(createMockApi({ userId }), () => 0))
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <QueryClientProvider client={createQueryClient()}>
@@ -86,4 +87,39 @@ it('el menú es plega, es recorda i els enllaços conserven el nom', async () =>
   expect(expand.getAttribute('aria-expanded')).toBe('false')
   await userEvent.click(expand)
   expect(screen.getByRole('button', { name: 'Plegar el menú' })).toBeDefined()
+})
+
+it('la campana avisa del diari i les consultes, els greus primer, i en contestar es buida', async () => {
+  const mock = createMockApi({ userId: 'neu01', portalId: 'P001' })
+  const question = mock.portal.ask({ text: 'Puc venir en taxi?' })
+  const entry = mock.portal.addDiaryEntry({ topics: ['sleep'], severity: 'mild', text: '' })
+  const { result: severe } = mock.runAs({ userId: null, portalId: 'P003' }, () =>
+    mock.portal.addDiaryEntry({ topics: ['fall'], severity: 'severe', text: '' }),
+  )
+  const router = open('/el-meu-dia', undefined, mock)
+  await userEvent.click(await screen.findByRole('button', { name: 'Avisos, 2 oberts' }))
+  const rows = within(await screen.findByRole('dialog', { name: 'Avisos' })).getAllByRole('link')
+  expect(rows.map((row) => row.textContent)).toEqual([
+    'GreuP003: 1 anotació nova', 'Diari i consultesP001: 1 anotació i 1 consulta noves',
+  ])
+  await userEvent.click(rows[1]!)
+  expect(router.state.location.pathname + router.state.location.search).toBe('/participants/P001?vista=missatges')
+  cleanup()
+
+  // Coordinació també els veu, amb els imprevistos.
+  mock.login('coordinacio')
+  open('/', undefined, mock)
+  await userEvent.click(await screen.findByRole('button', { name: /^Avisos, \d+ oberts/ }))
+  const all = within(await screen.findByRole('dialog', { name: 'Avisos' })).getAllByRole('link')
+  expect(all[0]!.textContent).toBe('GreuP003: 1 anotació nova')
+  expect(all.some((row) => row.textContent?.includes('P001: 1 anotació i 1 consulta noves'))).toBe(true)
+  cleanup()
+
+  mock.login('neu01')
+  mock.reviewMessage('P001', entry.id)
+  mock.replyMessage('P001', question.id, { text: 'Sí' })
+  mock.reviewMessage('P003', severe.id)
+  open('/el-meu-dia', undefined, mock)
+  await userEvent.click(await screen.findByRole('button', { name: 'Avisos' }))
+  expect(await screen.findByText('No tens cap avís.')).toBeDefined()
 })

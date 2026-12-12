@@ -10,6 +10,7 @@ import { StatusTag } from '@/components/status-tag'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ca } from '@/i18n/ca'
 import { formatDayMonth, formatDayRange } from '@/lib/dates'
+import { MessagesTab } from './messages-tab'
 import { HistoryTab, NoticesTab, RecordsTab, ResultsTab } from './participant-tabs'
 import { Timeline } from './timeline'
 import { VisitTab } from './visit-tab'
@@ -86,6 +87,9 @@ function Loaded({ participant, study }: { participant: Participant; study: Study
     { id: 'resultats', label: text.tabs.results, content: <ResultsTab participant={participant} study={study} /> },
     ...(can('view:incidents')
       ? [{ id: 'avisos', label: text.tabs.notices, content: <NoticesTab participantId={participant.id} /> }]
+      : []),
+    ...(can('messages:view')
+      ? [{ id: 'missatges', label: text.tabs.messages, content: <MessagesTab participantId={participant.id} /> }]
       : []),
     { id: 'clinic', label: text.tabs.records, content: <RecordsTab participant={participant} study={study} /> },
     ...(can('view:audit')

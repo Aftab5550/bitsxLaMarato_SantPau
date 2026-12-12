@@ -20,8 +20,7 @@ afterEach(() => {
 })
 afterAll(() => server.close())
 
-function open(path: string, userId = 'coordinacio') {
-  const mock = createMockApi({ userId })
+function open(path: string, userId = 'coordinacio', mock = createMockApi({ userId })) {
   server.resetHandlers(...createHandlers(mock, () => 0))
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
@@ -70,7 +69,9 @@ it('sense totes les cites, la visita diu què falta per programar', async () => 
 it('el professional no veu pestanyes que no pot obrir', async () => {
   open('/participants/P001', 'neu01')
   await screen.findByRole('tab', { name: 'Visites' })
-  expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual(['Visites', 'Resultats i tasques', 'Registre clínic'])
+  expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual([
+    'Visites', 'Resultats i tasques', 'Diari i consultes', 'Registre clínic',
+  ])
 })
 
 it('E12: la visita no es valida fins que es revisa AE01', async () => {
@@ -109,4 +110,54 @@ it('el que s’ha escrit es desa encara que se surti de la pantalla de seguida',
   await userEvent.type(await screen.findByRole('textbox', { name: 'Observacions' }), 'Nota')
   await router.navigate('/participants')
   await waitFor(() => expect(mock.myDay().form!.values.notes).toBe('Nota'))
+})
+
+/** P001 ha anotat una caiguda greu i ha fet una consulta. */
+function withMessages(userId: string) {
+  const mock = createMockApi({ userId, portalId: 'P001' })
+  mock.portal.addDiaryEntry({ topics: ['fall', 'dizziness'], severity: 'severe', text: '<b>He relliscat</b>' })
+  mock.portal.ask({ text: 'Puc venir en taxi?' })
+  return mock
+}
+
+it('el diari es marca com a revisat i la consulta es contesta', async () => {
+  const { mock } = open('/participants/P001?vista=missatges', 'neu01', withMessages('neu01'))
+  expect(await screen.findByRole('tab', { name: 'Diari i consultes', selected: true })).toBeDefined()
+  const list = within(await screen.findByRole('list', { name: 'Diari i consultes' }))
+  const [question, diary] = list.getAllByRole('listitem').map((item) => within(item))
+  expect(question!.getByText('Puc venir en taxi?')).toBeDefined()
+  expect(diary!.getByText('Caiguda i mareig')).toBeDefined()
+  expect(diary!.getByText('Greu')).toBeDefined()
+  // El text del participant no és HTML.
+  expect(diary!.getByText('<b>He relliscat</b>')).toBeDefined()
+
+  await userEvent.click(diary!.getByRole('button', { name: 'Marcar com a revisat' }))
+  expect(await screen.findByText('Revisat per Neurologia 1, 1 de febrer, 12.10')).toBeDefined()
+
+  await userEvent.click(question!.getByRole('button', { name: 'Respondre' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar la resposta' }))
+  expect(await screen.findByText('Escriu la resposta.')).toBeDefined()
+  expect(mock.pendingMessages()).toHaveLength(1)
+  await userEvent.type(screen.getByLabelText(/^Resposta/), 'Sí, i tant.')
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar la resposta' }))
+  expect(await screen.findByText('Sí, i tant.')).toBeDefined()
+  expect(screen.getByText('Neurologia 1, 1 de febrer, 12.10')).toBeDefined()
+  expect(mock.portal.questions()[0]!.answer!.by).toBe('Neurologia 1')
+})
+
+it('Direcció llegeix els missatges sense botons, i la responsable de secció no té la pestanya', async () => {
+  open('/participants/P001?vista=missatges', 'direccio', withMessages('direccio'))
+  expect(await screen.findByText('Puc venir en taxi?')).toBeDefined()
+  expect(screen.getAllByText('Pendent').length).toBeGreaterThan(0)
+  expect(screen.queryByRole('button', { name: 'Respondre' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Marcar com a revisat' })).toBeNull()
+  cleanup()
+  open('/participants/P001?vista=missatges', 'resp-nps', withMessages('resp-nps'))
+  expect(await screen.findByRole('tab', { name: 'Visites', selected: true })).toBeDefined()
+  expect(screen.queryByRole('tab', { name: 'Diari i consultes' })).toBeNull()
+})
+
+it('sense missatges ho diu', async () => {
+  open('/participants/P002?vista=missatges')
+  expect(await screen.findByText('P002 encara no ha anotat ni preguntat res')).toBeDefined()
 })

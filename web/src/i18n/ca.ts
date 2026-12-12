@@ -44,9 +44,16 @@ export const ca = {
 
   notices: {
     title: 'Avisos',
-    open: (n: number) => (n === 0 ? 'Avisos' : `Avisos, ${n} oberts`),
+    open: (n: number) => (n === 0 ? 'Avisos' : `Avisos, ${count(n, 'obert', 'oberts')}`),
     empty: 'No tens cap avís.',
     all: 'Veure tots els imprevistos',
+    messages: (participant: string, diary: number, questions: number) => {
+      const parts = [
+        ...(diary > 0 ? [count(diary, 'anotació', 'anotacions')] : []),
+        ...(questions > 0 ? [count(questions, 'consulta', 'consultes')] : []),
+      ]
+      return `${participant}: ${parts.join(' i ')} ${diary + questions === 1 ? 'nova' : 'noves'}`
+    },
   },
 
   demo: {
@@ -543,6 +550,29 @@ export const ca = {
     clear: 'Treure els filtres',
   },
 
+  /** El que el participant escriu des del seu portal */
+  messages: {
+    diary: 'Diari',
+    question: 'Consulta',
+    topic: {
+      sleep: 'Son', memory: 'Memòria', mood: 'Estat d’ànim', fall: 'Caiguda', headache: 'Mal de cap', dizziness: 'Mareig',
+      new_medication: 'Medicació nova', emergency: 'Urgències', other: 'Altres',
+    },
+    severity: { mild: 'Lleu', moderate: 'Moderat', severe: 'Greu' },
+    pending: 'Pendent',
+    review: 'Marcar com a revisat',
+    reviewed: (who: string, when: string) => `Revisat per ${who}, ${when}`,
+    reply: 'Respondre',
+    answer: 'Resposta, obligatòria',
+    answerHint: 'El participant la llegirà al mòbil. No hi escriguis resultats ni diagnòstics.',
+    answerMissing: 'Escriu la resposta.',
+    answeredBy: (who: string, when: string) => `${who}, ${when}`,
+    send: 'Enviar la resposta',
+    cancel: 'Cancel·lar',
+    empty: (participant: string) => `${participant} encara no ha anotat ni preguntat res`,
+    emptyDetail: 'Aquí surten el diari i les consultes que envia des del mòbil.',
+  },
+
   participant: {
     conflicts: (n: number) => `${count(n, 'cita', 'cites')} en conflicte`,
     requests: (n: number) => `Demana anul·lar ${count(n, 'cita', 'cites')}`,
@@ -561,7 +591,7 @@ export const ca = {
     window: (visit: string, range: string) => `${visit}, ${range}`,
     legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana anul·lar', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
     tabs: {
-      visits: 'Visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', records: 'Registre clínic', history: 'Historial',
+      visits: 'Visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', messages: 'Diari i consultes', records: 'Registre clínic', history: 'Historial',
     },
     visitLabel: 'Visita',
     visitSummary: (done: number, total: number, window: string | null) =>
