@@ -61,7 +61,7 @@ export function AlternativeComparison({ alternatives, activity, selectedId, onSe
                   aria-hidden
                   className={cn(
                     'mt-0.5 size-4.5 shrink-0 rounded-full bg-surface',
-                    selected ? 'border-[5px] border-brand-action' : 'border-2 border-line-strong',
+                    selected ? 'border-[5px] border-brand-action' : 'border-2 border-field',
                   )}
                 />
                 <span>

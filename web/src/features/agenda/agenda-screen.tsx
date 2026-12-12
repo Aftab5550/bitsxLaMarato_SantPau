@@ -1,10 +1,11 @@
 import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAgenda } from '@/api/agenda'
 import { API_MODE } from '@/api/config'
 import type { AgendaResponse, ISODate } from '@/api/contract'
 import { useActivityNames, useStudyNames } from '@/api/studies'
+import { focusContent } from '@/app/focus'
 import { useCan, useSession } from '@/app/session'
 import { useStudyFilter } from '@/app/study-filter'
 import type { AppointmentTone } from '@/components/appointment-block'
@@ -35,6 +36,8 @@ export function AgendaScreen() {
   const { studyId } = useStudyFilter()
   const [params, setParams] = useSearchParams()
   const [movedId, setMovedId] = useState<string>()
+  const [openedHere, setOpenedHere] = useState(false)
+  const opener = useRef<Element | null>(null)
   const names: AgendaNames = { activity: useActivityNames(), study: useStudyNames() }
 
   const asked = params.get('dia')
@@ -52,9 +55,18 @@ export function AgendaScreen() {
       }
       return current
     })
-  const select = (id: string | undefined) => {
+  const select = (id: string) => {
     setMovedId(undefined)
+    setOpenedHere(true)
+    opener.current = document.activeElement
     set({ cita: id })
+  }
+  const close = () => {
+    setMovedId(undefined)
+    set({ cita: undefined })
+    // Torna a la cita des d'on s'havia obert, si encara hi és.
+    if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus()
+    else focusContent()
   }
 
   // En canviar de dia es tanca el detall: la cita ja no es veu.
@@ -123,7 +135,8 @@ export function AgendaScreen() {
               setMovedId(selected.id)
               set({ dia: dayOf(start) })
             }}
-            onClose={() => select(undefined)}
+            takesFocus={openedHere}
+            onClose={close}
           />
         )
       }

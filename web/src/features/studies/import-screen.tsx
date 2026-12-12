@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { StudyImportPreview } from '@/api/contract'
 import { useImportStudy, useSaveDraft, useStudies, useStudyImport } from '@/api/studies'
+import { useFocusOnChange } from '@/app/focus'
 import { ActionError, ErrorState, LoadingState } from '@/components/data-states'
 import { Screen, ScreenTitle } from '@/components/screen'
 import { StatusTag } from '@/components/status-tag'
@@ -28,6 +29,8 @@ export function ImportScreen() {
     setUploaded(undefined)
     setParams({}, { replace: true })
   }
+
+  useFocusOnChange(preview?.import_id)
 
   if (preview) return <Review key={preview.import_id} preview={preview} onRestart={restart} />
   return (

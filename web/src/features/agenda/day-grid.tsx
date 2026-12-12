@@ -89,9 +89,9 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect 
   return (
     <li className="flex border-b border-line last:border-b-0">
       <div className={cn(NAME, 'py-2 pr-1 pl-3.5')}>
-        <h3 className="truncate text-item" title={row.name}>
+        <h2 className="truncate text-item" title={row.name}>
           {row.name}
-        </h3>
+        </h2>
         {row.detail && <p className="text-small text-ink-soft">{row.detail}</p>}
       </div>
       <div className="relative min-w-0 flex-1" style={{ height: lanes * LANE }}>

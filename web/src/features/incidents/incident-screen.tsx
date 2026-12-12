@@ -4,6 +4,7 @@ import type { Alternative, Incident } from '@/api/contract'
 import { useIncident, useRecalculate } from '@/api/incidents'
 import { useParticipants } from '@/api/participants'
 import { useActivityNames, useStudy } from '@/api/studies'
+import { useFocusOnChange } from '@/app/focus'
 import { useCan } from '@/app/session'
 import { ActionError, EmptyState, ErrorState, LoadingState } from '@/components/data-states'
 import { DetailList } from '@/components/detail-list'
@@ -59,6 +60,8 @@ function LoadedIncident({ incident }: { incident: Incident }) {
 
   const { alternatives, status } = incident
   const pending = status === 'pending_decision'
+  // En decidir, la barra amb els botons desapareix.
+  useFocusOnChange(pending)
   const selected = pending ? (alternatives.find((item) => item.id === chosenId) ?? alternatives[0]) : undefined
   const canReject = pending && (selected !== undefined || incident.type === 'participant_request')
 

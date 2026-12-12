@@ -7,7 +7,7 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof Primitiv
   return (
     <Primitive.Root
       className={cn(
-        'grid size-[18px] shrink-0 place-items-center rounded-block border border-line-strong bg-surface text-white disabled:cursor-not-allowed data-[state=checked]:border-brand-action data-[state=checked]:bg-brand-action',
+        'grid size-[18px] shrink-0 place-items-center rounded-block border border-field bg-surface text-white disabled:cursor-not-allowed data-[state=checked]:border-brand-action data-[state=checked]:bg-brand-action',
         className,
       )}
       {...props}

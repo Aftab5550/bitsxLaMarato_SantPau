@@ -39,7 +39,7 @@ export function IncidentRow({ incident, primary }: { incident: IncidentSummary; 
         <UrgencyTag incident={incident} />
       </div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-item">{incident.title}</h3>
+        <h2 className="text-item">{incident.title}</h2>
         <p className="mt-0.5 text-small text-ink-soft">{incident.detail}</p>
       </div>
       <div className="shrink-0">

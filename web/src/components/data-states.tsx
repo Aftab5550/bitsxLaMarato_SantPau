@@ -23,12 +23,15 @@ interface MessageProps {
   title: string
   detail?: string
   action?: ReactNode
+  /** El missatge és tota la pantalla i no hi ha cap altre títol. */
+  isPage?: boolean
 }
 
-export function EmptyState({ title, detail, action }: MessageProps) {
+export function EmptyState({ title, detail, action, isPage = false }: MessageProps) {
+  const Title = isPage ? 'h1' : 'p'
   return (
     <div className="rounded-panel border border-line bg-page px-6 py-8">
-      <p className="text-item">{title}</p>
+      <Title className="text-item">{title}</Title>
       {detail && <p className="mt-1 max-w-prose text-ink-soft">{detail}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

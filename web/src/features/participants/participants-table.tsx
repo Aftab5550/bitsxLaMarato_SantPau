@@ -23,7 +23,7 @@ const SITUATION_ORDER: ParticipantSummary['situation'][] = ['affected', 'change_
 
 // Proporcions i no píxels: la taula ha de cabre també a 1280.
 const COLUMN_CLASS = {
-  code: 'w-[9%]', progress: 'w-[18%]', study: 'w-[16%]', next: 'w-[24%]', situation: 'w-[22%]', reviewed: 'w-[11%]',
+  code: 'w-[8%]', progress: 'w-[14%]', study: 'w-[17%]', next: 'w-[29%]', situation: 'w-[21%]', reviewed: 'w-[11%]',
 }
 
 /** Una casella per visita: les tancades i l'actual, plenes. */
@@ -89,7 +89,7 @@ export function ParticipantsTable({ participants }: { participants: ParticipantS
     {
       id: 'study',
       header: text.columns.study,
-      cell: ({ row }) => <span className="text-small">{studyName(row.original.study_id)}</span>,
+      cell: ({ row }) => <span className="text-small whitespace-nowrap">{studyName(row.original.study_id)}</span>,
     },
     {
       id: 'next',

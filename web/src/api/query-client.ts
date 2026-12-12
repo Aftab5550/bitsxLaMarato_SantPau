@@ -8,7 +8,10 @@ const isWorthRetrying = (error: unknown) =>
 export const createQueryClient = () =>
   new QueryClient({
     defaultOptions: {
+      // Sense connexió, per defecte les peticions s'aturen i la pantalla es queda carregant. Volem l'error i el reintent.
+      mutations: { networkMode: 'always' },
       queries: {
+        networkMode: 'always',
         staleTime: 30_000,
         retry: (failures, error) => failures < 2 && isWorthRetrying(error),
       },

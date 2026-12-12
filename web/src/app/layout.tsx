@@ -1,8 +1,9 @@
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { ApiRequestError } from '@/api/client'
 import { useSessionQuery } from '@/api/session'
 import { ErrorState, LoadingState } from '@/components/data-states'
 import { ca } from '@/i18n/ca'
+import { CONTENT_ID, useFocusOnChange } from './focus'
 import { Header } from './header'
 import { SessionContext } from './session'
 import { Sidebar } from './sidebar'
@@ -10,6 +11,7 @@ import { StudyFilterProvider } from './study-filter-provider'
 
 export function Layout() {
   const session = useSessionQuery()
+  useFocusOnChange(useLocation().pathname)
 
   if (session.error instanceof ApiRequestError && session.error.code === 'unauthorized') {
     return <Navigate to="/entrar" replace />
@@ -29,7 +31,7 @@ export function Layout() {
     <SessionContext value={session.data}>
       <StudyFilterProvider>
         <a
-          href="#contingut"
+          href={`#${CONTENT_ID}`}
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-3 focus:py-2"
         >
           {ca.app.skipToContent}
@@ -38,7 +40,10 @@ export function Layout() {
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
-            <Outlet />
+            {/* Fora de la pantalla: no es perd quan es passa de la càrrega a les dades. */}
+            <div id={CONTENT_ID} tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
+              <Outlet />
+            </div>
           </div>
         </div>
       </StudyFilterProvider>

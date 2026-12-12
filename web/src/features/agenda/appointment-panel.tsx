@@ -1,4 +1,5 @@
 import { X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import type { Appointment, Resource } from '@/api/contract'
 import { useIncidents } from '@/api/incidents'
@@ -27,12 +28,20 @@ interface AppointmentPanelProps {
   agendaVersion: number
   names: AgendaNames
   moved: boolean
+  /** S'ha obert des de la graella: el focus ve al panell. */
+  takesFocus: boolean
   onMoved: (start: string) => void
   onClose: () => void
 }
 
-export function AppointmentPanel({ item, resources, agendaVersion, names, moved, onMoved, onClose }: AppointmentPanelProps) {
+export function AppointmentPanel({
+  item, resources, agendaVersion, names, moved, takesFocus, onMoved, onClose,
+}: AppointmentPanelProps) {
   const can = useCan()
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (takesFocus) root.current?.focus()
+  }, [takesFocus])
   const incidents = useIncidents({ enabled: can('view:incidents') })
   // Una cita moguda a mà pot seguir a la llista de l'imprevist, però ja no té res per resoldre.
   const incident = incidents.data?.find(({ id, affected_appointments }) =>
@@ -46,7 +55,15 @@ export function AppointmentPanel({ item, resources, agendaVersion, names, moved,
   const movable = can('appointment:move') && ['proposed', 'scheduled', 'confirmed'].includes(item.status)
 
   return (
-    <>
+    <div
+      ref={root}
+      tabIndex={-1}
+      className="outline-none"
+      onKeyDown={(event) => {
+        // El diàleg de moure la cita és a fora del panell i té el seu propi Escape.
+        if (event.key === 'Escape' && event.currentTarget.contains(event.target as Node)) onClose()
+      }}
+    >
       <div className="mb-2 flex items-center justify-between">
         <StatusTag tone={TONE_TAG[appointmentTone(item)]}>{appointmentState(item)}</StatusTag>
         <button
@@ -116,7 +133,7 @@ export function AppointmentPanel({ item, resources, agendaVersion, names, moved,
           />
         )}
       </div>
-    </>
+    </div>
   )
 }
 

@@ -102,27 +102,30 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: W
         return (
           <td key={day} className={cn('border-l border-line p-1.5 align-top', closed && 'bg-unavailable')}>
             {closed && <p className="text-small text-ink-soft">{text.noService}</p>}
-            <ul className="grid grid-cols-2 gap-1">
-              {items.map((item) => {
-                const time = formatTime(item.start)
-                return (
-                  <li key={item.id} className="min-w-0">
-                    <AppointmentBlock
-                      tone={appointmentTone(item)}
-                      title={
-                        grouping === 'participant'
-                          ? `${time} ${names.activity(item.study_id, item.activity_id)}`
-                          : `${item.participant_id}  ${time}`
-                      }
-                      description={describeAppointment(item, names)}
-                      selected={item.id === selectedId}
-                      onClick={() => onSelect(item.id)}
-                      className="h-6 w-full whitespace-pre"
-                    />
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="@container">
+              {/* Amb el panell obert el dia és estret: una cita per línia, perquè l'hora no es talli. */}
+              <ul className="grid gap-1 @min-[150px]:grid-cols-2">
+                {items.map((item) => {
+                  const time = formatTime(item.start)
+                  return (
+                    <li key={item.id} className="min-w-0">
+                      <AppointmentBlock
+                        tone={appointmentTone(item)}
+                        title={
+                          grouping === 'participant'
+                            ? `${time} ${names.activity(item.study_id, item.activity_id)}`
+                            : `${item.participant_id}  ${time}`
+                        }
+                        description={describeAppointment(item, names)}
+                        selected={item.id === selectedId}
+                        onClick={() => onSelect(item.id)}
+                        className="h-6 w-full whitespace-pre"
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           </td>
         )
       })}

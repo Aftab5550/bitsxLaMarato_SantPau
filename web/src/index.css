@@ -8,6 +8,7 @@
   --color-unavailable: #edf1ee;
   --color-line: #dce4df;
   --color-line-strong: #b4c2ba;
+  --color-field: #7b8b82; /* vora de camps i caselles: és l'únic que els delimita i ha d'arribar a 3:1 */
   --color-brand: #41a773; /* logo, barres i vores. Mai text ni fons amb text blanc */
   --color-brand-action: #2e7d54; /* botons i enllaços */
   --color-brand-strong: #1f5a3c; /* text sobre brand-soft */

@@ -29,7 +29,7 @@ export function RequireView({ view, action, children }: RequireViewProps) {
   if (can(`view:${view}`) && (!action || can(action))) return children
   return (
     <Screen name={ca.status.noAccessTitle}>
-      <EmptyState title={ca.status.noAccessTitle} detail={ca.status.noAccessDetail} action={<GoHome />} />
+      <EmptyState isPage title={ca.status.noAccessTitle} detail={ca.status.noAccessDetail} action={<GoHome />} />
     </Screen>
   )
 }
@@ -44,7 +44,7 @@ export function Home({ children }: { children: ReactNode }) {
 export function NotFound() {
   return (
     <Screen name={ca.status.notFoundTitle}>
-      <EmptyState title={ca.status.notFoundTitle} detail={ca.status.notFoundDetail} action={<GoHome />} />
+      <EmptyState isPage title={ca.status.notFoundTitle} detail={ca.status.notFoundDetail} action={<GoHome />} />
     </Screen>
   )
 }
@@ -54,6 +54,7 @@ export function Crash() {
   return (
     <div className="mx-auto mt-24 max-w-lg px-8">
       <EmptyState
+        isPage
         title={ca.status.crashTitle}
         detail={ca.status.crashDetail}
         action={

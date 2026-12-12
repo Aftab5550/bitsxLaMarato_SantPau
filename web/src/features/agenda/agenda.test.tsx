@@ -126,7 +126,7 @@ it('cada rol veu el que li toca i no pot moure', async () => {
 
   open('/agenda', 'neu01')
   expect(await screen.findByRole('heading', { level: 1, name: 'Agenda, dilluns 15 de febrer' })).toBeDefined()
-  expect(await screen.findByText('Neurologia 1', { selector: 'h3' })).toBeDefined()
+  expect(await screen.findByText('Neurologia 1', { selector: 'h2' })).toBeDefined()
   expect(screen.queryByText('Neurologia 2')).toBeNull()
 })
 

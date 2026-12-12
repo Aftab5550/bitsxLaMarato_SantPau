@@ -22,7 +22,7 @@ export function Screen({ name, children, panel, panelLabel, panelWidth = 344, fo
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <title>{`${name} | ${ca.app.name}`}</title>
       <div className="flex min-h-0 flex-1">
-        <main id="contingut" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto px-8 py-6 outline-none print:overflow-visible">
+        <main className="relative min-w-0 flex-1 overflow-y-auto px-8 py-6 print:overflow-visible">
           {children}
         </main>
         {panel && (

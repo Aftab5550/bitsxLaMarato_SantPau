@@ -79,7 +79,7 @@ export function Timeline({ participant, study }: { participant: Participant; stu
         <div className="h-14.5" />
         {rows.map((row) => (
           <div key={row.name} className="relative flex h-8.5 items-center border-t border-line">
-            <h3 className="w-41 shrink-0 pl-3.5 text-item">{row.name}</h3>
+            <h2 className="w-41 shrink-0 pl-3.5 text-item">{row.name}</h2>
             <ul className="relative h-full flex-1">
               {row.points.map(({ day, mark }) => {
                 const label = `${formatDayMonth(day)}, ${lowerFirst(text.legend[mark])}`
