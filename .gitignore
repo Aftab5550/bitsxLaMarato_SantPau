@@ -7,3 +7,5 @@ dist/
 .env
 *.db
 .DS_Store
+full_dump.txt
+reporte_motor_latex.md
