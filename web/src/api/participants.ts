@@ -20,3 +20,10 @@ export function useReviewParticipant() {
       ]),
   })
 }
+
+export function useParticipant(id: string) {
+  return useQuery({
+    queryKey: ['participants', id],
+    queryFn: ({ signal }) => api.get('/api/participants/:id', { params: { id }, signal }),
+  })
+}

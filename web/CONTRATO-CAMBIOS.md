@@ -16,3 +16,11 @@ La acción solo deja constancia: no cambia la agenda, no cierra el imprevisto y 
 
 - **`AuditEntry.validation`.** Al aprobar o rechazar, la API simulada pasa de `pending` a `approved` o `rejected` las entradas de ese imprevisto. Si el registro es de solo inserción estricta, el backend tendría que calcular ese estado al leer.
 - **Quién marca "Revisat".** La web solo se lo permite a coordinación.
+
+## Fase 3: agenda
+
+| Cambio | Para qué |
+|---|---|
+| `Appointment.needed_by: { activity_id, start } \| null`, solo en `GET /api/agenda` | Enseñar "Cal abans de" en el panel de la cita. Sale de las reglas (R04, R05) y la web no las calcula |
+
+**Por decidir: qué ve cada rol en la agenda.** La API simulada devuelve todas las citas y la web esconde las que no tocan: el responsable ve los recursos de sus grupos y el profesional, solo el suyo. En la API real, ese filtro debe hacerlo el backend.

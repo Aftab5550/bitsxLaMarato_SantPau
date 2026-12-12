@@ -492,9 +492,23 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
       blocks: data.agenda.blocks.filter(inRange),
       appointments: data.agenda.appointments.filter(
         (item) => inRange(item) && (!query.study_id || item.study_id === query.study_id),
-      ),
+      ).map((item) => ({ ...item, needed_by: neededBy(item) })),
     })
   }
+  /** R04 i R05: la validació d'elegibilitat (A08) espera aquests informes de la mateixa visita. */
+  const neededBy = (appointment: Appointment): Appointment['needed_by'] => {
+    const reports = appointment.visit_id === 'S' ? ['A03', 'A05', 'A06'] : ['A05']
+    if (appointment.result.status !== 'pending' || !reports.includes(appointment.activity_id)) return null
+    const next = data.agenda.appointments.find(
+      (item) =>
+        isLive(item) &&
+        item.activity_id === 'A08' &&
+        item.participant_id === appointment.participant_id &&
+        item.visit_id === appointment.visit_id,
+    )
+    return next ? { activity_id: next.activity_id, start: next.start } : null
+  }
+
 
   const checkMove = (body: MoveRequest): MoveCheck => {
     authorize('appointment:move')

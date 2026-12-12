@@ -58,7 +58,7 @@ it('la cerca troba participants, recursos i cites amb el teclat', async () => {
   await userEvent.type(await screen.findByRole('combobox'), 'p001 resso')
   expect((await screen.findAllByRole('option'))[0]!.textContent).toBe('P001, ressonànciaDt. 2, 9.00')
   await userEvent.keyboard('{Enter}')
-  expect(router.state.location.search).toBe('?dia=2027-02-02')
+  expect(router.state.location.search).toBe('?dia=2027-02-02&cita=AP002')
 })
 
 it('el menú de la demo simula E05 i canvia de rol', async () => {

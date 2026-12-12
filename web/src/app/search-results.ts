@@ -50,7 +50,7 @@ export function searchAll(text: string, data: SearchData): SearchResult[] {
       group: 'appointments',
       label: `${item.participant_id}, ${lowerFirst(activity)}`,
       detail: formatDayTime(item.start),
-      to: `/agenda?dia=${dayOf(item.start)}`,
+      to: `/agenda?dia=${dayOf(item.start)}&cita=${item.id}`,
     }))
 
   return [participants, resources, appointments].flatMap((group) => group.slice(0, MAX_PER_GROUP))

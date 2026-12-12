@@ -108,6 +108,8 @@ export interface Appointment {
   /** El participant ha demanat canviar-la o anul·lar-la. */
   change_requested: boolean
   result: { status: 'none' | 'pending' | 'available' | 'reviewed'; expected_at: ISODateTime | null }
+  /** Cita que espera el resultat d'aquesta, segons les regles. Només ve a GET /api/agenda. */
+  needed_by?: { activity_id: ActivityId; start: ISODateTime } | null
 }
 
 export interface AgendaResponse {

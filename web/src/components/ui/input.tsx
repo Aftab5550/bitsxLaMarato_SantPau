@@ -8,6 +8,10 @@ export function Input({ className, type = 'text', ...props }: ComponentProps<'in
   return <input type={type} className={cn(fieldClass, 'h-9', className)} {...props} />
 }
 
+export function Select({ className, ...props }: ComponentProps<'select'>) {
+  return <select className={cn(fieldClass, 'h-9', className)} {...props} />
+}
+
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea className={cn(fieldClass, 'min-h-14 py-2', className)} {...props} />
 }

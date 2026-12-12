@@ -125,6 +125,12 @@ describe('rebutjar', () => {
   })
 })
 
+it('l’agenda diu quina cita espera cada informe', () => {
+  const find = (id: string) => mock.agenda().appointments.find((item) => item.id === id)!
+  expect(find('AP002').needed_by).toEqual({ activity_id: 'A08', start: '2027-02-05T10:15' })
+  expect(find('AP001').needed_by).toBeNull()
+})
+
 describe('accions sense alternativa', () => {
   it('registra qui ha començat l’acció sense tocar l’agenda ni tancar l’imprevist', () => {
     const before = mock.agenda()

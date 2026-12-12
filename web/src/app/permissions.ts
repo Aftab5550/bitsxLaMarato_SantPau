@@ -45,3 +45,13 @@ export function can(user: Pick<User, 'role' | 'groups'>, action: Action, target:
   }
   return true
 }
+
+/** Què ensenya l'agenda: cada responsable, la seva secció; cada professional, la seva. */
+export function canSeeResource(
+  user: Pick<User, 'role' | 'groups' | 'resource_id'>,
+  resource: { id: string; group: string },
+): boolean {
+  if (user.role === 'professional') return resource.id === user.resource_id
+  if (user.role === 'responsable_seccio') return user.groups.includes(resource.group)
+  return true
+}

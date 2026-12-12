@@ -140,6 +140,88 @@ export const ca = {
     done: 'Fet', cancelled: 'Cancel·lada', conflict: 'En conflicte',
   },
 
+  agenda: {
+    title: (when: string) => `Agenda, ${when}`,
+    view: 'Vista',
+    views: { day: 'Dia', week: 'Setmana' },
+    groupBy: 'Agrupar',
+    groups: { resource: 'Per recurs', staff: 'Per professional', participant: 'Per participant', study: 'Per estudi' },
+    previousWeek: 'Setmana anterior',
+    nextWeek: 'Setmana següent',
+    days: 'Dies de la setmana',
+    today: (day: string) => `${day}, avui`,
+    appointments: (n: number) => count(n, 'cita', 'cites'),
+    noService: 'Sense servei',
+    noServiceToday: 'Sense servei aquest dia',
+    notPublished: 'Encara no hi ha calendari publicat per a aquesta setmana. No s’hi poden programar cites.',
+    onlyP001: 'Dades d’exemple: només hi ha cites de P001.',
+    empty: 'No hi ha cites en aquestes dates',
+    unavailable: 'No disponible',
+    free: 'Lliure',
+    margin: (n: number) => `Marge de ${n} min`,
+    availableRanges: (ranges: string[]) =>
+      ranges.length === 0 ? 'Sense servei aquest dia.' : `Disponible ${formatList(ranges)}.`,
+    range: (text: string) => `de ${text}`,
+    blocked: (reason: string, until: string) => `${reason}, fins a les ${until}`,
+    spaces: (n: number, conflicts: number) =>
+      `Espais: ${n} sales i boxes, ${conflicts === 0 ? 'cap conflicte' : count(conflicts, 'conflicte', 'conflictes')}`,
+    legend: 'Llegenda',
+    conflictBanner: (n: number, activity: string | null, cause: string) => {
+      const what = activity ? ` ${/^[aeiou]/i.test(activity) ? 'd’' : 'de '}${lowerFirst(activity)}` : ''
+      return `${count(n, 'cita', 'cites')}${what} no es ${n === 1 ? 'pot' : 'poden'} fer: ${cause}`
+    },
+    blockCause: (resource: string, reason: string, range: string) =>
+      `${resource} no està disponible de ${range} (${lowerFirst(reason)}).`,
+    tone: {
+      scheduled: 'Programada', confirmed: 'Confirmada', conflict: 'En conflicte', proposed: 'Proposada',
+      done: 'Feta', request: 'Demana anul·lar', in_progress: 'En curs', cancelled: 'Cancel·lada',
+    },
+    describe: (who: string, what: string, when: string, state: string) => `${who}, ${what}, ${when}, ${state}`,
+    panel: {
+      label: 'Detall de la cita',
+      close: 'Tancar el detall',
+      rule: (rule: string) => `La regla ${rule} no permet fer la cita.`,
+      requested: 'El participant ha demanat canviar-la o anul·lar-la.',
+      scheduled: 'Programat',
+      when: (day: string, range: string) => `${day}, de ${range}`,
+      validated: 'Validat',
+      validatedBy: (by: string, at: string) => `${by}, ${at}`,
+      notValidated: 'Encara no',
+      with: 'Amb',
+      where: 'On',
+      place: (name: string, building: string) => `${name}, edifici ${building}`,
+      report: 'Informe previst',
+      reportReady: 'Disponible',
+      reportReviewed: 'Revisat',
+      neededBy: 'Cal abans de',
+      window: (visit: string) => `Finestra de la ${visit}`,
+      noWindow: 'Encara no està calculada: falta la data de D0.',
+      windowDetail: (from: string, to: string, at: string) => `Del ${from} al ${to}. La cita és el ${at}.`,
+      move: 'Moure a mà',
+      moved: 'Cita moguda. El canvi és al registre.',
+    },
+  },
+
+  move: {
+    title: (who: string, what: string) => `Moure ${who}, ${what}`,
+    current: (when: string) => `Ara és ${when}.`,
+    day: 'Dia',
+    time: 'Hora d’inici',
+    ends: (time: string) => `Acaba a les ${time}`,
+    resource: (kind: 'staff' | 'equipment' | 'space') =>
+      ({ staff: 'Professional', equipment: 'Equip', space: 'Espai' })[kind],
+    untouched: 'Canvia el dia, l’hora o el recurs per comprovar si hi cap.',
+    checking: 'S’està comprovant…',
+    allowed: (rules: string[]) => `Es pot moure. Comprovat: ${formatList(rules)}.`,
+    notAllowed: 'No es pot moure aquí',
+    example: 'Dades d’exemple: l’API simulada només comprova R07, no la resta de regles.',
+    affected: (people: string[]) => `Afecta ${formatList(people)}.`,
+    reason: 'Motiu del canvi, obligatori',
+    reasonMissing: 'Escriu el motiu per poder moure la cita.',
+    submit: (n: number) => `Moure i avisar ${count(n, 'participant', 'participants')}`,
+    cancel: 'Deixar-la on és',
+  },
+
   incidents: {
     title: 'Imprevistos',
     detail: 'Ordenats per urgència. L’agenda no canvia fins que una persona ho aprova.',
@@ -306,7 +388,6 @@ export const ca = {
 
   pending: {
     title: 'Pantalla per construir',
-    agenda: 'Aquí hi haurà l’agenda per recurs, de dia i de setmana, amb el detall de cada cita.',
     participants: 'Aquí hi haurà la llista de participants amb filtres.',
     participant: 'Aquí hi haurà la línia temporal i les visites del participant.',
     capacity: 'Aquí hi haurà els forats lliures per setmana i la disponibilitat de cada secció.',

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
+import { AgendaScreen } from '@/features/agenda/agenda-screen'
 import { AuditScreen } from '@/features/audit/audit-screen'
 import { ControlScreen } from '@/features/control/control-screen'
 import { IncidentListScreen } from '@/features/incidents/incident-list-screen'
@@ -38,7 +39,7 @@ export const routes: RouteObject[] = [
               </Home>
             ),
           },
-          pending('/agenda', 'agenda', ca.nav.agenda, ca.pending.agenda),
+          screen('/agenda', 'agenda', <AgendaScreen />),
           screen('/imprevistos', 'incidents', <IncidentListScreen />),
           screen('/imprevistos/:id', 'incidents', <IncidentScreen />),
           pending('/participants', 'participants', ca.nav.participants, ca.pending.participants),
