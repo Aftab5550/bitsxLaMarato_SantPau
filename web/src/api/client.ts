@@ -9,7 +9,7 @@ import { ca } from '@/i18n/ca'
 import { API_URL } from './config'
 import type { ApiError, Endpoints } from './contract'
 
-type Method = 'GET' | 'POST' | 'PUT'
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 type Key = keyof Endpoints
 
 type StripQuery<P extends string> = P extends `${infer Path}?${string}` ? Path : P
@@ -116,4 +116,6 @@ export const api = {
     request('POST', path, options as RawOptions) as Promise<Result<'POST', P>>,
   put: <P extends PathsOf<'PUT'>>(path: P, ...[options]: Args<'PUT', P>) =>
     request('PUT', path, options as RawOptions) as Promise<Result<'PUT', P>>,
+  delete: <P extends PathsOf<'DELETE'>>(path: P, ...[options]: Args<'DELETE', P>) =>
+    request('DELETE', path, options as RawOptions) as Promise<Result<'DELETE', P>>,
 }

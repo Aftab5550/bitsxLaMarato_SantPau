@@ -353,6 +353,9 @@ export interface Endpoints {
   'POST /api/auth/login': { body: { user_id: string }; res: Session } // a la demo es tria el rol; el login real el decideix backend
   'GET /api/session': { res: Session }
 
+  /** Puja cada cop que canvien les dades. No demana sessió. Serveix per refrescar quan el canvi ve d'un altre aparell. */
+  'GET /api/changes': { res: { revision: number } }
+
   'GET /api/incidents': { res: IncidentSummary[] } // oberts, ordenats per urgència
   'GET /api/incidents/:id': { res: Incident }
   'POST /api/incidents/:id/approve': { body: DecisionRequest; res: Incident } // 409 agenda_changed o already_decided

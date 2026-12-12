@@ -1,6 +1,6 @@
 /**
  * API simulada: estat en memòria i regles de la demo. No és el motor ni el validador real.
- * Només el coneixen els handlers de MSW. Quan hi hagi backend, aquesta carpeta sobra.
+ * Només el coneixen les rutes simulades (`routes.ts`), que serveixen MSW o el servidor de demo. Quan hi hagi backend, aquesta carpeta sobra.
  */
 import type {
   ActionRequest, AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
@@ -91,11 +91,42 @@ export interface MockApiOptions {
   clock?: () => number
 }
 
+/** Qui fa la petició: usuari de la web professional i compte del portal. */
+export interface Identity {
+  userId: string | null
+  portalId: string | null
+}
+
 export function createMockApi({ userId = null, onUserChange, clock = Date.now }: MockApiOptions = {}) {
   let data = initialData()
   let currentUserId = userId
+  let currentPortalId: string | null = null
+  let revision = 0
   let sequence = 0
   const readyAt = new Map<string, number>()
+
+  // ---------- Identitat i canvis ----------
+
+  /** Executa una petició com una altra identitat. El servidor de demo n'atén moltes amb les mateixes dades. */
+  const runAs = <T>(identity: Identity, work: () => T): { result: T; identity: Identity } => {
+    const previous: Identity = { userId: currentUserId, portalId: currentPortalId }
+    currentUserId = identity.userId
+    currentPortalId = identity.portalId
+    try {
+      const result = work()
+      return { result, identity: { userId: currentUserId, portalId: currentPortalId } }
+    } finally {
+      currentUserId = previous.userId
+      currentPortalId = previous.portalId
+    }
+  }
+
+  const touch = () => {
+    revision += 1
+  }
+
+  /** Puja amb cada canvi i no baixa mai, tampoc en restablir. No demana sessió. */
+  const changes = () => ({ revision })
 
   // ---------- Sessió ----------
 
@@ -1034,6 +1065,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
   }
 
   return {
+    runAs, touch, changes,
     login, session,
     incidents, incident, approve, reject, recalculate, remind, takeAction,
     agenda, checkMove, move,
