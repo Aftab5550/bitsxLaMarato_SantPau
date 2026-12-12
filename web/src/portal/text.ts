@@ -1,5 +1,7 @@
-import type { PortalNotice, PortalVisitState, RequestPreferences } from '@/api/portal-contract'
-import { formatDayLong, formatMonth, weekdayName } from '@/lib/dates'
+import type {
+  DiaryEntry, DiaryTopic, FaqEntry, PortalNotice, PortalVisitState, RequestPreferences, Severity,
+} from '@/api/portal-contract'
+import { formatDayLong, formatDayMonth, formatMonth, weekdayName } from '@/lib/dates'
 import { formatList, upperFirst } from '@/lib/text'
 
 /**
@@ -8,10 +10,17 @@ import { formatList, upperFirst } from '@/lib/text'
  */
 const APP = 'La Meva Ruta'
 
+/** "el 15 de gener", "l’1 de febrer" */
+const onDay = (date: string) => {
+  const day = formatDayMonth(date)
+  return /^(1|11) /.test(day) ? `l’${day}` : `el ${day}`
+}
+
 export const text = {
   app: APP,
   unit: 'Unitat de Memòria',
   skip: 'Ves al contingut',
+  urgent: 'Si és urgent, truqui al 112.',
   watching: (participant: string) => `Està veient l’agenda de ${participant}`,
 
   login: {
@@ -26,7 +35,7 @@ export const text = {
     other: 'Un altre participant',
   },
 
-  nav: { label: 'Menú', home: 'Inici', visits: 'Visites' },
+  nav: { label: 'Menú', home: 'Inici', visits: 'Visites', diary: 'Diari', help: 'Ajuda' },
 
   account: { label: (name: string) => `El seu compte, ${name}`, leave: 'Sortir' },
 
@@ -150,6 +159,7 @@ export const text = {
     title: 'Avisos',
     reminders: 'Recordatoris',
     see: 'Veure la visita',
+    seeAnswer: 'Veure la resposta',
     ok: 'D’acord',
     okFor: (day: string) => `D’acord, recordatori de ${day}`,
     of: ({ kind, visit_date, previous_date, detail }: PortalNotice): { title: string; detail: string | null } => {
@@ -174,6 +184,52 @@ export const text = {
     smsExample: 'Simulació: no s’envia cap SMS',
     sms: ({ visit_date, detail }: PortalNotice) =>
       `Hospital de Sant Pau: té una visita el ${formatDayLong(visit_date!)}. ${detail} Confirmi-la a ${APP} o truqui’ns.`,
+  },
+
+  diary: {
+    title: 'Diari',
+    intro: 'Anoti aquí els canvis que noti. Ho llegirà l’equip.',
+    topics: 'Què ha canviat?',
+    topic: {
+      sleep: 'El son', memory: 'La memòria', mood: 'L’estat d’ànim', fall: 'Una caiguda', headache: 'Mal de cap',
+      dizziness: 'Mareig', new_medication: 'Un medicament nou', emergency: 'He anat a urgències', other: 'Altres',
+    } satisfies Record<DiaryTopic, string>,
+    severity: 'Quant l’afecta?',
+    level: { mild: 'Lleu', moderate: 'Moderat', severe: 'Greu' } satisfies Record<Severity, string>,
+    text: 'Expliqui-ho amb les seves paraules.',
+    optional: 'No és obligatori.',
+    send: 'Enviar a l’equip',
+    missing: 'Triï què ha canviat i quant l’afecta.',
+    missingText: 'Expliqui què ha canviat.',
+    sent: 'Ho hem enviat. L’equip ho llegirà.',
+    sentSevere: 'Ho hem enviat. Truqui ara a la Unitat.',
+    another: 'Anotar una altra cosa',
+    list: 'El que ha anotat',
+    empty: 'Encara no ha anotat res.',
+    reviewed: ({ reviewed }: DiaryEntry) =>
+      reviewed ? `Revisat per l’equip, ${formatDayLong(reviewed.at)}` : 'Enviat',
+  },
+
+  help: {
+    title: 'Ajuda',
+    search: 'Què vol saber?',
+    submit: 'Buscar',
+    result: 'Resultat',
+    clinical: 'Això li ha de respondre l’equip.',
+    clinicalRelative: 'Truqui a la Unitat i en parlem.',
+    none: 'No tenim cap resposta preparada per a això.',
+    notFound: 'No és el que buscava? Pregunti-ho a l’equip.',
+    question: 'La seva consulta',
+    send: 'Enviar-ho a l’equip',
+    missing: 'Escrigui la seva consulta.',
+    sent: 'Ho hem enviat. La resposta sortirà aquí.',
+    mine: 'Les meves consultes',
+    waiting: 'Enviat. Encara no hi ha resposta.',
+    answeredBy: (by: string, at: string) => `${by}, ${formatDayLong(at)}`,
+    faq: 'Preguntes freqüents',
+    documents: 'Material de l’estudi',
+    authorized: ({ by, at }: FaqEntry['authorized']) => `Autoritzat per ${by} ${onDay(at)}.`,
+    version: (version: string) => `Versió ${version}.`,
   },
 
   calendar: {

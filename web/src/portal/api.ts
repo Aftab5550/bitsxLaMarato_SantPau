@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext } from 'react'
 import { api, ApiRequestError } from '@/api/client'
 import type { ISODate } from '@/api/contract'
-import type { NewPortalRequest, PortalPermission, PortalRequest, PortalSession, PortalVisit } from '@/api/portal-contract'
+import type {
+  DiaryEntry, NewPortalRequest, PortalPermission, PortalRequest, PortalSession, PortalVisit,
+} from '@/api/portal-contract'
 import { text } from './text'
 
 const PORTAL = 'portal'
@@ -99,6 +101,36 @@ export function useReadNotice(id: string) {
     onSettled: () => client.invalidateQueries({ queryKey: [PORTAL, 'notices'] }),
   })
 }
+
+// ---------- Diari i ajuda ----------
+
+export const useDiary = ({ enabled }: { enabled: boolean }) =>
+  useQuery({ queryKey: [PORTAL, 'diary'], queryFn: ({ signal }) => api.get('/api/portal/diary', { signal }), enabled })
+
+export function useAddDiaryEntry() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Pick<DiaryEntry, 'topics' | 'severity' | 'text'>) => api.post('/api/portal/diary', { body }),
+    onSettled: () => client.invalidateQueries({ queryKey: [PORTAL, 'diary'] }),
+  })
+}
+
+export const useQuestions = () =>
+  useQuery({ queryKey: [PORTAL, 'questions'], queryFn: ({ signal }) => api.get('/api/portal/questions', { signal }) })
+
+export function useAsk() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { text: string }) => api.post('/api/portal/questions', { body }),
+    onSettled: () => client.invalidateQueries({ queryKey: [PORTAL, 'questions'] }),
+  })
+}
+
+export const useFaq = () =>
+  useQuery({ queryKey: [PORTAL, 'faq'], queryFn: ({ signal }) => api.get('/api/portal/faq', { signal }) })
+
+export const useDocuments = () =>
+  useQuery({ queryKey: [PORTAL, 'documents'], queryFn: ({ signal }) => api.get('/api/portal/documents', { signal }) })
 
 // ---------- Errors ----------
 

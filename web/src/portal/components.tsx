@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import {
-  ArrowLeft, CalendarClock, Check, CircleCheck, CircleUserRound, CircleX, Clock, LogOut, MessageSquare, Phone, Search,
+  ArrowLeft, CalendarClock, Check, CircleCheck, CircleUserRound, CircleX, Clock, LogOut, MessageSquare, Phone, Search, Siren,
   type LucideIcon,
 } from 'lucide-react'
 import { Dialog as DialogPrimitive, DropdownMenu as Menu } from 'radix-ui'
@@ -70,11 +70,11 @@ export function PortalScreen({ title, back, children }: PortalScreenProps) {
 }
 
 /** Contacte de la Unitat. A la demo el número és d'exemple i no truca. */
-export function CallButton(): ReactNode {
+export function CallButton({ prominent = false }: { prominent?: boolean }): ReactNode {
   return (
     <DialogPrimitive.Root>
       <DialogPrimitive.Trigger asChild>
-        <BigButton variant="secondary" className="w-auto px-4">
+        <BigButton variant={prominent ? 'primary' : 'secondary'} className={prominent ? undefined : 'w-auto px-4'}>
           <Phone aria-hidden />
           {text.call.button}
         </BigButton>
@@ -90,6 +90,16 @@ export function CallButton(): ReactNode {
         </DialogPrimitive.Close>
       </PortalDialog>
     </DialogPrimitive.Root>
+  )
+}
+
+/** És text i no un enllaç: un toc per error no ha de trucar a emergències. */
+export function UrgentNote() {
+  return (
+    <p className="sticky top-0 z-30 mb-5 flex items-center gap-3 rounded-control bg-critical-bg px-4 py-3 font-semibold text-critical [@media(max-height:400px)]:static">
+      <Siren className="size-6 shrink-0" aria-hidden />
+      {text.urgent}
+    </p>
   )
 }
 
@@ -160,6 +170,24 @@ export function VisitState({ state }: { state: PortalVisitState }) {
       <Icon className="size-5 shrink-0" strokeWidth={2.25} aria-hidden />
       {text.state[state]}
     </span>
+  )
+}
+
+/** Substitueix un formulari que ja s'ha enviat: rep el focus, que s'ha quedat sense lloc. */
+export function Sent({ urgent = false, children }: { urgent?: boolean; children: ReactNode }) {
+  const message = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    message.current?.focus()
+  }, [])
+  return (
+    <p
+      ref={message}
+      role={urgent ? 'alert' : 'status'}
+      tabIndex={-1}
+      className="rounded-panel bg-brand-soft px-5 py-4 text-portal-lead font-semibold text-balance text-brand-strong outline-none"
+    >
+      {children}
+    </p>
   )
 }
 

@@ -1,4 +1,4 @@
-import { CalendarDays, House, type LucideIcon } from 'lucide-react'
+import { CalendarDays, CircleQuestionMark, House, NotebookPen, type LucideIcon } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { ApiRequestError } from '@/api/client'
 import { useLiveChanges } from '@/api/live'
@@ -7,9 +7,11 @@ import { BigButton, PortalQuery, PortalScreen } from './components'
 import { text } from './text'
 
 const CONTENT_ID = 'contingut'
-const TABS: { to: string; label: string; icon: LucideIcon }[] = [
+const TABS: { to: string; label: string; icon: LucideIcon; participantOnly?: boolean }[] = [
   { to: '/pacient', label: text.nav.home, icon: House },
   { to: '/pacient/visites', label: text.nav.visits, icon: CalendarDays },
+  { to: '/pacient/diari', label: text.nav.diary, icon: NotebookPen, participantOnly: true },
+  { to: '/pacient/ajuda', label: text.nav.help, icon: CircleQuestionMark },
 ]
 
 export function PortalLayout() {
@@ -27,6 +29,7 @@ export function PortalLayout() {
       </div>
     )
   }
+  const tabs = TABS.filter((tab) => !tab.participantOnly || session.data.kind === 'participant')
   return (
     <PortalSessionContext value={session.data}>
       <div className="flex min-h-dvh flex-col text-portal">
@@ -42,7 +45,7 @@ export function PortalLayout() {
           className="sticky bottom-0 z-40 order-last border-t border-line bg-surface md:static md:order-first md:border-t-0 md:border-b print:hidden [@media(max-height:400px)]:static"
         >
           <ul className="mx-auto flex max-w-160 md:gap-2 md:px-4">
-            {TABS.map(({ to, label, icon: Icon }) => (
+            {tabs.map(({ to, label, icon: Icon }) => (
               <li key={to} className="flex-1">
                 <NavLink
                   to={to}

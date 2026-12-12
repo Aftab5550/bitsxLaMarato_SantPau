@@ -47,6 +47,13 @@ function Notice({ notice }: { notice: PortalNotice }) {
             </Link>
           </BigButton>
         )}
+        {notice.kind === 'question_answered' && (
+          <BigButton asChild className="w-auto flex-1 basis-44">
+            <Link to="/pacient/ajuda" onClick={() => read.mutate()}>
+              {text.notices.seeAnswer}
+            </Link>
+          </BigButton>
+        )}
         <BigButton variant="secondary" className="w-auto flex-1 basis-28" disabled={read.isPending} onClick={() => read.mutate()}>
           {text.notices.ok}
         </BigButton>

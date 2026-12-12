@@ -131,7 +131,7 @@ it('el familiar no veu Diari ni el botó de confirmar, i sap quina agenda mira',
 it('la pestanya actual està marcada i Trucar avisa que el telèfon és d’exemple', async () => {
   open('/pacient', 'P001')
   expect((await screen.findByRole('link', { name: 'Inici' })).getAttribute('aria-current')).toBe('page')
-  expect(tabs()).toEqual(['Inici', 'Visites'])
+  expect(tabs()).toEqual(['Inici', 'Visites', 'Diari', 'Ajuda'])
   await userEvent.click(await button('Trucar'))
   const dialog = within(await screen.findByRole('dialog', { name: 'Unitat de Memòria' }))
   expect(dialog.getByText('Telèfon d’exemple: la demo no truca.')).toBeDefined()
@@ -340,4 +340,115 @@ it('els recordatoris ensenyen l’SMS que s’enviaria, marcat com a simulació'
   expect(reminders.getByText('Dimecres 3 de febrer')).toBeDefined()
   // La de demà està en revisió: no se li demana que confirmi.
   expect(reminders.getAllByText('Simulació: no s’envia cap SMS')).toHaveLength(2)
+})
+
+// ---------- Diari i Ajuda ----------
+
+const URGENT = 'Si és urgent, truqui al 112.'
+const asCoordination = <T,>(mock: MockApi, work: () => T): T =>
+  mock.runAs({ userId: 'coordinacio', portalId: null }, work).result
+
+it('una caiguda greu queda anotada i demana que truqui', async () => {
+  const { mock } = open('/pacient/diari', 'P001')
+  expect(await screen.findByText(URGENT)).toBeDefined()
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Una caiguda' }))
+  await userEvent.click(screen.getByRole('radio', { name: 'Greu' }))
+  await userEvent.type(screen.getByLabelText(/Expliqui-ho/), 'He relliscat')
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar a l’equip' }))
+  expect(await screen.findByText('Ho hem enviat. Truqui ara a la Unitat.')).toBeDefined()
+  expect(screen.getAllByRole('button', { name: 'Trucar' })).toHaveLength(2)
+  const list = within(await screen.findByRole('list', { name: 'El que ha anotat' }))
+  expect(list.getByText('Una caiguda')).toBeDefined()
+  expect(list.getByText('He relliscat')).toBeDefined()
+  expect(list.getByText('Enviat')).toBeDefined()
+
+  const [entry] = mock.portal.diary()
+  asCoordination(mock, () => mock.reviewMessage('P001', entry!.id))
+  cleanup()
+  open('/pacient/diari', 'P001', mock)
+  expect(await screen.findByText(/^Revisat per l’equip/)).toBeDefined()
+})
+
+it('el diari diu què falta i no demana trucar si és lleu', async () => {
+  const { mock } = open('/pacient/diari', 'P001')
+  await userEvent.click(await button('Enviar a l’equip'))
+  expect((await screen.findByRole('alert')).textContent).toBe('Triï què ha canviat i quant l’afecta.')
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Altres' }))
+  await userEvent.click(screen.getByRole('radio', { name: 'Lleu' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar a l’equip' }))
+  expect((await screen.findByRole('alert')).textContent).toBe('Expliqui què ha canviat.')
+  expect(mock.portal.diary()).toEqual([])
+  await userEvent.type(screen.getByLabelText(/Expliqui-ho/), '<b>hola</b>')
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar a l’equip' }))
+  expect(await screen.findByText('Ho hem enviat. L’equip ho llegirà.')).toBeDefined()
+  // Es veu tal com ho ha escrit: no és HTML.
+  expect(await screen.findByText('<b>hola</b>')).toBeDefined()
+  expect(screen.getAllByRole('button', { name: 'Trucar' })).toHaveLength(1)
+})
+
+it('un doble toc envia una sola anotació', async () => {
+  const { mock } = open('/pacient/diari', 'P001')
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'El son' }))
+  await userEvent.click(screen.getByRole('radio', { name: 'Moderat' }))
+  await userEvent.dblClick(screen.getByRole('button', { name: 'Enviar a l’equip' }))
+  await screen.findByText('Ho hem enviat. L’equip ho llegirà.')
+  expect(mock.portal.diary()).toHaveLength(1)
+})
+
+it('una pregunta logística ensenya la resposta i qui l’ha autoritzat', async () => {
+  open('/pacient/ajuda', 'P001')
+  expect(await screen.findByText(URGENT)).toBeDefined()
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Què vol saber?' }), 'On és l’edifici B?')
+  await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+  const result = within(await screen.findByRole('region', { name: 'Resultat' }))
+  expect(result.getByRole('heading', { name: 'On és l’edifici B?' })).toBeDefined()
+  expect(result.getByText(/comparteixen l’entrada principal/)).toBeDefined()
+  expect(result.getByText('Autoritzat per la Unitat de Memòria el 15 de gener.')).toBeDefined()
+})
+
+it('una pregunta clínica no ensenya cap resposta i s’envia a l’equip amb un toc', async () => {
+  const { mock } = open('/pacient/ajuda', 'P001')
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Què vol saber?' }), 'Puc prendre la pastilla abans?')
+  await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+  const result = within(await screen.findByRole('region', { name: 'Resultat' }))
+  expect(result.getByText('Això li ha de respondre l’equip.')).toBeDefined()
+  expect(result.queryByText(/Text d’exemple/)).toBeNull()
+  expect(result.getByRole('button', { name: 'Trucar' })).toBeDefined()
+  await userEvent.click(result.getByRole('button', { name: 'Enviar-ho a l’equip' }))
+  expect(await screen.findByText('Ho hem enviat. La resposta sortirà aquí.')).toBeDefined()
+  const list = within(await screen.findByRole('list', { name: 'Les meves consultes' }))
+  expect(list.getByText('Puc prendre la pastilla abans?')).toBeDefined()
+  expect(list.getByText('Enviat. Encara no hi ha resposta.')).toBeDefined()
+
+  const [question] = mock.portal.questions()
+  asCoordination(mock, () => mock.replyMessage('P001', question!.id, { text: 'Truqui’ns i en parlem.' }))
+  cleanup()
+  const { router } = open('/pacient', 'P001', mock)
+  await userEvent.click(await screen.findByRole('link', { name: 'Veure la resposta' }))
+  expect(router.state.location.pathname).toBe('/pacient/ajuda')
+  expect(await screen.findByText('Truqui’ns i en parlem.')).toBeDefined()
+  expect(screen.getByText(/^Coordinació, /)).toBeDefined()
+})
+
+it('sense cap resposta ofereix l’equip, i el material autoritzat diu la versió', async () => {
+  open('/pacient/ajuda', 'P001')
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Què vol saber?' }), 'Quin temps farà?{Enter}')
+  expect(await screen.findByText('No tenim cap resposta preparada per a això.')).toBeDefined()
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'La seva consulta' }).value).toBe('Quin temps farà?')
+  expect(await screen.findByText(/Guia de les visites/)).toBeDefined()
+  expect(screen.getByText('Versió 1.2. Autoritzat per la Unitat de Memòria el 15 de gener.')).toBeDefined()
+  expect(screen.queryByText(/Esborrany/)).toBeNull()
+})
+
+it('el familiar té Ajuda sense consultes ni enviament, i no entra al Diari', async () => {
+  open('/pacient/ajuda', 'FAM01')
+  await userEvent.type(await screen.findByRole('searchbox', { name: 'Què vol saber?' }), 'Es mareja')
+  await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+  expect(await screen.findByText('Això li ha de respondre l’equip.')).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Enviar-ho a l’equip' })).toBeNull()
+  expect(screen.queryByText('Les meves consultes')).toBeNull()
+  expect(tabs()).toEqual(['Inici', 'Visites', 'Ajuda'])
+  cleanup()
+  const diary = open('/pacient/diari', 'FAM01')
+  await waitFor(() => expect(diary.router.state.location.pathname).toBe('/pacient'))
 })

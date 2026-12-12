@@ -13,6 +13,8 @@ export const portalRoutes: RouteObject = {
         { path: 'visites', lazy: async () => ({ Component: (await import('./visits-screen')).VisitsScreen }) },
         { path: 'visites/:date', lazy: async () => ({ Component: (await import('./visit-screen')).VisitScreen }) },
         { path: 'no-puc-venir/:date', lazy: async () => ({ Component: (await import('./request-screen')).RequestScreen }) },
+        { path: 'diari', lazy: async () => ({ Component: (await import('./diary-screen')).DiaryScreen }) },
+        { path: 'ajuda', lazy: async () => ({ Component: (await import('./help-screen')).HelpScreen }) },
         { path: '*', lazy: async () => ({ Component: (await import('./layout')).PortalNotFound }) },
       ],
     },
