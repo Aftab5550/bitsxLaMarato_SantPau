@@ -7,6 +7,7 @@ import { useCan } from '@/app/session'
 import { EmptyState, LoadingState, QueryView } from '@/components/data-states'
 import { DataTable, type Column } from '@/components/data-table'
 import { Screen, ScreenTitle } from '@/components/screen'
+import { ScrollTable } from '@/components/scroll-table'
 import { StatusTag, type Tone } from '@/components/status-tag'
 import { Button } from '@/components/ui/button'
 import { ca } from '@/i18n/ca'
@@ -91,7 +92,7 @@ export function StudiesScreen() {
   ]
 
   return (
-    <Screen name={text.title}>
+    <Screen name={text.title} fit>
       <ScreenTitle
         className="mb-3"
         actions={
@@ -117,13 +118,16 @@ export function StudiesScreen() {
       >
         {(list) => (
           <>
-            <DataTable
-              label={text.title}
-              columns={columns}
-              data={list}
-              getRowId={(study) => study.id}
-              columnClass={COLUMN_CLASS}
-            />
+            {/* Si no hi cap tot, primer es redueix la llista i després la taula de proves. */}
+            <ScrollTable className="min-h-32 shrink-[999]">
+              <DataTable
+                label={text.title}
+                columns={columns}
+                data={list}
+                getRowId={(study) => study.id}
+                columnClass={COLUMN_CLASS}
+              />
+            </ScrollTable>
             {selected && <StudyActivities summary={selected} />}
           </>
         )}
@@ -136,16 +140,18 @@ function StudyActivities({ summary }: { summary: StudySummary }) {
   const query = useStudy(summary.id)
   const title = text.activities(summary.name)
   return (
-    <section className="mt-7">
-      <div className="mb-2 flex items-center justify-between gap-6">
+    <section className="mt-7 flex min-h-60 flex-col short:mt-4">
+      <div className="mb-2 flex shrink-0 short:mb-1 items-center justify-between gap-6">
         <h2 className="text-section">{title}</h2>
         {query.data && <SoaLegend study={query.data} />}
       </div>
       <QueryView query={query} loading={<LoadingState rows={8} />}>
         {(study) => (
           <>
-            <SoaTable study={study} label={title} />
-            <p className="mt-3 text-small text-ink-soft">
+            <ScrollTable>
+              <SoaTable study={study} label={title} />
+            </ScrollTable>
+            <p className="mt-3 shrink-0 short:mt-2 text-small text-ink-soft">
               {text.footnote} {rulesText(study)}
             </p>
           </>

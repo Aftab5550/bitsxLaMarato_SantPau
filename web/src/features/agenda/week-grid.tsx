@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { AgendaResponse, ISODate, ISODateTime } from '@/api/contract'
 import { AppointmentBlock } from '@/components/appointment-block'
+import { ScrollTable } from '@/components/scroll-table'
 import { ca } from '@/i18n/ca'
 import { dayOf, formatDayShort, formatTime } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -28,11 +29,11 @@ export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, ...cells
   const [open, setOpen] = useState(false)
   const row = (item: AgendaRow) => <WeekRow key={item.id} row={item} days={days} {...cells} />
   return (
-    <div className="overflow-x-auto rounded-panel border border-line">
+    <ScrollTable className="min-h-60 rounded-panel border border-line">
       <table className="w-full min-w-215 table-fixed border-collapse text-left">
         <thead>
           <tr className="border-b border-line">
-            <td className="w-37.5" />
+            <th className="w-37.5" />
             {days.map((day) => {
               const today = day === dayOf(now)
               return (
@@ -40,7 +41,7 @@ export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, ...cells
                   key={day}
                   scope="col"
                   aria-current={today ? 'date' : undefined}
-                  className={cn('h-11 border-l border-line px-2.5 font-normal', today && 'bg-brand-soft')}
+                  className={cn('h-11 border-l border-line px-2.5 font-normal', today && 'bg-brand-soft!')}
                 >
                   <button
                     type="button"
@@ -77,7 +78,7 @@ export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, ...cells
           {open && spaces.map(row)}
         </tbody>
       </table>
-    </div>
+    </ScrollTable>
   )
 }
 
@@ -88,7 +89,7 @@ type WeekRowProps = Pick<WeekGridProps, 'days' | 'agenda' | 'grouping' | 'names'
 function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: WeekRowProps) {
   return (
     <tr className="border-b border-line last:border-b-0">
-      <th scope="row" className="h-15.75 px-3.5 py-2 align-top font-normal">
+      <th scope="row" className="h-15.75 px-3.5 py-2 short:h-12 short:py-1 align-top font-normal">
         <span className="block truncate text-item" title={row.name}>
           {row.name}
         </span>
@@ -100,11 +101,11 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: W
           availableRanges(agenda.slots.filter((slot) => slot.resource_id === row.id && dayOf(slot.start) === day)).length === 0
         const items = row.appointments.filter((item) => dayOf(item.start) === day)
         return (
-          <td key={day} className={cn('border-l border-line p-1.5 align-top', closed && 'bg-unavailable')}>
+          <td key={day} className={cn('border-l border-line p-1.5 align-top short:p-1', closed && 'bg-unavailable')}>
             {closed && <p className="text-small text-ink-soft">{text.noService}</p>}
             <div className="@container">
               {/* Amb el panell obert el dia és estret: una cita per línia, perquè l'hora no es talli. */}
-              <ul className="grid gap-1 @min-[150px]:grid-cols-2">
+              <ul className="grid gap-1 @min-[144px]:grid-cols-2">
                 {items.map((item) => {
                   const time = formatTime(item.start)
                   return (
@@ -114,12 +115,12 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: W
                         title={
                           grouping === 'participant'
                             ? `${time} ${names.activity(item.study_id, item.activity_id)}`
-                            : `${item.participant_id}  ${time}`
+                            : `${item.participant_id} ${time}`
                         }
                         description={describeAppointment(item, names)}
                         selected={item.id === selectedId}
                         onClick={() => onSelect(item.id)}
-                        className="h-6 w-full whitespace-pre"
+                        className="h-6 w-full px-[3px] short:h-5.5"
                       />
                     </li>
                   )

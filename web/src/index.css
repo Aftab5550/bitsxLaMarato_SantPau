@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Portàtils i pantalles ampliades: menys aire perquè les pantalles hi càpiguen senceres. */
+@custom-variant short (@media (max-height: 820px));
+
 @theme {
   --font-sans: 'Source Sans 3', system-ui, sans-serif;
 

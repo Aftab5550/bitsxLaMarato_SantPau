@@ -17,6 +17,7 @@ beforeEach(() => server.resetHandlers(...createHandlers(createMockApi(), () => 0
 afterEach(() => {
   cleanup()
   sessionStorage.clear()
+  localStorage.clear()
 })
 afterAll(() => server.close())
 
@@ -72,4 +73,17 @@ it('el menú de la demo simula E05 i canvia de rol', async () => {
   await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Direcció' }))
   expect(await screen.findByRole('button', { name: /^Direcció/ })).toBeDefined()
   expect(router.state.location.pathname).toBe('/')
+})
+
+it('el menú es plega, es recorda i els enllaços conserven el nom', async () => {
+  open('/', 'coordinacio')
+  await userEvent.click(await screen.findByRole('button', { name: 'Plegar el menú' }))
+  expect(screen.getByRole('link', { name: 'Agenda' })).toBeDefined()
+  cleanup()
+
+  open('/', 'coordinacio')
+  const expand = await screen.findByRole('button', { name: 'Desplegar el menú' })
+  expect(expand.getAttribute('aria-expanded')).toBe('false')
+  await userEvent.click(expand)
+  expect(screen.getByRole('button', { name: 'Plegar el menú' })).toBeDefined()
 })

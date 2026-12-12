@@ -5,39 +5,42 @@ import { ca } from '@/i18n/ca'
 import { DEMO_USERS } from './demo-users'
 import { homeFor } from './navigation'
 
+/** Ocupa tota la finestra: a l'esquerra, què és; a la dreta, els rols. */
 export function Login() {
   const navigate = useNavigate()
   const login = useLogin()
   const enter = (id: string) =>
     login.mutate(id, { onSuccess: (session) => void navigate(homeFor(session.user), { replace: true }) })
   return (
-    <div className="grid min-h-screen place-items-center bg-page p-8">
+    <main className="grid min-h-screen grid-cols-[2fr_3fr]">
       <title>{ca.app.name}</title>
-      <main className="w-full max-w-xl rounded-panel border border-line bg-surface p-8">
+      <div className="flex flex-col border-r border-line bg-brand-soft p-12">
         <Logo />
-        <h1 className="mt-8 text-screen">{ca.login.title}</h1>
-        <p className="mt-1 text-ink-soft">{ca.login.intro}</p>
-        <ul className="mt-6 divide-y divide-line border-y border-line">
-          {DEMO_USERS.map((user) => (
-            <li key={user.id}>
-              <button
-                type="button"
-                disabled={login.isPending}
-                onClick={() => enter(user.id)}
-                className="w-full px-3 py-3 text-left hover:bg-brand-soft disabled:text-ink-soft"
-              >
-                <span className="block text-item">{user.name}</span>
-                <span className="block text-small text-ink-soft">{user.detail}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        {login.isError && (
-          <p role="alert" className="mt-3 text-small text-critical">
-            {ca.login.failed}
-          </p>
-        )}
-      </main>
-    </div>
+        <div className="my-auto py-10">
+          <h1 className="max-w-md text-[40px] leading-12 font-semibold text-balance">{ca.login.title}</h1>
+          <p className="mt-4 max-w-md text-section font-normal text-ink-soft">{ca.login.intro}</p>
+          {login.isError && (
+            <p role="alert" className="mt-6 text-item text-critical">
+              {ca.login.failed}
+            </p>
+          )}
+        </div>
+      </div>
+      <ul className="flex flex-col divide-y divide-line">
+        {DEMO_USERS.map((user) => (
+          <li key={user.id} className="flex flex-1">
+            <button
+              type="button"
+              disabled={login.isPending}
+              onClick={() => enter(user.id)}
+              className="w-full px-14 py-6 text-left -outline-offset-4 hover:bg-page disabled:text-ink-soft"
+            >
+              <span className="block text-screen">{user.name}</span>
+              <span className="mt-1 block text-section font-normal text-ink-soft">{user.detail}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
   )
 }

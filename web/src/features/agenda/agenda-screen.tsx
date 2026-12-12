@@ -119,6 +119,7 @@ export function AgendaScreen() {
   return (
     <Screen
       name={ca.nav.agenda}
+      fit
       panelWidth={320}
       panelLabel={text.panel.label}
       panel={
@@ -142,7 +143,7 @@ export function AgendaScreen() {
       }
     >
       <ScreenTitle
-        className="mb-4"
+        className="mb-4 short:mb-2"
         actions={
           <>
             <div className="flex">
@@ -175,7 +176,7 @@ export function AgendaScreen() {
       </ScreenTitle>
 
       {!week && (
-        <nav aria-label={text.days} className="mb-4.5 flex gap-1.5">
+        <nav aria-label={text.days} className="mb-4.5 flex shrink-0 gap-1.5 short:mb-3">
           {days.map((date) => (
             <button
               key={date}
@@ -214,7 +215,7 @@ function ConflictBanner({ group, names }: { group: ConflictGroup; names: AgendaN
   const can = useCan()
   const activities = [...new Set(group.appointments.map((item) => names.activity(item.study_id, item.activity_id)))]
   return (
-    <div className="mb-4.5 flex min-h-14 items-center gap-3.5 rounded-control bg-critical-bg px-3.5 py-2.5 text-critical">
+    <div className="mb-4.5 flex min-h-14 shrink-0 items-center gap-3.5 rounded-control bg-critical-bg px-3.5 py-2.5 text-critical short:mb-3 short:min-h-11 short:py-1">
       <TriangleAlert className="size-5 shrink-0" aria-hidden />
       <p className="min-w-0 flex-1 text-item">
         {text.conflictBanner(group.appointments.length, activities.length === 1 ? activities[0]! : null, group.cause)}
@@ -253,7 +254,7 @@ function Legend({ tones, margin }: { tones: readonly AppointmentTone[]; margin: 
     ...TONE_ORDER.filter((tone) => tones.includes(tone)).map((tone) => ({ label: text.tone[tone], swatch: SWATCH[tone] })),
   ]
   return (
-    <ul aria-label={text.legend} className="mt-4.5 flex flex-wrap gap-x-5 gap-y-2 text-small text-ink-soft">
+    <ul aria-label={text.legend} className="mt-4.5 flex shrink-0 flex-wrap short:mt-2.5 gap-x-5 gap-y-2 text-small text-ink-soft">
       {entries.map(({ label, swatch }) => (
         <li key={label} className="flex items-center gap-1.5">
           <span aria-hidden className={cn('h-3 w-4 rounded-[3px] border', swatch)} />

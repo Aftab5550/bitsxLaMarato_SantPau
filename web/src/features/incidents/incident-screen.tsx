@@ -68,6 +68,7 @@ function LoadedIncident({ incident }: { incident: Incident }) {
   return (
     <Screen
       name={incident.title}
+      fit
       footer={decides && canReject && <DecisionForm incident={incident} alternative={selected} />}
     >
       <ScreenTitle

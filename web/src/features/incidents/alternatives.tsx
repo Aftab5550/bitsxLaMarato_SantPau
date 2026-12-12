@@ -1,6 +1,7 @@
 import { Info } from 'lucide-react'
 import { API_MODE } from '@/api/config'
 import type { Alternative } from '@/api/contract'
+import { ScrollTable } from '@/components/scroll-table'
 import { StatusTag } from '@/components/status-tag'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ca } from '@/i18n/ca'
@@ -11,8 +12,8 @@ import { checksState, compareAlternatives } from './metrics'
 
 const text = ca.incident
 // Alçades fixes perquè les etiquetes de l'esquerra quedin a la mateixa línia que els valors.
-const HEAD = 'h-22 pt-4'
-const ROW = 'flex h-9.5 items-center border-t'
+const HEAD = 'h-22 pt-4 short:h-17 short:pt-3'
+const ROW = 'flex h-9.5 items-center border-t short:h-7'
 
 interface ComparisonProps {
   alternatives: readonly Alternative[]
@@ -45,7 +46,7 @@ export function AlternativeComparison({ alternatives, activity, selectedId, onSe
             <label
               key={alternative.id}
               className={cn(
-                'relative block cursor-pointer rounded-panel border px-5 pb-3.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-action',
+                'relative block cursor-pointer rounded-panel border px-5 pb-3.5 short:pb-1.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-action',
                 selected ? 'border-brand-action bg-brand-soft ring-1 ring-brand-action' : 'hover:border-line-strong',
               )}
             >
@@ -55,7 +56,8 @@ export function AlternativeComparison({ alternatives, activity, selectedId, onSe
                   name="alternative"
                   checked={selected}
                   onChange={() => onSelect(alternative.id)}
-                  className="sr-only"
+                  // Invisible i de la mida de la targeta: en clicar-la, el navegador no desplaça la pantalla per buscar-lo.
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
                 />
                 <span
                   aria-hidden
@@ -80,7 +82,7 @@ export function AlternativeComparison({ alternatives, activity, selectedId, onSe
         })}
       </fieldset>
       {same.length > 0 && (
-        <p className="mt-6 flex items-center gap-2 text-small text-ink-soft">
+        <p className="mt-6 flex items-center gap-2 text-small short:mt-3 text-ink-soft">
           <Info className="size-4 shrink-0" aria-hidden />
           {text.sameInAll(same)}
         </p>
@@ -106,36 +108,38 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
   const when = ({ start, end }: { start: string; end: string }) =>
     `${formatDayShort(start)}, ${formatTimeRange(start, end)}`
   return (
-    <section className="mt-6">
-      <div className="mb-3 flex items-center justify-between gap-4">
+    <section className="mt-6 flex min-h-40 flex-col short:mt-3">
+      <div className="mb-3 flex shrink-0 short:mb-1.5 items-center justify-between gap-4">
         <h2 className="text-section">{title}</h2>
         <ChecksTag alternative={alternative} />
       </div>
-      <Table aria-label={title} className="table-fixed [&_td]:h-10.75">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-27.5">{text.columns.participant}</TableHead>
-            <TableHead className="w-42.5">{text.columns.activity}</TableHead>
-            <TableHead className="w-52.5">{text.columns.before}</TableHead>
-            <TableHead className="w-52.5">{text.columns.after}</TableHead>
-            <TableHead>{text.columns.effect}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {alternative.changes.map((change) => (
-            <TableRow key={`${change.participant_id}-${change.visit_id}-${change.activity_id}`}>
-              <TableCell className="text-item">{change.participant_id}</TableCell>
-              <TableCell>{activityName(change.activity_id)}</TableCell>
-              <TableCell className="text-ink-soft">
-                <s>{when(change.before)}</s>
-              </TableCell>
-              <TableCell className="text-item text-brand-strong">{when(change.after)}</TableCell>
-              <TableCell>{change.effect}</TableCell>
+      <ScrollTable>
+        <Table aria-label={title} className="table-fixed [&_td]:h-10.75 short:[&_td]:h-8.5">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-27.5">{text.columns.participant}</TableHead>
+              <TableHead className="w-42.5">{text.columns.activity}</TableHead>
+              <TableHead className="w-52.5">{text.columns.before}</TableHead>
+              <TableHead className="w-52.5">{text.columns.after}</TableHead>
+              <TableHead>{text.columns.effect}</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {API_MODE === 'mock' && <p className="mt-2 text-small text-ink-soft">{text.exampleChecks}</p>}
+          </TableHeader>
+          <TableBody>
+            {alternative.changes.map((change) => (
+              <TableRow key={`${change.participant_id}-${change.visit_id}-${change.activity_id}`}>
+                <TableCell className="text-item">{change.participant_id}</TableCell>
+                <TableCell>{activityName(change.activity_id)}</TableCell>
+                <TableCell className="text-ink-soft">
+                  <s>{when(change.before)}</s>
+                </TableCell>
+                <TableCell className="text-item text-brand-strong">{when(change.after)}</TableCell>
+                <TableCell>{change.effect}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </ScrollTable>
+      {API_MODE === 'mock' && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>}
     </section>
   )
 }

@@ -14,28 +14,35 @@ interface ScreenProps {
   panelWidth?: 320 | 344 | 360
   /** Barra inferior fixa, per a les accions de la pantalla. */
   footer?: ReactNode
+  /** La pantalla cap a la finestra: si falta alçada, es desplaça una part de dins i no tot el contingut. */
+  fit?: boolean
 }
 
 /** Marc de cada pantalla: contingut, panell lateral i barra d'accions, cada un amb el seu desplaçament. */
-export function Screen({ name, children, panel, panelLabel, panelWidth = 344, footer }: ScreenProps) {
+export function Screen({ name, children, panel, panelLabel, panelWidth = 344, footer, fit = false }: ScreenProps) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <title>{`${name} | ${ca.app.name}`}</title>
       <div className="flex min-h-0 flex-1">
-        <main className="relative min-w-0 flex-1 overflow-y-auto px-8 py-6 print:overflow-visible">
+        <main
+          className={cn(
+            'relative min-w-0 flex-1 overflow-y-auto px-8 py-6 short:py-4 print:overflow-visible',
+            fit && 'flex flex-col print:block',
+          )}
+        >
           {children}
         </main>
         {panel && (
           <aside
             aria-label={panelLabel}
             style={{ width: panelWidth }}
-            className="relative shrink-0 overflow-y-auto border-l border-line bg-page p-6"
+            className="relative shrink-0 overflow-y-auto border-l border-line bg-page p-6 short:py-4"
           >
             {panel}
           </aside>
         )}
       </div>
-      {footer && <div className="shrink-0 border-t border-line bg-page px-8 py-4 print:hidden">{footer}</div>}
+      {footer && <div className="shrink-0 border-t border-line bg-page px-8 py-4 short:py-2.5 print:hidden">{footer}</div>}
     </div>
   )
 }
@@ -50,7 +57,7 @@ interface ScreenTitleProps {
 
 export function ScreenTitle({ children, detail, actions, back, className }: ScreenTitleProps) {
   return (
-    <header className={cn('mb-6', className)}>
+    <header className={cn('mb-6 short:mb-3', className)}>
       {back && (
         <Link
           to={back.to}

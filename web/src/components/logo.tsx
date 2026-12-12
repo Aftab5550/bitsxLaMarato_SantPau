@@ -1,6 +1,7 @@
 import { ca } from '@/i18n/ca'
 
-export function Logo() {
+/** Compacte, només el símbol. */
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden>
@@ -13,7 +14,7 @@ export function Logo() {
           strokeLinejoin="round"
         />
       </svg>
-      <div>
+      <div className={compact ? 'sr-only' : undefined}>
         <p className="text-item">{ca.app.name}</p>
         <p className="text-small text-ink-soft">{ca.app.unit}</p>
       </div>

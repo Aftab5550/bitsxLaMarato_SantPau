@@ -51,13 +51,13 @@ export function SoaTable({ study, label }: { study: Study; label: string }) {
       <TableBody>
         {study.activities.map((activity) => (
           <TableRow key={activity.id}>
-            <th scope="row" className="h-8.5 pr-4 font-normal">
+            <th scope="row" className="h-8.5 pr-4 font-normal short:h-7">
               {activity.short_name}
             </th>
             {visits.map((visit) => {
               const mark: SoAMark = study.soa[activity.id]?.[visit.id] ?? '-'
               return (
-                <TableCell key={visit.id} className="relative h-8.5 pr-0 text-center">
+                <TableCell key={visit.id} className="relative h-8.5 pr-0 text-center short:h-7">
                   {mark !== '-' && <Mark mark={mark} />}
                   <span className="sr-only">{text.marks[mark]}</span>
                 </TableCell>

@@ -8,6 +8,8 @@ export const ca = {
 
   nav: {
     label: 'Menú principal',
+    collapse: 'Plegar el menú',
+    expand: 'Desplegar el menú',
     control: 'Centre de control',
     agenda: 'Agenda',
     incidents: 'Imprevistos',

@@ -10,7 +10,10 @@ import { assignLanes, availableRanges, axisRange, dayAxis, gaps, hoursOf, labelS
 import { appointmentTone, describeAppointment, spaceConflicts, type AgendaNames, type AgendaRow, type Grouping } from './rows'
 
 const text = ca.agenda
-const LANE = 54
+// --lane: alçada d'una línia de cites. --block-top: espai que hi queda a sobre de cada cita.
+const LANES = '[--lane:54px] [--block-top:5px] short:[--lane:42px] short:[--block-top:3px]'
+const BLOCK_HEIGHT = 'h-11 short:h-9'
+const laneTop = (lane: number) => `calc(var(--lane) * ${lane} + var(--block-top))`
 const NAME = 'sticky left-0 z-20 w-35.5 shrink-0 border-r border-line bg-surface'
 
 interface DayGridProps {
@@ -49,10 +52,10 @@ export function DayGrid({ day, agenda, grouping, rows, spaces, names, selectedId
     />
   )
   return (
-    <div className="overflow-x-auto rounded-panel border border-line">
+    <div className={cn(LANES, 'relative min-h-60 overflow-auto rounded-panel border border-line')}>
       {/* Si la pantalla és estreta, la graella es desplaça i la columna de noms es queda. */}
       <div style={{ minWidth: 142 + hours.length * 90 }}>
-        <div aria-hidden className="flex h-7.5 border-b border-line text-small text-ink-soft">
+        <div aria-hidden className="sticky top-0 z-30 flex h-7.5 border-b border-line bg-surface text-small text-ink-soft">
           <div className={NAME} />
           {hours.map((hour) => (
             <span key={hour} className="flex-1 pt-1.5 pl-1.5">{`${hour}.00`}</span>
@@ -88,13 +91,13 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect 
   const { lanes, laneOf } = assignLanes(row.appointments)
   return (
     <li className="flex border-b border-line last:border-b-0">
-      <div className={cn(NAME, 'py-2 pr-1 pl-3.5')}>
+      <div className={cn(NAME, 'py-2 pr-1 pl-3.5 short:py-0.5')}>
         <h2 className="truncate text-item" title={row.name}>
           {row.name}
         </h2>
         {row.detail && <p className="text-small text-ink-soft">{row.detail}</p>}
       </div>
-      <div className="relative min-w-0 flex-1" style={{ height: lanes * LANE }}>
+      <div className="relative min-w-0 flex-1" style={{ height: `calc(var(--lane) * ${lanes})` }}>
         {row.resource && <Availability row={row} frame={frame} agenda={agenda} />}
         <div aria-hidden className="absolute inset-0 flex">
           {Array.from({ length: hours }, (_, index) => (
@@ -121,8 +124,8 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect 
               description={describeAppointment(item, names)}
               selected={item.id === selectedId}
               onClick={() => onSelect(item.id)}
-              className="absolute z-10"
-              style={{ ...position(item, frame), top: (laneOf.get(item.id) ?? 0) * LANE + 5 }}
+              className={cn('absolute z-10', BLOCK_HEIGHT)}
+              style={{ ...position(item, frame), top: laneTop(laneOf.get(item.id) ?? 0) }}
             />
           )
         })}
@@ -195,8 +198,8 @@ function Margin({ item, minutes, frame, lane }: { item: Appointment; minutes: nu
     <div
       aria-hidden
       title={lowerFirst(text.margin(minutes))}
-      className="absolute h-11 rounded-r-block border border-l-0 border-dashed border-line-strong bg-page"
-      style={{ ...place, top: lane * LANE + 5 }}
+      className={cn('absolute rounded-r-block border border-l-0 border-dashed border-line-strong bg-page', BLOCK_HEIGHT)}
+      style={{ ...place, top: laneTop(lane) }}
     />
   )
 }

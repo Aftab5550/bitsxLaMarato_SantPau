@@ -114,7 +114,7 @@ export function AppointmentPanel({
         />
       </div>
       <VisitWindow item={item} />
-      <div className="mt-6 flex flex-col gap-2">
+      <div className="mt-6 flex flex-col gap-2 short:mt-4">
         {incident && (
           <Button asChild variant={can('incident:decide') ? 'primary' : 'secondary'}>
             <Link to={`/imprevistos/${incident.id}`}>
