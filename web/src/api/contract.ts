@@ -9,6 +9,8 @@
  * - La web NO calcula validesa: pinta el que diuen `checks`, `conflict` i `cause`.
  */
 
+import type { PortalEndpoints } from './portal-contract'
+
 export type ISODate = string
 export type ISODateTime = string
 export type VisitId = string // S, B, W4... però pot canviar segons l'estudi
@@ -349,7 +351,8 @@ export interface AuditEntry {
 export interface ApiError { code: 'unauthorized' | 'forbidden' | 'not_found' | 'agenda_changed' | 'already_decided' | 'invalid'; message: string; agenda_version?: number }
 
 // ---------- Endpoints ----------
-export interface Endpoints {
+/** Els de `/api/portal/*` són a `portal-contract.ts`. */
+export interface Endpoints extends PortalEndpoints {
   'POST /api/auth/login': { body: { user_id: string }; res: Session } // a la demo es tria el rol; el login real el decideix backend
   'GET /api/session': { res: Session }
 

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ParticipantSummary, Session } from '@/api/contract'
+import portalData from '@/mocks/data/portal.json'
 import { createMockApi } from '@/mocks/state'
 import { createDemoServer } from './app'
 
@@ -106,4 +107,18 @@ it('un cos amb una forma inesperada no fa caure el servidor', async () => {
   expect(logged).toHaveBeenCalledOnce()
   logged.mockRestore()
   expect((await fetch(`${base}/api/changes`)).status).toBe(200)
+})
+
+it('el portal té la seva galeta: conviu amb la web professional i s’esborra en sortir', async () => {
+  const web = await login('coordinacio')
+  const entered = await post('/api/portal/login', { code: 'FAM01', password: portalData.password }, web)
+  const cookie = entered.headers.get('set-cookie')!
+  expect(cookie).toMatch(/^ruta-portal=/)
+  const both = `${web}; ${cookie.split(';')[0]}`
+  expect((await session(both)).user.role).toBe('coordinacio')
+  expect(await get('/api/portal/session', both)).toMatchObject({ label: 'Filla de P001' })
+  const left = await post('/api/portal/logout', {}, both)
+  expect(left.headers.get('set-cookie')).toMatch(/^ruta-portal=.*Max-Age=0$/)
+  expect((await fetch(`${base}/api/portal/session`, { headers: { cookie: both } })).status).toBe(401)
+  expect((await session(both)).user.role).toBe('coordinacio')
 })

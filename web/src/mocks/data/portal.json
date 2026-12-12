@@ -1,0 +1,22 @@
+{
+  "password": "demo-2027",
+  "accounts": [
+    { "id": "P001", "kind": "participant", "label": "P001", "participant_id": "P001" },
+    { "id": "P002", "kind": "participant", "label": "P002", "participant_id": "P002" },
+    { "id": "P003", "kind": "participant", "label": "P003", "participant_id": "P003" },
+    { "id": "P004", "kind": "participant", "label": "P004", "participant_id": "P004" },
+    { "id": "P005", "kind": "participant", "label": "P005", "participant_id": "P005" },
+    { "id": "P006", "kind": "participant", "label": "P006", "participant_id": "P006" },
+    { "id": "P007", "kind": "participant", "label": "P007", "participant_id": "P007" },
+    { "id": "P008", "kind": "participant", "label": "P008", "participant_id": "P008" },
+    { "id": "P009", "kind": "participant", "label": "P009", "participant_id": "P009" },
+    { "id": "P010", "kind": "participant", "label": "P010", "participant_id": "P010" },
+    {
+      "id": "FAM01",
+      "kind": "relative",
+      "label": "Filla de P001",
+      "participant_id": "P001",
+      "permissions": ["view_agenda", "receive_reminders"]
+    }
+  ]
+}

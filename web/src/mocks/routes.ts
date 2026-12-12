@@ -64,6 +64,10 @@ const routes: Routes = {
 
   'GET /api/changes': (mock) => mock.changes(),
 
+  'POST /api/portal/login': (mock, { body }) => mock.portal.login(body as { code: string; password: string }),
+  'POST /api/portal/logout': (mock) => mock.portal.logout(),
+  'GET /api/portal/session': (mock) => mock.portal.session(),
+
   'GET /api/audit?from&study_id&participant_id&actor': (mock, { query }) => mock.audit(query),
 
   'POST /api/demo/scenarios/:id': (mock, { params }) => mock.runScenario(params.id!),
@@ -73,6 +77,7 @@ const routes: Routes = {
 /** Peticions que no són GET però no canvien cap dada compartida. */
 const NOT_A_CHANGE: ReadonlySet<string> = new Set<keyof Endpoints>([
   'POST /api/auth/login',
+  'POST /api/portal/logout',
   'POST /api/appointments/check-move',
   'POST /api/availability/blocks/preview',
 ])

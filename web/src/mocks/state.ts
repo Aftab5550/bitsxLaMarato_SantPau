@@ -3,7 +3,7 @@
  * Només el coneixen les rutes simulades (`routes.ts`), que serveixen MSW o el servidor de demo. Quan hi hagi backend, aquesta carpeta sobra.
  */
 import type {
-  ActionRequest, AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
+  ActionRequest, AgendaResponse, Alternative, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
   CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, MyDay, Participant,
   ParticipantSummary, RejectRequest, ResourceDemand, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
   Urgency, VisitForm,
@@ -24,25 +24,15 @@ import sectionsJson from './data/sections.json'
 import sessionsJson from './data/sessions.json'
 import studiesJson from './data/studies.json'
 import importPreviewJson from './data/study-import-preview.json'
+import { invalid, MockApiError, notFound } from './errors'
+import { createPortalApi } from './portal'
 import { readStudyFile, sameProtocol } from './study-file'
+
+export { MockApiError }
 
 export const CALCULATING_MS = 2000
 
 const URGENCY_ORDER: Urgency[] = ['critical', 'conflict', 'pending_validation', 'operational', 'preventive', 'info']
-
-export class MockApiError extends Error {
-  readonly status: number
-  readonly body: ApiError
-
-  constructor(status: number, code: ApiError['code'], message: string, agenda_version?: number) {
-    super(message)
-    this.status = status
-    this.body = agenda_version === undefined ? { code, message } : { code, message, agenda_version }
-  }
-}
-
-const invalid = (message: string) => new MockApiError(422, 'invalid', message)
-const notFound = (message: string) => new MockApiError(404, 'not_found', message)
 
 interface Data {
   agenda: AgendaResponse
@@ -87,6 +77,8 @@ const SLOT_MINUTES: Record<string, number> = { PET01: 130, RM01: 60 }
 export interface MockApiOptions {
   userId?: string | null
   onUserChange?: (userId: string) => void
+  portalId?: string | null
+  onPortalChange?: (portalId: string | null) => void
   /** Rellotge real, només per a la durada de "calculating". */
   clock?: () => number
 }
@@ -97,10 +89,12 @@ export interface Identity {
   portalId: string | null
 }
 
-export function createMockApi({ userId = null, onUserChange, clock = Date.now }: MockApiOptions = {}) {
+export function createMockApi({
+  userId = null, onUserChange, portalId = null, onPortalChange, clock = Date.now,
+}: MockApiOptions = {}) {
   let data = initialData()
   let currentUserId = userId
-  let currentPortalId: string | null = null
+  let currentPortalId = portalId
   let revision = 0
   let sequence = 0
   const readyAt = new Map<string, number>()
@@ -1061,8 +1055,21 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     data = initialData()
     readyAt.clear()
     sequence = 0
+    portal.reset()
     return session()
   }
+
+  // ---------- Portal del participant ----------
+
+  const portal = createPortalApi({
+    // Els dos aparells han de veure el mateix moment: el de coordinació.
+    now: sessions[0]!.now,
+    accountId: () => currentPortalId,
+    setAccountId: (id) => {
+      currentPortalId = id
+      onPortalChange?.(id)
+    },
+  })
 
   return {
     runAs, touch, changes,
@@ -1075,6 +1082,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     studies, study, importStudy, studyImport, saveStudyDraft, activateStudy,
     audit,
     runScenario, reset,
+    portal,
   }
 }
 
