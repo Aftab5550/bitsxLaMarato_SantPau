@@ -1,0 +1,558 @@
+[
+ {
+  "base_agenda_version": 1,
+  "alternatives": [
+   {
+    "id": "ALT-A",
+    "priority": "fewer_changes",
+    "summary": "Manté P001 i P003 el mateix dia",
+    "metrics": {
+     "appointments_moved": 3,
+     "confirmed_moved": 1,
+     "day_changes": [
+      "P004"
+     ],
+     "last_activity_date": "2027-02-09",
+     "added_wait_min": 65,
+     "min_notice_hours": 20,
+     "extra_presential_days": 1,
+     "other_participants_affected": []
+    },
+    "changes": [
+     {
+      "participant_id": "P001",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T09:00",
+       "end": "2027-02-02T09:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-02T08:00",
+       "end": "2027-02-02T08:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": true,
+      "effect": "Mateix dia, una hora abans. La cita estava confirmada."
+     },
+     {
+      "participant_id": "P003",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T10:10",
+       "end": "2027-02-02T11:00",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-02T13:00",
+       "end": "2027-02-02T13:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": false,
+      "effect": "Mateix dia, acaba 1 h 20 min més tard."
+     },
+     {
+      "participant_id": "P004",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T12:15",
+       "end": "2027-02-02T13:05",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-09T08:00",
+       "end": "2027-02-09T08:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": false,
+      "effect": "Ha de venir un dia més."
+     }
+    ],
+    "checks": [
+     {
+      "rule": "R01",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R02",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R03",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R04",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R05",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R06",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R07",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R08",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R09",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R10",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R11",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R12",
+      "ok": true,
+      "message": null
+     }
+    ],
+    "validated": true
+   },
+   {
+    "id": "ALT-B",
+    "priority": "earliest",
+    "summary": "Acaba les ressonàncies abans",
+    "metrics": {
+     "appointments_moved": 3,
+     "confirmed_moved": 1,
+     "day_changes": [
+      "P003"
+     ],
+     "last_activity_date": "2027-02-04",
+     "added_wait_min": 95,
+     "min_notice_hours": 20,
+     "extra_presential_days": 1,
+     "other_participants_affected": []
+    },
+    "changes": [
+     {
+      "participant_id": "P001",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T09:00",
+       "end": "2027-02-02T09:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-02T08:00",
+       "end": "2027-02-02T08:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": true,
+      "effect": "Mateix dia, una hora abans. La cita estava confirmada."
+     },
+     {
+      "participant_id": "P003",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T10:10",
+       "end": "2027-02-02T11:00",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-04T11:20",
+       "end": "2027-02-04T12:10",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": false,
+      "effect": "Ha de venir un dia més."
+     },
+     {
+      "participant_id": "P004",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T12:15",
+       "end": "2027-02-02T13:05",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-02T13:00",
+       "end": "2027-02-02T13:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": false,
+      "effect": "Mateix dia, 45 min més tard."
+     }
+    ],
+    "checks": [
+     {
+      "rule": "R01",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R02",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R03",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R04",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R05",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R06",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R07",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R08",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R09",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R10",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R11",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R12",
+      "ok": true,
+      "message": null
+     }
+    ],
+    "validated": true
+   },
+   {
+    "id": "ALT-C",
+    "priority": "more_notice",
+    "summary": "Evita avançar l’hora a P001",
+    "metrics": {
+     "appointments_moved": 3,
+     "confirmed_moved": 1,
+     "day_changes": [
+      "P001",
+      "P004"
+     ],
+     "last_activity_date": "2027-02-09",
+     "added_wait_min": 65,
+     "min_notice_hours": 25,
+     "extra_presential_days": 1,
+     "other_participants_affected": []
+    },
+    "changes": [
+     {
+      "participant_id": "P001",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T09:00",
+       "end": "2027-02-02T09:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-04T11:20",
+       "end": "2027-02-04T12:10",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": true,
+      "effect": "Ha de venir un dia més. La cita estava confirmada."
+     },
+     {
+      "participant_id": "P003",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T10:10",
+       "end": "2027-02-02T11:00",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-02T13:00",
+       "end": "2027-02-02T13:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": false,
+      "effect": "Mateix dia, acaba 1 h 20 min més tard."
+     },
+     {
+      "participant_id": "P004",
+      "activity_id": "A05",
+      "visit_id": "S",
+      "before": {
+       "start": "2027-02-02T12:15",
+       "end": "2027-02-02T13:05",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "after": {
+       "start": "2027-02-09T08:00",
+       "end": "2027-02-09T08:50",
+       "resource_ids": [
+        "RM01",
+        "RM_SALA"
+       ]
+      },
+      "was_confirmed": false,
+      "effect": "Ha de venir un dia més."
+     }
+    ],
+    "checks": [
+     {
+      "rule": "R01",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R02",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R03",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R04",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R05",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R06",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R07",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R08",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R09",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R10",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R11",
+      "ok": true,
+      "message": null
+     },
+     {
+      "rule": "R12",
+      "ok": true,
+      "message": null
+     }
+    ],
+    "validated": true
+   }
+  ],
+  "cause": null,
+  "suggested_actions": [],
+  "decision": null,
+  "scenario": "E01",
+  "id": "INC-E01",
+  "type": "resource_block",
+  "status": "pending_decision",
+  "urgency": "critical",
+  "title": "L’equip de RM estarà avariat demà de 9.00 a 13.00",
+  "detail": "Hi ha 3 cites afectades: P001, P003 i P004. El motor ha trobat 3 alternatives vàlides.",
+  "created_at": "2027-02-01T12:00",
+  "affected_participants": [
+   "P001",
+   "P003",
+   "P004"
+  ],
+  "affected_appointments": [
+   "AP002",
+   "P003-S-A05",
+   "P004-S-A05"
+  ],
+  "action": "choose_alternative",
+  "reminder": null,
+  "taken_actions": []
+ },
+ {
+  "base_agenda_version": 1,
+  "alternatives": [],
+  "cause": null,
+  "suggested_actions": [
+   {
+    "kind": "swap",
+    "applicable": true,
+    "title": "Buscar un intercanvi",
+    "detail": "Canviar el forat amb un altre participant que tingui marge."
+   },
+   {
+    "kind": "extraordinary_slot",
+    "applicable": true,
+    "title": "Proposar una franja extra",
+    "detail": "Cal que la secció de PET l’autoritzi."
+   }
+  ],
+  "decision": null,
+  "request": {
+   "id": "REQ-P002",
+   "visit_date": "2027-02-03",
+   "kind": "cancel",
+   "reason": "other_appointment",
+   "note": "",
+   "preferences": null,
+   "created_at": "2027-02-01T08:40",
+   "created_by": "P002",
+   "status": "sent",
+   "new_date": null,
+   "answer": null
+  },
+  "scenario": "E10",
+  "id": "INC-P002",
+  "type": "participant_request",
+  "status": "pending_decision",
+  "urgency": "pending_validation",
+  "title": "P002 demana anul·lar la visita del 3 de febrer",
+  "detail": "Motiu: viatge o compromís. Si perd la PET d’aquell dia, no hi ha cap altre forat lliure fins al 3 de març.",
+  "created_at": "2027-02-01T08:40",
+  "affected_participants": [
+   "P002"
+  ],
+  "affected_appointments": [
+   "P002-S-A01",
+   "P002-S-A03",
+   "P002-S-A02",
+   "P002-S-A06"
+  ],
+  "action": "find_options",
+  "reminder": null,
+  "taken_actions": []
+ },
+ {
+  "base_agenda_version": 1,
+  "alternatives": [],
+  "cause": null,
+  "suggested_actions": [],
+  "decision": null,
+  "scenario": "E08",
+  "id": "INC-E08",
+  "type": "availability_missing",
+  "status": "pending_decision",
+  "urgency": "preventive",
+  "title": "Neuropsicologia encara no ha actualitzat el calendari de març",
+  "detail": "Sense aquestes dades no es poden confirmar les proves de memòria del mes vinent.",
+  "created_at": "2027-02-01T07:00",
+  "affected_participants": [],
+  "affected_appointments": [],
+  "action": "send_reminder",
+  "reminder": null,
+  "taken_actions": []
+ }
+]

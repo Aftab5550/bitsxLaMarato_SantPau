@@ -1,0 +1,171 @@
+[
+ {
+  "id": "LOG-9",
+  "at": "2027-02-01T12:01",
+  "actor": "Motor d’agenda",
+  "actor_kind": "engine",
+  "action": "alternatives_calculated",
+  "title": "3 alternatives calculades per a l’avaria de RM 1",
+  "detail": "Esperen la decisió de coordinació",
+  "affects": [
+   "P001",
+   "P003",
+   "P004"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "pending",
+  "incident_id": "INC-E01"
+ },
+ {
+  "id": "LOG-8",
+  "at": "2027-02-01T12:00",
+  "actor": "Ressonància",
+  "actor_kind": "person",
+  "action": "resource_blocked",
+  "title": "RM 1 bloquejada dimarts 2, de 9.00 a 13.00",
+  "detail": "Motiu: avaria de l’equip",
+  "affects": [
+   "AP002",
+   "P003-S-A05",
+   "P004-S-A05"
+  ],
+  "before": "Dimarts 2, disponible de 8.00 a 14.00",
+  "after": "Dimarts 2, disponible de 8.00 a 9.00 i de 13.00 a 14.00",
+  "reason": "Avaria de l’equip (E01)",
+  "impact": "3 ressonàncies en conflicte: P001, P003 i P004. La de P001 ja estava confirmada.",
+  "validation": "pending",
+  "incident_id": "INC-E01"
+ },
+ {
+  "id": "LOG-7",
+  "at": "2027-02-01T10:57",
+  "actor": "Neurologia 2",
+  "actor_kind": "person",
+  "action": "activity_validated",
+  "title": "Visita neurològica validada",
+  "detail": "Selecció",
+  "affects": [
+   "P001"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "approved",
+  "incident_id": null
+ },
+ {
+  "id": "LOG-6",
+  "at": "2027-02-01T10:06",
+  "actor": "Infermeria 2",
+  "actor_kind": "person",
+  "action": "activity_validated",
+  "title": "Constants i analítica validades",
+  "detail": "Informe previst dimecres 3, 8.00",
+  "affects": [
+   "P001"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "approved",
+  "incident_id": null
+ },
+ {
+  "id": "LOG-5",
+  "at": "2027-02-01T09:32",
+  "actor": "Neurologia 1",
+  "actor_kind": "person",
+  "action": "activity_validated",
+  "title": "Consentiment validat",
+  "detail": "Selecció",
+  "affects": [
+   "P001"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "approved",
+  "incident_id": null
+ },
+ {
+  "id": "LOG-4",
+  "at": "2027-02-01T08:40",
+  "actor": "P002",
+  "actor_kind": "participant",
+  "action": "change_requested",
+  "title": "Petició d’anul·lar la visita del 3 de febrer",
+  "detail": "Motiu: viatge o compromís",
+  "affects": [
+   "P002-S-A01",
+   "P002-S-A03",
+   "P002-S-A02",
+   "P002-S-A06"
+  ],
+  "before": null,
+  "after": null,
+  "reason": "Viatge o compromís",
+  "impact": null,
+  "validation": "pending",
+  "incident_id": "INC-P002"
+ },
+ {
+  "id": "LOG-3",
+  "at": "2027-02-01T08:22",
+  "actor": "Coordinació",
+  "actor_kind": "person",
+  "action": "participant_reviewed",
+  "title": "Participant revisat",
+  "detail": "Sense canvis",
+  "affects": [
+   "P004"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "not_needed",
+  "incident_id": null
+ },
+ {
+  "id": "LOG-2",
+  "at": "2027-02-01T08:20",
+  "actor": "Coordinació",
+  "actor_kind": "person",
+  "action": "participant_reviewed",
+  "title": "Participant revisat",
+  "detail": "Sense canvis",
+  "affects": [
+   "P003"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "not_needed",
+  "incident_id": null
+ },
+ {
+  "id": "LOG-1",
+  "at": "2027-02-01T08:15",
+  "actor": "Coordinació",
+  "actor_kind": "person",
+  "action": "participant_reviewed",
+  "title": "Participant revisat",
+  "detail": "Sense canvis",
+  "affects": [
+   "P001"
+  ],
+  "before": null,
+  "after": null,
+  "reason": null,
+  "impact": null,
+  "validation": "not_needed",
+  "incident_id": null
+ }
+]

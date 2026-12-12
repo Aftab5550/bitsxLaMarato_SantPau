@@ -1,0 +1,255 @@
+{
+ "resources": [
+  {
+   "resource_id": "PET01",
+   "name": "PET 1",
+   "weekdays": [
+    3,
+    5
+   ],
+   "weeks": [
+    {
+     "week_start": "2027-02-01",
+     "total_slots": 4,
+     "used": [
+      {
+       "participant_id": "P001",
+       "activity_id": "A06",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P002",
+       "activity_id": "A06",
+       "at_risk": true
+      },
+      {
+       "participant_id": "P001",
+       "activity_id": "A07",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P003",
+       "activity_id": "A06",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-02-08",
+     "total_slots": 2,
+     "used": [
+      {
+       "participant_id": "P003",
+       "activity_id": "A07",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P004",
+       "activity_id": "A06",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-02-15",
+     "total_slots": 4,
+     "used": [
+      {
+       "participant_id": "P006",
+       "activity_id": "A06",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P007",
+       "activity_id": "A06",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P005",
+       "activity_id": "A06",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P008",
+       "activity_id": "A06",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-02-22",
+     "total_slots": 4,
+     "used": [
+      {
+       "participant_id": "P008",
+       "activity_id": "A07",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P009",
+       "activity_id": "A06",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P005",
+       "activity_id": "A07",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P010",
+       "activity_id": "A06",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-03-01",
+     "total_slots": 2,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-08",
+     "total_slots": 4,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-15",
+     "total_slots": 4,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-22",
+     "total_slots": 1,
+     "used": []
+    }
+   ]
+  },
+  {
+   "resource_id": "RM01",
+   "name": "RM 1",
+   "weekdays": [
+    2,
+    4
+   ],
+   "weeks": [
+    {
+     "week_start": "2027-02-01",
+     "total_slots": 8,
+     "used": [
+      {
+       "participant_id": "P001",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P003",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P004",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P002",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P005",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P006",
+       "activity_id": "A05",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-02-08",
+     "total_slots": 8,
+     "used": [
+      {
+       "participant_id": "P007",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P008",
+       "activity_id": "A05",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-02-15",
+     "total_slots": 12,
+     "used": [
+      {
+       "participant_id": "P009",
+       "activity_id": "A05",
+       "at_risk": false
+      },
+      {
+       "participant_id": "P010",
+       "activity_id": "A05",
+       "at_risk": false
+      }
+     ]
+    },
+    {
+     "week_start": "2027-02-22",
+     "total_slots": 12,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-01",
+     "total_slots": 8,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-08",
+     "total_slots": 12,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-15",
+     "total_slots": 12,
+     "used": []
+    },
+    {
+     "week_start": "2027-03-22",
+     "total_slots": 8,
+     "used": []
+    }
+   ]
+  }
+ ],
+ "risks": [
+  {
+   "participant_id": "P002",
+   "resource_id": "PET01",
+   "next_free_date": "2027-03-03",
+   "deadline": "2027-02-20",
+   "detail": "Demana anul·lar la del 3 de febrer, i el seu D0 és com a molt tard el 20 de febrer. L’únic forat que quedaria lliure és el que deixa.",
+   "actions": [
+    {
+     "kind": "swap",
+     "applicable": true,
+     "title": "Buscar un intercanvi",
+     "detail": "Canviar el forat amb un altre participant que tingui marge."
+    },
+    {
+     "kind": "extraordinary_slot",
+     "applicable": true,
+     "title": "Proposar una franja extra",
+     "detail": "Cal que la secció de PET l’autoritzi."
+    }
+   ],
+   "incident_id": "INC-P002"
+  }
+ ]
+}

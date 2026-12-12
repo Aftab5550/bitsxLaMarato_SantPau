@@ -1,0 +1,147 @@
+{
+  "id": "MEMO-PILOT-01",
+  "name": "MEMO-PILOT 01",
+  "version": "1.0",
+  "participants": 6,
+  "example": true,
+  "visits": [
+    {
+      "id": "INI",
+      "name": "Inici",
+      "day_min": 0,
+      "day_max": 3,
+      "order": 0
+    },
+    {
+      "id": "M1",
+      "name": "Mes 1",
+      "day_min": 25,
+      "day_max": 35,
+      "order": 1
+    },
+    {
+      "id": "M3",
+      "name": "Mes 3",
+      "day_min": 80,
+      "day_max": 100,
+      "order": 2
+    }
+  ],
+  "activities": [
+    {
+      "id": "A01",
+      "name": "Consentiment informat",
+      "short_name": "Consentiment",
+      "duration_min": 30,
+      "groups": [
+        "NEU",
+        "CONS"
+      ],
+      "service": "Neurologia"
+    },
+    {
+      "id": "A02",
+      "name": "Visita neurològica i revisió clínica",
+      "short_name": "Visita neurològica",
+      "duration_min": 45,
+      "groups": [
+        "NEU",
+        "CONS"
+      ],
+      "service": "Neurologia"
+    },
+    {
+      "id": "A03",
+      "name": "Constants i extracció",
+      "short_name": "Constants i analítica",
+      "duration_min": 30,
+      "groups": [
+        "ENF",
+        "BOX"
+      ],
+      "service": "Infermeria"
+    },
+    {
+      "id": "A04",
+      "name": "Avaluació neuropsicològica",
+      "short_name": "Proves de memòria",
+      "duration_min": 75,
+      "groups": [
+        "NPS",
+        "SALA_NPS"
+      ],
+      "service": "Neuropsicologia"
+    },
+    {
+      "id": "A05",
+      "name": "RM cerebral",
+      "short_name": "Ressonància",
+      "duration_min": 50,
+      "groups": [
+        "RM",
+        "SALA_RM"
+      ],
+      "service": "Imatge"
+    },
+    {
+      "id": "A06",
+      "name": "PET amiloide",
+      "short_name": "PET amiloide",
+      "duration_min": 120,
+      "groups": [
+        "PET",
+        "SALA_PET"
+      ],
+      "service": "Imatge"
+    }
+  ],
+  "soa": {
+    "A01": {
+      "INI": "X",
+      "M1": "-",
+      "M3": "-"
+    },
+    "A02": {
+      "INI": "X",
+      "M1": "X",
+      "M3": "X"
+    },
+    "A03": {
+      "INI": "X",
+      "M1": "X",
+      "M3": "X"
+    },
+    "A04": {
+      "INI": "X",
+      "M1": "-",
+      "M3": "X"
+    },
+    "A05": {
+      "INI": "X",
+      "M1": "-",
+      "M3": "X"
+    },
+    "A06": {
+      "INI": "X",
+      "M1": "-",
+      "M3": "-"
+    }
+  },
+  "rules": [
+    {
+      "id": "M01",
+      "type": "HARD",
+      "description": "Consentiment abans de qualsevol altra prova."
+    },
+    {
+      "id": "M02",
+      "type": "HARD",
+      "description": "Màxim de 240 minuts de proves per dia i participant."
+    },
+    {
+      "id": "M03",
+      "type": "HARD",
+      "description": "La visita d’inici suma 350 minuts i es reparteix en dos dies o més."
+    }
+  ]
+}

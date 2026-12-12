@@ -1,0 +1,64 @@
+# La Meva Ruta: web profesional y portal del participante
+
+Funciona con una API simulada: datos sintéticos y en memoria. Al parar el servidor se pierden los cambios.
+
+| Web | Dirección | Para quién |
+|---|---|---|
+| Profesional | `/` | Coordinación, responsables de sección, profesionales y dirección |
+| Portal | `/pacient` | Participantes y familiares, pensada para el móvil |
+
+## Arrancar
+
+Hace falta Node 24.
+
+```bash
+npm install
+npm run demo
+```
+
+Al acabar escribe las direcciones para el ordenador y para el móvil. Para usar otro puerto: `PORT=5201 npm run demo`, o en PowerShell `$env:PORT=5201; npm run demo`.
+
+- **`npm run demo`:** un solo servidor para todos los aparatos. Lo que cambia en uno sale en los demás en unos 2 segundos. Es el de la presentación.
+- **`npm run dev`:** para programar. Cada pestaña tiene sus propios datos: no sirve para probar el móvil con el ordenador.
+
+Para entrar no hay que escribir nada: las dos pantallas de entrada tienen botones de demostración. En el portal están P001, su hija y P002. Con el código se puede entrar como cualquiera de los 10 participantes.
+
+En el ordenador, abre `http://127.0.0.1:5200/`. Evita `localhost`: si hay otro programa escuchando en ese puerto, puede responder él.
+
+## La red
+
+El móvil y el ordenador tienen que verse. La wifi de un evento o `eduroam` a menudo no lo permiten.
+
+1. **Plan A: la red del portátil.** En Windows, Configuración, Red e Internet, «Zona con cobertura inalámbrica móvil». Conecta el móvil y abre la dirección que empieza por `192.168.137.1`.
+2. **Si no conecta:** la primera vez, Windows pregunta si Node puede usar la red. Hay que permitirlo también en redes públicas.
+3. **Si tampoco:** comparte la conexión desde el móvil, conecta el portátil y vuelve a arrancar la demo para ver la dirección nueva.
+4. **Plan B: sin móvil.** Dos ventanas en el mismo ordenador: `http://127.0.0.1:5200/` y `http://127.0.0.1:5200/pacient`, esta última estrecha. Para enseñar también al familiar, abre una tercera en modo incógnito: cada navegador guarda una sola sesión del portal.
+
+## Ensayo
+
+Antes de empezar: menú del usuario, «Restablir les dades». El móvil sigue con la sesión abierta.
+
+1. **E10.** En el portal, P001: Visites, 11 de març, «Confirmo que vindré». Después «No puc venir», «Canviar el dia», un motivo, dilluns y dimarts, y enviar.
+2. En el ordenador sale la petición en Centre de control. Se comparan las dos alternativas, se escribe un motivo y se aprueba el lunes 15.
+3. El móvil dice «Nova data». P001 confirma y todo queda en Registre.
+4. **E01.** Imprevistos, la avería de la RM. Como la agenda ha cambiado, pedirá «Tornar a calcular». Al aprobar, el portal de P001, P003 y P004 avisa de la nueva hora.
+5. **Consulta.** En Ajuda, «Puc prendre la pastilla abans?». No contesta: se envía al equipo. En el ordenador, la campana lleva a la ficha. La respuesta llega al móvil.
+6. **Familiar.** P001, en su menú, Família: activa «Confirmar les cites i demanar canvis». En la sesión de la hija aparece el botón.
+
+## Comprobar
+
+```bash
+npm test
+npm run lint
+npx tsc -b
+npm run build
+```
+
+No ejecutes `npm run build` ni `npm run dev` para la presentación: `build` sustituye los ficheros que sirve la demo. Si lo has hecho, vuelve a arrancar `npm run demo`.
+
+Los datos de la agenda salen del motor. Cómo volver a generarlos: `scripts/generate-agenda.py`.
+
+## Más
+
+- [REQUISITOS.md](REQUISITOS.md): dónde está cada requisito y qué falta.
+- [CONTRATO-CAMBIOS.md](CONTRATO-CAMBIOS.md): cambios en la API, para acordar con backend y motor.
