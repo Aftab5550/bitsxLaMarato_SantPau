@@ -1361,6 +1361,7 @@ def solve_schedule(
     completed_appointments: Optional[Dict[str, InitialAppointment]] = None,
     cancelled_appointment_ids: Optional[Set[str]] = None,
     forbidden_slots: Optional[Dict[str, List[Tuple[int, int, int]]]] = None,
+    ignore_task_ids: Optional[Set[str]] = None,
     time_limit_sec: float = 15.0,
     debug: bool = False,
 ) -> ScheduleSolution:
@@ -1370,6 +1371,7 @@ def solve_schedule(
     completed_map = completed_appointments or {}
     cancelled_ids = cancelled_appointment_ids or set()
     forbidden_map = forbidden_slots or {}
+    ignored = ignore_task_ids or set()
 
     target_pids = (
         sorted(dataset.participants.keys())
@@ -1377,7 +1379,11 @@ def solve_schedule(
         else sorted(set(participant_ids))
     )
     target_set = set(target_pids)
-    tasks = [t for t in build_tasks(dataset) if t.participant_id in target_set]
+    tasks = [
+        t
+        for t in build_tasks(dataset)
+        if t.participant_id in target_set and t.task_id not in ignored
+    ]
 
     releasable_refs = {
         ap_id
@@ -1569,6 +1575,7 @@ def solve_schedule(
         completed_appointments=completed_map,
         cancelled_appointment_ids=cancelled_ids,
         forbidden_slots=forbidden_map,
+        ignore_task_ids=ignored,
     )
     if not audit.is_valid:
         details = "; ".join(f"[{v.rule_id}] {v.message}" for v in audit.violations[:5])
@@ -1592,6 +1599,7 @@ def solve_alternatives(
     completed_appointments: Optional[Dict[str, InitialAppointment]] = None,
     cancelled_appointment_ids: Optional[Set[str]] = None,
     forbidden_slots: Optional[Dict[str, List[Tuple[int, int, int]]]] = None,
+    ignore_task_ids: Optional[Set[str]] = None,
     time_limit_sec: float = 10.0,
     debug: bool = False,
 ) -> List[ScheduleSolution]:
@@ -1606,6 +1614,7 @@ def solve_alternatives(
             completed_appointments=completed_appointments,
             cancelled_appointment_ids=cancelled_appointment_ids,
             forbidden_slots=forbidden_slots,
+            ignore_task_ids=ignore_task_ids,
             time_limit_sec=time_limit_sec,
             debug=debug,
         )

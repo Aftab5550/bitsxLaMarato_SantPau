@@ -88,6 +88,7 @@ def validate_schedule(
     completed_appointments: Optional[Dict[str, InitialAppointment]] = None,
     cancelled_appointment_ids: Optional[Set[str]] = None,
     forbidden_slots: Optional[Dict[str, List[Tuple[int, int, int]]]] = None,
+    ignore_task_ids: Optional[Set[str]] = None,
 ) -> ValidationResult:
     violations: List[RuleViolation] = []
     rules = dataset.protocol.rules
@@ -95,6 +96,7 @@ def validate_schedule(
     completed_map = completed_appointments or {}
     cancelled_ids = cancelled_appointment_ids or set()
     forbidden_map = forbidden_slots or {}
+    ignored = ignore_task_ids or set()
 
     target_pids = (
         set(dataset.participants.keys())
@@ -102,13 +104,15 @@ def validate_schedule(
         else set(participant_ids)
     )
     expected_tasks = [
-        t for t in build_tasks(dataset) if t.participant_id in target_pids
+        t
+        for t in build_tasks(dataset)
+        if t.participant_id in target_pids and t.task_id not in ignored
     ]
     expected_by_id = {t.task_id: t for t in expected_tasks}
 
     by_task: Dict[str, ScheduledActivity] = {}
     for sa in activities:
-        if sa.participant_id not in target_pids:
+        if sa.participant_id not in target_pids or sa.task_id in ignored:
             continue
         if sa.task_id in by_task:
             violations.append(
