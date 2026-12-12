@@ -108,7 +108,7 @@ export interface Appointment {
   /** El participant ha demanat canviar-la o anul·lar-la. */
   change_requested: boolean
   result: { status: 'none' | 'pending' | 'available' | 'reviewed'; expected_at: ISODateTime | null }
-  /** Cita que espera el resultat d'aquesta, segons les regles. Només ve a GET /api/agenda. */
+  /** Cita que espera el resultat d'aquesta, segons les regles. Només ve a GET /api/agenda i GET /api/participants/:id. */
   needed_by?: { activity_id: ActivityId; start: ISODateTime } | null
 }
 
@@ -295,7 +295,8 @@ export interface TemplateField {
 export interface AdverseEventEntry {
   record_id: string
   text: string
-  previous_status: 'active' | 'closed'
+  /** null = nou, afegit en aquesta visita */
+  previous_status: 'active' | 'closed' | null
   /** null = encara no revisat en aquesta visita; impedeix validar */
   current_status: 'active' | 'resolved' | null
 }
@@ -375,6 +376,7 @@ export interface Endpoints {
 
   'GET /api/my-day?date': { res: MyDay }
   'PUT /api/visit-forms/:id': { body: Partial<VisitForm>; res: VisitForm }
+  'POST /api/visit-forms/:id/adverse-events': { body: { text: string }; res: VisitForm } // l'identificador el posa l'API
   'POST /api/visit-forms/:id/validate': { res: VisitForm } // 422 si missing no és buit
 
   'GET /api/studies': { res: StudySummary[] }

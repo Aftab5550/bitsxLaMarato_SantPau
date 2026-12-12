@@ -19,10 +19,10 @@ interface ScreenProps {
 /** Marc de cada pantalla: contingut, panell lateral i barra d'accions, cada un amb el seu desplaçament. */
 export function Screen({ name, children, panel, panelLabel, panelWidth = 344, footer }: ScreenProps) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <title>{`${name} | ${ca.app.name}`}</title>
       <div className="flex min-h-0 flex-1">
-        <main id="contingut" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto px-8 py-6 outline-none">
+        <main id="contingut" tabIndex={-1} className="relative min-w-0 flex-1 overflow-y-auto px-8 py-6 outline-none print:overflow-visible">
           {children}
         </main>
         {panel && (
@@ -35,7 +35,7 @@ export function Screen({ name, children, panel, panelLabel, panelWidth = 344, fo
           </aside>
         )}
       </div>
-      {footer && <div className="shrink-0 border-t border-line bg-page px-8 py-4">{footer}</div>}
+      {footer && <div className="shrink-0 border-t border-line bg-page px-8 py-4 print:hidden">{footer}</div>}
     </div>
   )
 }

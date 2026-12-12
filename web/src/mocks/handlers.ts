@@ -40,6 +40,8 @@ const createRoutes = (mock: MockApi): Routes => ({
 
   'GET /api/my-day?date': ({ query }) => mock.myDay(query.date),
   'PUT /api/visit-forms/:id': ({ params, body }) => mock.saveForm(params.id!, body as Partial<VisitForm>),
+  'POST /api/visit-forms/:id/adverse-events': ({ params, body }) =>
+    mock.addAdverseEvent(params.id!, (body as { text: string }).text),
   'POST /api/visit-forms/:id/validate': ({ params }) => mock.validateForm(params.id!),
 
   'GET /api/studies': () => mock.studies(),

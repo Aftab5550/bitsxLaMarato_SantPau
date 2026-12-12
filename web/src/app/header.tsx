@@ -10,7 +10,7 @@ import { UserMenu } from './user-menu'
 export function Header() {
   const { now } = useSession()
   return (
-    <header className="flex h-15 shrink-0 items-center gap-6 border-b border-line px-8">
+    <header className="flex h-15 shrink-0 items-center gap-6 border-b border-line px-8 print:hidden">
       <StudySelect />
       <SearchBox />
       <div className="ml-auto flex shrink-0 items-center gap-4">

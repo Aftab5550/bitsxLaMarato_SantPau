@@ -34,7 +34,7 @@ export function Layout() {
         >
           {ca.app.skipToContent}
         </a>
-        <div className="flex h-screen min-w-7xl">
+        <div className="flex h-screen min-w-7xl print:block print:h-auto print:min-w-0">
           <Sidebar />
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />

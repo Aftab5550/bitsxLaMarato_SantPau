@@ -305,6 +305,16 @@ describe('el meu dia', () => {
     expect(saved.missing).toEqual([])
     expect(mock.validateForm('VF-1').status).toBe('validated')
     expect(mock.myDay().today[0]).toMatchObject({ status: 'done', validated: { by: 'Neurologia 1', at: '2027-02-15T09:10' } })
+    expect(mock.participant('P001').clinical_records.find((item) => item.id === 'AE01')!.status).toBe('closed')
+  })
+
+  it('un esdeveniment nou rep identificador i un desat anterior no l’esborra', () => {
+    const { adverse_events: before } = mock.myDay().form!
+    expect(mock.addAdverseEvent('VF-1', ' Mareig ').adverse_events.at(-1)).toEqual({
+      record_id: 'AE03', text: 'Mareig', previous_status: null, current_status: 'active',
+    })
+    expect(mock.saveForm('VF-1', { adverse_events: before }).adverse_events).toHaveLength(3)
+    expect(failure(() => mock.addAdverseEvent('VF-1', ' '))).toEqual({ status: 422, code: 'invalid' })
   })
 })
 

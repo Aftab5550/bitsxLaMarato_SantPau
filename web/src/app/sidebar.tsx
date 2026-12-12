@@ -8,7 +8,7 @@ import { useSession } from './session'
 export function Sidebar() {
   const { user, open_incidents } = useSession()
   return (
-    <div className="relative flex w-54 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line px-3 py-5">
+    <div className="relative flex w-54 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line px-3 py-5 print:hidden">
       <div className="px-2">
         <Logo />
       </div>

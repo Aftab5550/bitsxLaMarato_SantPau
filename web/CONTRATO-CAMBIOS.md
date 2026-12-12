@@ -51,3 +51,21 @@ La API simulada recalcula `total_slots` al cerrar una franja: suma, por cada tra
 - **Formato del fichero.** El ejemplo está en `public/memo-pilot-01.json`: los campos de `Study` sin `status` ni `period`. La API simulada comprueba campos obligatorios, identificadores repetidos, ventanas y referencias. Falta acordarlo con backend.
 - **Huecos compartidos.** En la demo solo están preparados para el estudio de ejemplo sin modificar. Con otro fichero, los equipos salen "Per confirmar" y no se propone fecha.
 - **Por decidir: enmiendas.** Subir una versión nueva de un estudio activo no está soportado.
+
+## Fase 6: ficha y mi día
+
+| Cambio | Para qué |
+|---|---|
+| `POST /api/visit-forms/:id/adverse-events` con `{ text }` → `VisitForm` | "Afegir un esdeveniment". El identificador (AE03) lo pone la API |
+| `AdverseEventEntry.previous_status` admite `null` | Evento nuevo, añadido en esta visita |
+| `Appointment.needed_by` también en `GET /api/participants/:id` | Enseñar "Espera 3 informes" en la ficha |
+
+- **Guardado.** `PUT /api/visit-forms/:id` solo cambia el `current_status` de los eventos que ya existen; no borra los que no vienen. Así, un guardado anterior no elimina un evento recién añadido.
+- **Al validar**, los eventos pasan a `clinical_records` del participante. Los resueltos quedan `closed`.
+- **`Appointment.validated`.** En una cita sin hacer es quien confirmó la hora; en una hecha, quien validó la prueba. La ficha solo lo enseña en las hechas. Convendría separarlo en dos campos.
+
+## Por decidir
+
+- **"Veure com el participant".** Sale en la captura de la ficha, pero ningún documento dice qué abre. El botón no está puesto.
+- **Tareas.** La pestaña "Resultats i tasques" solo tiene informes: el contrato no tiene tareas.
+- **Constantes y puntuaciones** (`vitals`, `scores`). Se pintan como texto libre hasta que el contrato diga unidades y rangos.

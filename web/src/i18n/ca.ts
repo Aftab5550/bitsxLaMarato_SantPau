@@ -137,7 +137,7 @@ export const ca = {
 
   appointment: {
     proposed: 'Proposada', scheduled: 'Programada', confirmed: 'Confirmada', in_progress: 'En curs',
-    done: 'Fet', cancelled: 'Cancel·lada', conflict: 'En conflicte',
+    done: 'Feta', cancelled: 'Cancel·lada', conflict: 'En conflicte',
   },
 
   agenda: {
@@ -521,11 +521,124 @@ export const ca = {
     submit: 'Activar l’estudi',
   },
 
-  pending: {
-    title: 'Pantalla per construir',
-    participants: 'Aquí hi haurà la llista de participants amb filtres.',
-    participant: 'Aquí hi haurà la línia temporal i les visites del participant.',
-    my_day: 'Aquí hi haurà les cites del dia i la plantilla de la visita.',
+  participantList: {
+    filters: { phase: 'Fase', situation: 'Situació', allPhases: 'Totes les fases', allSituations: 'Totes les situacions' },
+    phase: { screening: 'Selecció', treatment: 'Tractament', completed: 'Completat', withdrawn: 'Retirat' },
+    summary: (shown: number, total: number) =>
+      shown === total ? count(total, 'participant', 'participants') : `${shown} de ${count(total, 'participant', 'participants')}`,
+    empty: 'Cap participant amb aquests filtres',
+    clear: 'Treure els filtres',
   },
-  titles: { incident: 'Resoldre imprevist', participant: 'Fitxa del participant' },
+
+  participant: {
+    conflicts: (n: number) => `${count(n, 'cita', 'cites')} en conflicte`,
+    requests: (n: number) => `Demana anul·lar ${count(n, 'cita', 'cites')}`,
+    facts: {
+      study: 'Estudi', phase: 'Fase', d0: 'D0 previst', tau: 'PET tau', max: 'Màxim diari', companion: 'Acompanyant',
+    },
+    studyVersion: (study: string, version: string) => `${study}, versió ${version}`,
+    d0: (day: string, range: string) => `${day} (possible ${range})`,
+    noD0: (range: string) => `Per confirmar, possible ${range}`,
+    tau: { accepted: 'Acceptada', refused: 'No acceptada', notEligible: 'No elegible' },
+    minutes: (n: number) => `${n} min`,
+    companion: { yes: 'Cal a les proves de memòria', no: 'No cal' },
+    timeline: 'Línia temporal',
+    noTimeline: 'Encara no hi ha línia temporal',
+    noTimelineDetail: 'Les finestres de les visites es calculen a partir del D0, i encara no està confirmat.',
+    window: (visit: string, range: string) => `${visit}, ${range}`,
+    legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana anul·lar', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
+    tabs: {
+      visits: 'Visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', records: 'Registre clínic', history: 'Historial',
+    },
+    visitLabel: 'Visita',
+    visitSummary: (done: number, total: number, window: string | null) =>
+      `${done} de ${count(total, 'prova feta', 'proves fetes')}. ${window ? `Finestra ${window}.` : 'Finestra sense calcular.'}`,
+    columns: { activity: 'Prova', scheduled: 'Programat', validated: 'Validat', result: 'Resultat', status: 'Estat' },
+    today: (time: string) => `avui ${time}`,
+    by: (who: string, when: string) => `${who}, ${when}`,
+    pending: 'Pendent',
+    waits: (n: number) => `Espera ${count(n, 'informe', 'informes')}`,
+    notScheduled: 'Sense cita',
+    toSchedule: 'Per programar',
+    noVisitActivities: 'Aquesta visita encara no té cap prova',
+    result: {
+      none: 'No en genera', pending: 'Pendent', available: 'Rebut', reviewed: 'Revisat',
+      expected: (when: string) => `Previst ${when}`,
+    },
+    resultColumns: { visit: 'Visita', report: 'Informe' },
+    noResults: 'Encara no s’espera cap informe',
+    noResultsDetail: 'Els informes surten aquí quan es fa la prova.',
+    noTasks: 'Les tasques encara no tenen dades.',
+    noNotices: 'No hi ha cap avís ni petició oberta',
+    recordColumns: { id: 'Codi', type: 'Tipus', text: 'Descripció', visit: 'Visita', status: 'Estat' },
+    recordType: { AE: 'Esdeveniment advers', CONMED: 'Medicació', NPS: 'Puntuació' },
+    recordStatus: { active: 'Actiu', closed: 'Tancat', current: 'Vigent', recorded: 'Registrat' },
+    noRecords: 'Encara no hi ha cap registre clínic',
+    historyColumns: { at: 'Quan', actor: 'Qui', what: 'Què' },
+    noHistory: 'Encara no hi ha cap canvi registrat',
+  },
+
+  myDay: {
+    title: 'El meu dia',
+    summary: (today: number, tomorrow: number, participants: string[]) => {
+      const total = today + tomorrow
+      if (total === 0) return 'No tens cap cita avui ni demà.'
+      const days = [today > 0 && `${count(today, 'cita', 'cites')} avui`, tomorrow > 0 && (today > 0 ? `${tomorrow} demà` : `${count(tomorrow, 'cita', 'cites')} demà`)]
+      const people = total === 1 ? 'amb' : total === 2 && participants.length === 1 ? 'totes dues amb' : 'amb'
+      return `${formatList(days.filter((item) => item !== false))}, ${people} ${formatList(participants)}.`
+    },
+    appointments: 'Les meves cites',
+    tomorrow: (time: string) => `Demà, ${time}`,
+    place: (participant: string, place: string) => (place ? `${participant}, ${place}` : participant),
+    circuit: (participant: string) => `Circuit de ${participant} en aquesta visita`,
+    step: {
+      done: (who: string) => `Feta, ${who}`,
+      now: (who: string) => `Ara, ${who}`,
+      at: (when: string, who: string) => `${when}, ${who}`,
+      tomorrow: (time: string) => `Demà ${time}`,
+      you: 'amb tu',
+    },
+    empty: 'Avui no tens cap visita',
+    emptyDetail: 'Quan en tinguis una, aquí hi haurà la seva plantilla.',
+    noForm: 'Aquesta cita encara no té plantilla',
+    noFormDetail: 'S’obre quan comença la visita.',
+    openParticipant: (id: string) => `Obrir la fitxa de ${id}`,
+  },
+
+  visitForm: {
+    title: (visit: string, participant: string, specialty: string) => `${visit} de ${participant}, ${specialty}`,
+    specialty: { neurology: 'neurologia', nursing: 'infermeria', neuropsychology: 'neuropsicologia' },
+    detail: (study: string, version: string) => `Plantilla del protocol ${study}, versió ${version}.`,
+    previous: (visit: string) => ` Les dades de la ${visit} ja hi són.`,
+    status: { draft: 'Esborrany', validated: 'Validada' },
+    print: 'Imprimir',
+    optional: 'Opcional',
+    notesPlaceholder: 'Escriu aquí el que vulguis deixar anotat per a la visita següent.',
+    record: (id: string, text: string) => `${id}, ${lowerFirst(text)}`,
+    wasActive: (visit: string) => `Seguia actiu a la ${visit}. Cal revisar-lo avui.`,
+    isNew: 'Nou en aquesta visita.',
+    closed: 'Tancat, a l’historial',
+    event: { label: (id: string) => `Com està ${id}`, active: 'Segueix actiu', resolved: 'Resolt' },
+    addEvent: 'Afegir un esdeveniment',
+    newEvent: 'Què ha passat',
+    newEventMissing: 'Descriu l’esdeveniment per poder-lo afegir.',
+    add: 'Afegir',
+    cancelAdd: 'No afegir res',
+    medication: { label: (id: string) => `Canvis a ${id}`, same: 'Igual', changed: 'Ha canviat', stopped: 'Suspesa' },
+    noItems: 'No n’hi ha cap.',
+    missing: (events: string[], fields: string[]) =>
+      `Falta ${formatList([
+        ...(events.length > 0 ? [`indicar com està ${formatList(events)}`] : []),
+        ...(fields.length > 0 ? [`omplir ${formatList(fields.map(lowerFirst))}`] : []),
+      ])} per poder validar`,
+    ready: 'Tot a punt per validar',
+    saving: 'S’està desant…',
+    saved: (time: string) => `Esborrany desat a les ${time}.`,
+    onceValidated: 'Un cop validada, la visita queda registrada amb el teu nom.',
+    validate: 'Validar la visita',
+    validated: (by: string, time: string) => `Visita validada per ${by} a les ${time}. Ja no es pot canviar.`,
+    retry: 'Tornar a desar',
+  },
+
+  titles: { incident: 'Resoldre imprevist' },
 }

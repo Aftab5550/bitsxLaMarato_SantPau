@@ -13,5 +13,5 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
 }
 
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
-  return <textarea className={cn(fieldClass, 'min-h-14 py-2', className)} {...props} />
+  return <textarea className={cn(fieldClass, 'field-sizing-content min-h-14 py-2', className)} {...props} />
 }

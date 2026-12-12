@@ -610,7 +610,11 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
 
   const participant = (id: string): Participant => {
     authorize('view:participants')
-    return structuredClone(findParticipant(id))
+    const found = findParticipant(id)
+    return structuredClone({
+      ...found,
+      appointments: found.appointments.map((item) => ({ ...item, needed_by: neededBy(item) })),
+    })
   }
 
   const reviewParticipant = (id: string): ParticipantSummary => {
@@ -798,17 +802,48 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     const form = findForm(id)
     // Només el contingut: ni l'estat ni `missing` els decideix la web.
     if (body.values) form.values = { ...form.values, ...body.values }
-    if (body.adverse_events) form.adverse_events = body.adverse_events
+    if (body.adverse_events) {
+      // Només l'estat: un desat fet abans d'afegir un esdeveniment no el pot esborrar.
+      const sent = new Map(body.adverse_events.map((event) => [event.record_id, event.current_status]))
+      for (const event of form.adverse_events) event.current_status = sent.get(event.record_id) ?? event.current_status
+    }
     if (body.medication) form.medication = body.medication
     form.saved_at = now()
     form.missing = missingIn(form)
     return structuredClone(form)
   }
 
+  const addAdverseEvent = (id: string, text: string): VisitForm => {
+    const form = findForm(id)
+    if (!text?.trim()) throw invalid('Cal descriure l’esdeveniment.')
+    const last = Math.max(0, ...form.adverse_events.map((event) => Number(event.record_id.slice(2))))
+    form.adverse_events.push({
+      record_id: `AE${String(last + 1).padStart(2, '0')}`,
+      text: text.trim(),
+      previous_status: null,
+      current_status: 'active',
+    })
+    form.saved_at = now()
+    return structuredClone(form)
+  }
+
+  /** En validar, els esdeveniments passen al registre clínic del participant. */
+  const recordAdverseEvents = (form: VisitForm) => {
+    const { clinical_records: records } = findParticipant(form.participant_id)
+    for (const event of form.adverse_events) {
+      if (event.current_status === null) continue
+      const status = event.current_status === 'resolved' ? 'closed' : 'active'
+      const known = records.find((record) => record.id === event.record_id)
+      if (known) known.status = status
+      else records.push({ id: event.record_id, type: 'AE', visit_id: form.visit_id, text: event.text, status })
+    }
+  }
+
   const validateForm = (id: string): VisitForm => {
     const form = findForm(id)
     if (form.missing.length > 0) throw invalid(`Falta revisar: ${formatList(form.missing)}.`)
     form.status = 'validated'
+    recordAdverseEvents(form)
     updateAppointment(form.appointment_id, (appointment) => {
       appointment.status = 'done'
       appointment.validated = { by: userName(), at: now() }
@@ -1004,7 +1039,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     agenda, checkMove, move,
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,
-    myDay, saveForm, validateForm,
+    myDay, saveForm, addAdverseEvent, validateForm,
     studies, study, importStudy, studyImport, saveStudyDraft, activateStudy,
     audit,
     runScenario, reset,
