@@ -1,5 +1,6 @@
+import { jsPDF } from 'jspdf'
 import { doctorsStore } from '@/features/doctors/doctors-screen'
-import { Eye, FileText, ClipboardPen } from 'lucide-react'
+import { Eye, FileText, ClipboardPen, Printer } from 'lucide-react'
 import { useState } from 'react'
 import type { Appointment, ClinicalRecord, Participant, Study } from '@/api/contract'
 import { useSession } from '@/app/session'
@@ -11,6 +12,7 @@ import { Input, Select, Textarea } from '@/components/ui/input'
 import { formatDayTime } from '@/lib/dates'
 import { createStore, useStore } from '@/lib/demo-store'
 import { patientLabel } from '@/lib/patients'
+import { cn } from '@/lib/utils'
 
 const visitName = (study: Study, id: string) => study.visits.find((visit) => visit.id === id)?.name ?? id
 const activityName = (study: Study, id: string) => study.activities.find((item) => item.id === id)?.name ?? id
@@ -109,14 +111,14 @@ export function TasksTable({ participant, study }: { participant: Participant; s
 
 // ---------- Registre de la visita ----------
 
-interface VisitRegistration {
+export interface VisitRegistration {
   at: string
   by: string
   values: Record<string, string>
   complete: boolean
 }
 
-const FIELDS: { id: string; label: string; kind: 'text' | 'area' | 'select' | 'doctor'; options?: string[] }[] = [
+export const FIELDS: { id: string; label: string; kind: 'text' | 'area' | 'select' | 'doctor'; options?: string[] }[] = [
   { id: 'professional', label: 'Professional que fa la visita', kind: 'doctor' },
   { id: 'ta', label: 'Tensió arterial (mmHg)', kind: 'text' },
   { id: 'fc', label: 'Freqüència cardíaca (bpm)', kind: 'text' },
@@ -141,10 +143,38 @@ const FIELDS: { id: string; label: string; kind: 'text' | 'area' | 'select' | 'd
   { id: 'observacions', label: 'Observacions', kind: 'area' },
 ]
 
-/** Registre per pacient i fila del registre clínic. */
-const registrations = createStore<Record<string, VisitRegistration>>({})
+/** Genera i descarrega un PDF amb el registre de la visita tal com es veu a la finestra. */
+function downloadRegistrationPdf(title: string, values: Record<string, string>, footer: string) {
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
+  const left = 18
+  const width = 174
+  let y = 22
+  pdf.setFont('helvetica', 'bold').setFontSize(18).text('Registre de la visita', left, y)
+  y += 8
+  pdf.setFont('helvetica', 'normal').setFontSize(11).setTextColor(80, 80, 80).text(title, left, y)
+  y += 10
+  pdf.setTextColor(0, 0, 0)
+  for (const field of FIELDS) {
+    const lines = pdf.splitTextToSize(values[field.id] || '—', width - 70) as string[]
+    const height = Math.max(8, lines.length * 5 + 3)
+    if (y + height > 280) {
+      pdf.addPage()
+      y = 20
+    }
+    pdf.setDrawColor(190, 190, 190).setFillColor(242, 242, 242).rect(left, y, 66, height, 'FD').rect(left + 66, y, width - 66, height)
+    pdf.setFont('helvetica', 'bold').setFontSize(10).text(pdf.splitTextToSize(field.label, 60) as string[], left + 2, y + 5.5)
+    pdf.setFont('helvetica', 'normal').text(lines, left + 68, y + 5.5)
+    y += height
+  }
+  if (footer) pdf.setFontSize(9).setTextColor(90, 90, 90).text(footer, left, y + 8)
+  const name = title.split(' · ')[0]?.replace(/[^\w]+/g, '-') || 'visita'
+  pdf.save(`registre-visita-${name}.pdf`)
+}
 
-function RegisterDialog({
+/** Registre per pacient i fila del registre clínic. */
+export const registrations = createStore<Record<string, VisitRegistration>>({})
+
+export function RegisterDialog({
   open, onOpenChange, title, initial, readOnly, onSave,
 }: {
   open: boolean
@@ -157,21 +187,24 @@ function RegisterDialog({
   const [values, setValues] = useState<Record<string, string>>(initial?.values ?? {})
   const doctors = useStore(doctorsStore)
   const missing = FIELDS.filter((field) => !(values[field.id] ?? '').trim()).length
+  const { user, now } = useSession()
+  const [done, setDone] = useState<{ at: string; by: string } | null>(null)
+  const shown = readOnly ? (initial ? { values: initial.values, at: initial.at, by: initial.by } : null) : done ? { values, ...done } : null
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
-        <DialogTitle>{readOnly ? 'Dades registrades' : 'Registrar la visita'}</DialogTitle>
+        <DialogTitle>{shown ? (done ? 'Visita acabada' : 'Dades registrades') : 'Registrar la visita'}</DialogTitle>
         <DialogDescription>{title}</DialogDescription>
-        {readOnly && initial ? (
+        {shown ? (
           <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3">
             {FIELDS.map((field) => (
               <div key={field.id} className={field.kind === 'area' ? 'col-span-2' : undefined}>
                 <dt className="text-small text-ink-soft">{field.label}</dt>
-                <dd className="text-item">{initial.values[field.id] || '—'}</dd>
+                <dd className="text-item">{shown.values[field.id] || '—'}</dd>
               </div>
             ))}
             <div className="col-span-2 text-small text-ink-soft">
-              Registrat per {initial.by}, {formatDayTime(initial.at)}
+              Registrat per {shown.by}, {formatDayTime(shown.at)}
             </div>
           </dl>
         ) : (
@@ -180,6 +213,7 @@ function RegisterDialog({
             onSubmit={(event) => {
               event.preventDefault()
               onSave(values)
+              setDone({ at: now, by: user.display_name })
             }}
           >
             {FIELDS.map((field) => (
@@ -238,6 +272,10 @@ function RegisterDialog({
                 : `Falten ${missing} camps. Es pot desar, però la visita quedarà incompleta.`}
             </p>
             <DialogFooter className="col-span-2">
+              <Button variant="secondary" className="gap-1.5" disabled title="Es pot imprimir en acabar la visita">
+                <Printer className="size-4" aria-hidden />
+                Imprimir
+              </Button>
               <Button variant="secondary" onClick={() => onOpenChange(false)}>
                 Cancel·lar
               </Button>
@@ -245,8 +283,15 @@ function RegisterDialog({
             </DialogFooter>
           </form>
         )}
-        {readOnly && (
+        {shown && (
           <DialogFooter>
+            <Button
+              className="gap-1.5"
+              onClick={() => downloadRegistrationPdf(title, shown.values, `Registrat per ${shown.by}, ${formatDayTime(shown.at)}`)}
+            >
+              <Printer className="size-4" aria-hidden />
+              Imprimir
+            </Button>
             <Button variant="secondary" onClick={() => onOpenChange(false)}>
               Tancar
             </Button>
@@ -302,10 +347,145 @@ export function VisitRegisterCell({ record, participant, study }: { record: Clin
           onSave={(values) => {
             const complete = FIELDS.every((field) => (values[field.id] ?? '').trim() !== '')
             registrations.set((current) => ({ ...current, [key]: { at: now, by: user.display_name, values, complete } }))
-            setMode(null)
           }}
         />
       )}
     </div>
+  )
+}
+
+// ---------- Tancament de la visita ----------
+
+/** Proves marcades com a fetes des de la fitxa (demo), per pacient, visita i prova. */
+export const manualDone = createStore<Record<string, { at: string; by: string }>>({})
+export const manualKey = (participant: string, visit: string, activity: string) => `${participant}:${visit}:${activity}`
+
+/** Prova que tanca la visita: no compta com a requisit previ. */
+const CLOSING = 'A10'
+
+/**
+ * Registre i tancament de la visita: només es pot registrar quan totes les proves prèvies
+ * s'han fet, i en acabar es comprova que tot s'ha realitzat.
+ */
+export function VisitClosure({ participant, study, visitId, rows }: {
+  participant: Participant
+  study: Study
+  visitId: string
+  rows: { activity: { id: string; short_name: string }; appointment: Appointment | undefined }[]
+}) {
+  const { user, now } = useSession()
+  const all = useStore(registrations)
+  const manual = useStore(manualDone)
+  const [mode, setMode] = useState<'edit' | 'view' | null>(null)
+  const key = `${participant.id}:visita:${visitId}`
+  const saved = all[key]
+  const isDone = (row: (typeof rows)[number]) =>
+    row.appointment?.status === 'done' || manual[manualKey(participant.id, visitId, row.activity.id)] !== undefined
+  const previous = rows.filter((row) => row.activity.id !== CLOSING)
+  const missing = previous.filter((row) => !isDone(row))
+  const ready = missing.length === 0
+  const title = `${patientLabel(participant.id)} · ${visitName(study, visitId)}`
+
+  return (
+    <section
+      aria-labelledby="tancament"
+      className={cn(
+        'rounded-panel border px-4 py-3 self-start',
+        saved?.complete ? 'border-brand bg-brand-soft' : ready ? 'border-brand' : 'border-line bg-surface',
+      )}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="tancament" className="text-section">
+            Registre i tancament de la visita
+          </h3>
+          <p className="text-small text-ink-soft">
+            {saved?.complete
+              ? `Visita registrada per ${saved.by}, ${formatDayTime(saved.at)}. Totes les proves s’han realitzat.`
+              : ready
+                ? 'Totes les proves prèvies estan fetes: ja es pot registrar la visita.'
+                : `Abans de registrar la visita cal fer ${missing.length === 1 ? 'la prova que falta' : `les ${missing.length} proves que falten`}.`}
+          </p>
+        </div>
+        {saved ? (
+          <span className="flex items-center gap-2">
+            <StatusTag tone={saved.complete ? 'confirmed' : 'pending'}>
+              {saved.complete ? 'Visita completada' : 'Registre incomplet'}
+            </StatusTag>
+            <Button variant="quiet" className="h-8 gap-1 px-2 text-small font-semibold" onClick={() => setMode('view')}>
+              <Eye className="size-3.5" aria-hidden />
+              Veure el registre
+            </Button>
+            {!saved.complete && (
+              <Button variant="secondary" className="h-8 px-2 text-small" onClick={() => setMode('edit')}>
+                Completar
+              </Button>
+            )}
+          </span>
+        ) : (
+          <Button disabled={!ready} onClick={() => setMode('edit')} className="gap-1.5">
+            <ClipboardPen className="size-4" aria-hidden />
+            Registrar la visita
+          </Button>
+        )}
+      </div>
+      <ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-1">
+        {previous.map((row) => {
+          const done = isDone(row)
+          const byHand = manual[manualKey(participant.id, visitId, row.activity.id)]
+          return (
+            <li key={row.activity.id} className="flex items-center gap-2 text-small">
+              <span
+                aria-hidden
+                className={cn(
+                  'grid size-4.5 place-items-center rounded-full border text-[11px] font-bold',
+                  done ? 'border-brand-action bg-brand-action text-white' : 'border-field bg-surface',
+                )}
+              >
+                {done ? '✓' : ''}
+              </span>
+              <span className={cn('flex-1', !done && 'text-ink-soft')}>
+                {row.activity.short_name}
+                {byHand && <span className="text-ink-soft"> · marcada a mà</span>}
+              </span>
+              {!done && !saved && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    manualDone.set((current) => ({
+                      ...current,
+                      [manualKey(participant.id, visitId, row.activity.id)]: { at: now, by: user.display_name },
+                    }))
+                  }
+                  className="rounded-control border border-line px-2 py-0.5 text-small hover:border-brand"
+                >
+                  Marcar com a feta
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {mode && (
+        <RegisterDialog
+          open
+          onOpenChange={(open) => !open && setMode(null)}
+          title={title}
+          initial={saved}
+          readOnly={mode === 'view'}
+          onSave={(values) => {
+            const complete = FIELDS.every((field) => (values[field.id] ?? '').trim() !== '')
+            registrations.set((current) => ({ ...current, [key]: { at: now, by: user.display_name, values, complete } }))
+            // En acabar el registre complet, la prova de tancament també queda feta.
+            if (complete) {
+              manualDone.set((current) => ({
+                ...current,
+                [manualKey(participant.id, visitId, CLOSING)]: { at: now, by: user.display_name },
+              }))
+            }
+          }}
+        />
+      )}
+    </section>
   )
 }

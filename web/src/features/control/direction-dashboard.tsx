@@ -1,11 +1,16 @@
+import { ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
+import { formatMinutes, accessLog, minutesOf, useNowMs } from '@/lib/access-log'
+import { formatDayTime } from '@/lib/dates'
+import { useStore } from '@/lib/demo-store'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { useState } from 'react'
 
 /** Dades d'exemple del tauler de Direcció. */
 const KPIS = [
-  { label: 'Estudis actius', value: '24' },
+  { label: 'Estudis actius', value: '4' },
   { label: 'Reclutament', value: '74%' },
   { label: 'Compliment', value: '96,4%' },
   { label: 'Ús de recursos', value: '81%' },
@@ -13,9 +18,16 @@ const KPIS = [
 const MONTHS = ['Jul', 'Ag', 'Set', 'Oct', 'Nov', 'Des']
 const REAL = [40, 90, 130, 180, 245, 292]
 const TARGET = [50, 100, 150, 200, 250, 300]
+/** Reclutament acumulat per estudi, a la mateixa escala que la línia mitjana. */
+const BY_STUDY = [
+  [35, 80, 120, 165, 215, 249],
+  [45, 95, 140, 185, 235, 255],
+  [25, 50, 85, 120, 150, 180],
+  [10, 25, 45, 65, 85, 105],
+]
 const STUDIES = [
-  { name: 'NEURO-RUTA 02 · Neurologia', percent: 83, color: 'var(--color-brand)' },
-  { name: 'ONC-024 · Oncologia', percent: 85, color: 'var(--color-brand-action)' },
+  { name: 'NEURO-RUTA 02 · Neurologia', percent: 83, color: '#7c3aed' },
+  { name: 'ONC-024 · Oncologia', percent: 85, color: '#db2777' },
   { name: 'CARD-012 · Cardiologia', percent: 60, color: 'var(--color-info)' },
   { name: 'DERM-016 · Dermatologia', percent: 35, color: 'var(--color-warning)' },
 ]
@@ -29,6 +41,7 @@ export function DirectionHeaderActions() {
         <option value="A">Edifici A</option>
         <option value="B">Edifici B</option>
       </Select>
+      <TraceButton />
       <Button asChild>
         <Link to="/estudis">Veure informes</Link>
       </Button>
@@ -53,18 +66,30 @@ export function DirectionDashboard() {
             <h2 id="evolucio" className="text-section">
               Evolució del reclutament
             </h2>
-            <ul className="flex gap-4 text-small text-ink-soft">
-              <li className="flex items-center gap-1.5">
-                <span aria-hidden className="h-0.5 w-5 bg-brand-action" />
-                Real
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <RecruitmentChart />
+            </div>
+            <ul aria-label="Llegenda" className="w-44 shrink-0 space-y-2 text-small">
+              {STUDIES.map((study) => (
+                <li key={study.name} className="flex items-center gap-2">
+                  <span aria-hidden className="h-0.5 w-5 shrink-0" style={{ background: study.color, height: 3 }} />
+                  <span className="min-w-0 truncate" title={study.name}>
+                    {study.name.split(' · ')[0]}
+                  </span>
+                </li>
+              ))}
+              <li className="flex items-center gap-2 border-t border-line pt-2">
+                <span aria-hidden className="w-5 shrink-0 bg-ink" style={{ height: 4 }} />
+                Mitjana (real)
               </li>
-              <li className="flex items-center gap-1.5">
-                <span aria-hidden className="w-5 border-t-2 border-dashed border-line-strong" />
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="w-5 shrink-0 border-t-2 border-dashed border-line-strong" />
                 Objectiu
               </li>
             </ul>
           </div>
-          <RecruitmentChart />
         </section>
         <section aria-labelledby="seguiment" className="rounded-panel border border-line bg-surface px-4 py-3">
           <h2 id="seguiment" className="text-section">
@@ -111,7 +136,7 @@ function RecruitmentChart() {
       viewBox={`0 0 ${width} ${height}`}
       className="mt-2 w-full"
       role="img"
-      aria-label={`Reclutament real de juliol a desembre: ${REAL.join(', ')}. Objectiu: ${TARGET.join(', ')}.`}
+      aria-label={`Reclutament real de juliol a desembre: ${REAL.join(', ')}. Objectiu: ${TARGET.join(', ')}. Quatre línies més, una per estudi.`}
     >
       {[0, 100, 200, 300].map((tick) => (
         <g key={tick}>
@@ -126,13 +151,86 @@ function RecruitmentChart() {
           {month}
         </text>
       ))}
+      {BY_STUDY.map((values, index) => (
+        <g key={STUDIES[index]!.name}>
+          <path d={path(values)} fill="none" stroke={STUDIES[index]!.color} strokeWidth="2" strokeLinejoin="round" />
+          {values.map((value, point) => (
+            <circle key={point} cx={x(point)} cy={y(value)} r="2.5" fill={STUDIES[index]!.color}>
+              <title>{`${STUDIES[index]!.name} · ${MONTHS[point]}: ${value}`}</title>
+            </circle>
+          ))}
+        </g>
+      ))}
       <path d={path(TARGET)} fill="none" stroke="var(--color-line-strong)" strokeWidth="2.5" strokeDasharray="6 5" />
-      <path d={path(REAL)} fill="none" stroke="var(--color-brand-action)" strokeWidth="3" strokeLinejoin="round" />
+      <path d={path(REAL)} fill="none" stroke="var(--color-ink)" strokeWidth="3.5" strokeLinejoin="round" />
       {REAL.map((value, index) => (
-        <circle key={index} cx={x(index)} cy={y(value)} r="3.5" fill="var(--color-brand-action)">
+        <circle key={index} cx={x(index)} cy={y(value)} r="3.5" fill="var(--color-ink)">
           <title>{`${MONTHS[index]}: ${value} (objectiu ${TARGET[index]})`}</title>
         </circle>
       ))}
     </svg>
+  )
+}
+
+/** Traçabilitat d'accessos: qui ha entrat a l'aplicació, quan i quant de temps ha estat dins. */
+function TraceButton() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="secondary" className="gap-1.5" onClick={() => setOpen(true)}>
+        <ShieldCheck className="size-4" aria-hidden />
+        Traçabilitat
+      </Button>
+      {open && <TraceDialog onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+function TraceDialog({ onClose }: { onClose: () => void }) {
+  const entries = useStore(accessLog)
+  const nowMs = useNowMs()
+  const total = entries.reduce((sum, entry) => sum + minutesOf(entry, nowMs), 0)
+  return (
+    <Dialog open onOpenChange={(value) => !value && onClose()}>
+      <DialogContent className="max-w-3xl">
+        <DialogTitle>Traçabilitat d’accessos</DialogTitle>
+        <DialogDescription>
+          Qui ha entrat a l’aplicació, a quina hora i quant de temps hi ha estat. {entries.length} accessos, {formatMinutes(total)} en total.
+        </DialogDescription>
+        <div className="mt-4 max-h-[60vh] overflow-y-auto">
+          <table className="w-full text-left text-small">
+            <thead className="sticky top-0 bg-surface text-ink-soft">
+              <tr className="border-b border-line">
+                <th className="py-2 pr-3 font-normal">Persona</th>
+                <th className="py-2 pr-3 font-normal">Correu</th>
+                <th className="py-2 pr-3 font-normal">Entrada</th>
+                <th className="py-2 pr-3 font-normal">Temps dins</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((entry) => (
+                <tr key={entry.id} className="border-b border-line last:border-b-0">
+                  <td className="py-2 pr-3"><span className="font-semibold">{entry.name}</span><span className="block text-ink-soft">{entry.role}</span></td>
+                  <td className="py-2 pr-3 text-ink-soft">{entry.email}</td>
+                  <td className="py-2 pr-3">{formatDayTime(entry.at)}</td>
+                  <td className="py-2 pr-3">
+                    {entry.minutes === null ? (
+                      <span className="font-semibold text-brand-action">En curs · {formatMinutes(minutesOf(entry, nowMs))}</span>
+                    ) : (
+                      formatMinutes(entry.minutes)
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <DialogFooter>
+          <Button variant="secondary" onClick={onClose}>
+            Tancar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

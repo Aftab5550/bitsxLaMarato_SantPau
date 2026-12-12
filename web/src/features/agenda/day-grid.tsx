@@ -7,7 +7,8 @@ import { ca } from '@/i18n/ca'
 import { addMinutes, dayOf, formatTime, formatTimeRange, minutesBetween } from '@/lib/dates'
 import { lowerFirst } from '@/lib/text'
 import { cn } from '@/lib/utils'
-import { assignLanes, availableRanges, axisRange, dayAxis, gaps, hoursOf, labelSpot, position, type Range } from './layout'
+import { assignLanes, availableRanges, axisRange, dayAxis, freeRanges, gaps, hoursOf, labelSpot, position, type Range } from './layout'
+import type { NewAppointmentStart } from './new-appointment-dialog'
 import { appointmentTone, describeAppointment, spaceConflicts, type AgendaNames, type AgendaRow, type Grouping } from './rows'
 
 const text = ca.agenda
@@ -32,10 +33,14 @@ interface DayGridProps {
   onHoverPatient?: (id: string | undefined) => void
   /** Amb un pacient triat, els espais es despleguen per veure'n les reserves. */
   openSpaces?: boolean
+  now?: string
+  /** Clic en un espai lliure: cita nova. */
+  onAddAppointment?: (start: NewAppointmentStart) => void
 }
 
 export function DayGrid({
   day, agenda, grouping, rows, spaces, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient, openSpaces,
+  now, onAddAppointment,
 }: DayGridProps) {
   const [toggled, setOpen] = useState<boolean>()
   const open = toggled ?? Boolean(openSpaces)
@@ -62,6 +67,8 @@ export function DayGrid({
       focus={focus}
       onDropAppointment={onDropAppointment}
       onHoverPatient={onHoverPatient}
+      now={now}
+      onAddAppointment={onAddAppointment}
     />
   )
   return (
@@ -94,13 +101,13 @@ export function DayGrid({
   )
 }
 
-interface RowProps extends Pick<DayGridProps, 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect' | 'focus' | 'onDropAppointment' | 'onHoverPatient'> {
+interface RowProps extends Pick<DayGridProps, 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect' | 'focus' | 'onDropAppointment' | 'onHoverPatient' | 'now' | 'onAddAppointment'> {
   row: AgendaRow
   frame: Range
   hours: number
 }
 
-function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient }: RowProps) {
+function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient, now, onAddAppointment }: RowProps) {
   const { lanes, laneOf } = assignLanes(row.appointments)
   // La fila té una reserva del pacient destacat: el nom també es destaca.
   const reserved = focus !== undefined && row.appointments.some((item) => item.participant_id === focus)
@@ -152,6 +159,9 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect,
             />
           ))}
         {row.resource && <BlockLabels row={row} frame={frame} agenda={agenda} />}
+        {row.resource && onAddAppointment && (
+          <FreeSlots row={row} frame={frame} agenda={agenda} now={now ?? frame.start} onAdd={onAddAppointment} />
+        )}
         {row.appointments.map((item) => {
           const activity = names.activity(item.study_id, item.activity_id)
           // En mitja hora només hi cap l'hora.
@@ -161,6 +171,7 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect,
           return (
             <AppointmentBlock
               key={item.id}
+              phone={item.modality === 'telefonica'}
               tone={appointmentTone(item)}
               title={byParticipant ? activity : patientLabel(item.participant_id)}
               detail={byParticipant ? formatTime(item.start) : withActivity}
@@ -258,3 +269,47 @@ function Margin({
     />
   )
 }
+
+/** Espais lliures del recurs: es marquen en verd i, amb un clic, s'hi crea una cita nova. */
+function FreeSlots({ row, frame, agenda, now, onAdd }: {
+  row: AgendaRow; frame: Range; agenda: AgendaResponse; now: string; onAdd: (start: NewAppointmentStart) => void
+}) {
+  const day = dayOf(frame.start)
+  const busy = [
+    ...row.appointments,
+    ...agenda.blocks.filter((block) => block.resource_id === row.id && dayOf(block.start) === day),
+  ]
+  const slots = agenda.slots.filter((slot) => slot.resource_id === row.id && dayOf(slot.start) === day)
+  const free = freeRanges(slots, busy, agenda.margin_after_min, now > frame.start ? now : frame.start)
+  return (
+    <>
+      {free.map((range) => {
+        const place = position(range, frame)
+        if (!place) return null
+        const label = formatTimeRange(range.start, range.end)
+        return (
+          <button
+            key={range.start}
+            type="button"
+            title={`Espai lliure ${label}: clic per afegir una cita`}
+            aria-label={`Espai lliure de ${row.name}, ${label}. Afegir una cita`}
+            onClick={() => onAdd({ day, time: roundUp(range.start), resourceId: row.id, until: range.end })}
+            className="group absolute inset-y-1 z-[5] flex items-center justify-center overflow-hidden rounded-block border border-dashed border-brand bg-brand-soft/60 text-mini font-semibold text-brand-strong hover:bg-brand-soft"
+            style={place}
+          >
+            <span className="truncate px-1">+ Lliure</span>
+          </button>
+        )
+      })}
+    </>
+  )
+}
+
+/** Hora d'inici arrodonida als 5 minuts següents. */
+function roundUp(at: string): string {
+  const [h, m] = at.slice(11, 16).split(':').map(Number) as [number, number]
+  const total = Math.ceil((h * 60 + m) / 5) * 5
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
+export { roundUp }

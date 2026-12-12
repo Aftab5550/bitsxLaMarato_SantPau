@@ -11,7 +11,7 @@ import { dayOf } from '@/lib/dates'
 import type { ClosedSlot } from './block-dialog'
 import { CapacityRadar } from './capacity-radar'
 import { DaySchedule } from './day-schedule'
-import { Risks } from './risks'
+import { EquipmentGroups } from './equipment-groups'
 import { SectionsTable } from './sections-table'
 import { capacitySummary } from './summary'
 
@@ -46,39 +46,40 @@ function LoadedCapacity({ capacity: { resources, risks } }: { capacity: Capacity
   const activityName = useActiveActivityName()
   const sections = useSections()
   const [closed, setClosed] = useState<ClosedSlot>()
-  const { title, detail } = capacitySummary(resources, risks, now, activityName)
+  const { detail } = capacitySummary(resources, risks, now, activityName)
   return (
     <Screen name={ca.nav.capacity}>
-      <ScreenTitle detail={detail}>{title}</ScreenTitle>
+      <ScreenTitle detail={detail}>Disponibilitat equips i sales</ScreenTitle>
       {resources.length === 0 ? (
         <EmptyState title={text.empty} />
       ) : (
         <>
+          <EquipmentGroups />
           <CapacityRadar resources={resources} activityName={activityName} />
           <DaySchedule resources={resources} activityName={activityName} />
         </>
       )}
-      <div className="mt-6 grid grid-cols-[400px_minmax(0,1fr)] gap-12">
-        <Risks risks={risks} resources={resources} />
-        <section>
-          <h2 className="mb-1 text-section">{text.sections}</h2>
-          <div role="status">
-            {closed && (
-              <p className="my-2 rounded-control bg-brand-soft px-3.5 py-2.5 text-item text-brand-strong">
-                {closed.message}{' '}
-                {closed.incidentId && (
-                  <Link to={`/imprevistos/${closed.incidentId}`} className="rounded-block underline">
-                    {ca.block.openIncident}
-                  </Link>
-                )}
-              </p>
-            )}
-          </div>
-          <QueryView query={sections} loading={<LoadingState rows={5} />}>
-            {(list) => <SectionsTable sections={list} onClosed={setClosed} />}
-          </QueryView>
-        </section>
-      </div>
+      <section className="mt-8 border-t border-line pt-6">
+        <h2 className="text-section">{text.sections}</h2>
+        <p className="mb-3 text-small text-ink-soft">
+          Cada secció diu si té al dia el calendari del mes vinent. Si està pendent, podeu enviar-li un recordatori.
+        </p>
+        <div role="status">
+          {closed && (
+            <p className="my-2 rounded-control bg-brand-soft px-3.5 py-2.5 text-item text-brand-strong">
+              {closed.message}{' '}
+              {closed.incidentId && (
+                <Link to={`/imprevistos/${closed.incidentId}`} className="rounded-block underline">
+                  {ca.block.openIncident}
+                </Link>
+              )}
+            </p>
+          )}
+        </div>
+        <QueryView query={sections} loading={<LoadingState rows={5} />}>
+          {(list) => <SectionsTable sections={list} onClosed={setClosed} />}
+        </QueryView>
+      </section>
     </Screen>
   )
 }

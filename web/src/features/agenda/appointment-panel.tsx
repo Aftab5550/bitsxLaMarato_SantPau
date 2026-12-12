@@ -90,6 +90,7 @@ export function AppointmentPanel({
         <DetailList
           items={[
             { label: text.scheduled, value: text.when(shortDate(item.start), formatTimeRange(item.start, item.end)) },
+            { label: 'Tipus', value: item.modality === 'telefonica' ? 'Telefònica' : 'Presencial' },
             {
               label: text.validated,
               value: item.validated

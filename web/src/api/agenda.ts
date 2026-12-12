@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
-import type { ISODate, MoveRequest } from './contract'
+import type { CreateAppointmentRequest, ISODate, MoveRequest } from './contract'
 
 interface AgendaOptions {
   from?: ISODate
@@ -35,6 +35,22 @@ export function useMoveAppointment() {
   return useMutation({
     mutationFn: (body: MoveRequest & { reason: string }) => api.post('/api/appointments/move', { body }),
     // Toca agenda, participants, capacitat i registre. Si falla amb 409, també cal l'agenda nova.
+    onSettled: () => client.invalidateQueries(),
+  })
+}
+
+export function useCreateAppointment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: CreateAppointmentRequest) => api.post('/api/appointments/create', { body }),
+    onSettled: () => client.invalidateQueries(),
+  })
+}
+
+export function useCancelAppointment() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { appointment_id: string; reason: string }) => api.post('/api/appointments/cancel', { body }),
     onSettled: () => client.invalidateQueries(),
   })
 }

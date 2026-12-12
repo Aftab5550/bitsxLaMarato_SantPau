@@ -12,6 +12,7 @@ import { ca } from '@/i18n/ca'
 import { cn } from '@/lib/utils'
 import { ActivateDialog } from './activate-dialog'
 import { SharedResources } from './shared-resources'
+import { RequestScreen } from './request-screen'
 import { SoaTable } from './soa-table'
 
 const text = ca.studyImport
@@ -19,6 +20,12 @@ const BACK = { to: '/estudis', label: ca.studies.title }
 
 /** Tres passos: pujar, revisar i activar. Amb ?estudi= es continua una revisió ja pujada. */
 export function ImportScreen() {
+  const [params] = useSearchParams()
+  if (!params.get('estudi')) return <RequestScreen />
+  return <ImportFlow />
+}
+
+function ImportFlow() {
   const [params, setParams] = useSearchParams()
   const studyId = params.get('estudi') ?? undefined
   const saved = useStudyImport(studyId)

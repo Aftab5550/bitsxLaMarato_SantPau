@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input, Select } from '@/components/ui/input'
 import { ca } from '@/i18n/ca'
-import { addMinutes, dayOf, formatTime, minutesBetween } from '@/lib/dates'
+import { addDays, addMinutes, dayOf, formatTime, minutesBetween } from '@/lib/dates'
 
 const text = ca.move
 
@@ -95,6 +95,38 @@ function MoveForm({ item, resources, agendaVersion, onMoved, initial }: Omit<Mov
         }
       }}
     >
+      {/* Moure la cita endarrere o endavant d'un cop. */}
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-small text-ink-soft">Moure:</span>
+        {[
+          { label: '« 1 setmana abans', days: -7 },
+          { label: '‹ 1 dia abans', days: -1 },
+          { label: '1 dia després ›', days: 1 },
+          { label: '1 setmana després »', days: 7 },
+        ].map((shift) => (
+          <button
+            key={shift.days}
+            type="button"
+            onClick={() => /^\d{4}-\d{2}-\d{2}$/.test(day) && setDay(addDays(day, shift.days))}
+            className="rounded-control border border-line-strong bg-surface px-2.5 py-1 text-small hover:border-brand"
+          >
+            {shift.label}
+          </button>
+        ))}
+        {[
+          { label: '−30 min', minutes: -30 },
+          { label: '+30 min', minutes: 30 },
+        ].map((shift) => (
+          <button
+            key={shift.minutes}
+            type="button"
+            onClick={() => complete && setTime(addMinutes(start, shift.minutes).slice(11))}
+            className="rounded-control border border-line-strong bg-surface px-2.5 py-1 text-small hover:border-brand"
+          >
+            {shift.label}
+          </button>
+        ))}
+      </div>
       <div className="grid grid-cols-2 gap-4">
         <Field label={text.day}>
           {(field) => <Input {...field} type="date" value={day} onChange={(event) => setDay(event.target.value)} />}

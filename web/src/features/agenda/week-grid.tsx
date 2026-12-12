@@ -7,7 +7,9 @@ import { ScrollTable } from '@/components/scroll-table'
 import { ca } from '@/i18n/ca'
 import { dayOf, formatDayShort, formatTime } from '@/lib/dates'
 import { cn } from '@/lib/utils'
-import { availableRanges } from './layout'
+import { availableRanges, freeRanges } from './layout'
+import { roundUp } from './day-grid'
+import type { NewAppointmentStart } from './new-appointment-dialog'
 import { appointmentTone, describeAppointment, spaceConflicts, type AgendaNames, type AgendaRow, type Grouping } from './rows'
 
 const text = ca.agenda
@@ -30,12 +32,14 @@ interface WeekGridProps {
   onDropAppointment?: (id: string, day: ISODate, resourceId: string | undefined, time?: string) => void
   onHoverPatient?: (id: string | undefined) => void
   openSpaces?: boolean
+  /** Clic en un espai lliure: cita nova. */
+  onAddAppointment?: (start: NewAppointmentStart) => void
 }
 
 export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, openSpaces, ...cells }: WeekGridProps) {
   const [toggled, setOpen] = useState<boolean>()
   const open = toggled ?? Boolean(openSpaces)
-  const row = (item: AgendaRow) => <WeekRow key={item.id} row={item} days={days} {...cells} />
+  const row = (item: AgendaRow) => <WeekRow key={item.id} row={item} days={days} now={now} {...cells} />
   return (
     <ScrollTable className="min-h-60 rounded-panel border border-line">
       <table className="w-full min-w-215 table-fixed border-collapse text-left">
@@ -90,11 +94,11 @@ export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, openSpac
   )
 }
 
-type WeekRowProps = Pick<WeekGridProps, 'days' | 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect' | 'focus' | 'onDropAppointment' | 'onHoverPatient'> & {
+type WeekRowProps = Pick<WeekGridProps, 'days' | 'now' | 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect' | 'focus' | 'onDropAppointment' | 'onHoverPatient' | 'onAddAppointment'> & {
   row: AgendaRow
 }
 
-function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient }: WeekRowProps) {
+function WeekRow({ row, days, now, agenda, grouping, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient, onAddAppointment }: WeekRowProps) {
   const reserved =
     focus !== undefined &&
     row.appointments.some((item) => item.participant_id === focus && days.includes(dayOf(item.start)))
@@ -146,6 +150,7 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect, foc
                   return (
                     <li key={item.id} className="min-w-0">
                       <AppointmentBlock
+                        phone={item.modality === 'telefonica'}
                         tone={appointmentTone(item)}
                         title={
                           grouping === 'participant'
@@ -166,10 +171,48 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect, foc
                   )
                 })}
               </ul>
+              {!closed && row.resource && onAddAppointment && (
+                <FreeChips row={row} day={day} now={now} agenda={agenda} onAdd={onAddAppointment} />
+              )}
             </div>
           </td>
         )
       })}
     </tr>
+  )
+}
+
+/** Espais lliures del dia en una cel·la de la setmana: n'ensenya dos i compta la resta. */
+function FreeChips({ row, day, now, agenda, onAdd }: {
+  row: AgendaRow; day: ISODate; now: ISODateTime; agenda: AgendaResponse; onAdd: (start: NewAppointmentStart) => void
+}) {
+  const busy = [
+    ...row.appointments.filter((item) => dayOf(item.start) === day),
+    ...agenda.blocks.filter((block) => block.resource_id === row.id && dayOf(block.start) === day),
+  ]
+  const slots = agenda.slots.filter((slot) => slot.resource_id === row.id && dayOf(slot.start) === day)
+  const free = freeRanges(slots, busy, agenda.margin_after_min, now > `${day}T00:00` ? now : `${day}T00:00`)
+  if (free.length === 0) return null
+  const shown = free.slice(0, 2)
+  return (
+    <ul className="mt-1 flex flex-wrap gap-1">
+      {shown.map((range) => (
+        <li key={range.start}>
+          <button
+            type="button"
+            title={`Espai lliure ${formatTime(range.start)}–${formatTime(range.end)}: clic per afegir una cita`}
+            onClick={() => onAdd({ day, time: roundUp(range.start), resourceId: row.id, until: range.end })}
+            className="rounded-block border border-dashed border-brand bg-brand-soft/60 px-1.5 text-mini font-semibold text-brand-strong hover:bg-brand-soft"
+          >
+            + {formatTime(range.start)}–{formatTime(range.end)}
+          </button>
+        </li>
+      ))}
+      {free.length > shown.length && (
+        <li className="text-mini text-brand-strong" title={free.slice(2).map((range) => `${formatTime(range.start)}–${formatTime(range.end)}`).join(', ')}>
+          +{free.length - shown.length} lliures
+        </li>
+      )}
+    </ul>
   )
 }

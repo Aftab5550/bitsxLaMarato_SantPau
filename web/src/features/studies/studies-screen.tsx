@@ -15,12 +15,13 @@ import { ca } from '@/i18n/ca'
 import { formatMonthSpan } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { SoaLegend, SoaTable } from './soa-table'
+import { ItRequestButton } from './it-request'
 
 const text = ca.studies
 const STATUS_TONE: Record<StudyStatus, Tone> = {
   active: 'confirmed', to_review: 'pending', draft: 'neutral', archived: 'neutral',
 }
-const COLUMN_CLASS = { version: 'w-27.5', participants: 'w-37.5', period: 'w-70', status: 'w-75' }
+const COLUMN_CLASS = { version: 'w-27.5', participants: 'w-37.5', period: 'w-70', status: 'w-105' }
 const isPending = (study: StudySummary) => study.status === 'to_review' || study.status === 'draft'
 
 export function StudiesScreen() {
@@ -87,6 +88,7 @@ export function StudiesScreen() {
       cell: ({ row: { original } }) => (
         <div className="flex items-center justify-between gap-2">
           <StatusTag tone={STATUS_TONE[original.status]}>{text.status[original.status]}</StatusTag>
+          <ItRequestButton study={original} />
           {isPending(original) && can('study:import') && (
             <Button asChild variant="quiet" className="px-2 text-small font-semibold">
               <Link

@@ -1,57 +1,57 @@
 [
- {
-  "user": {
-   "id": "coordinacio",
-   "display_name": "Coordinació",
-   "role": "coordinacio",
-   "groups": [],
-   "resource_id": null,
-   "logged_in_at": "2027-02-01T07:52"
+  {
+    "user": {
+      "id": "coordinacio",
+      "display_name": "Coordinació",
+      "role": "coordinacio",
+      "groups": [],
+      "resource_id": null,
+      "logged_in_at": "2027-02-01T07:52"
+    },
+    "now": "2027-02-01T12:10",
+    "agenda_version": 1,
+    "open_incidents": 2
   },
-  "now": "2027-02-01T12:10",
-  "agenda_version": 1,
-  "open_incidents": 2
- },
- {
-  "user": {
-   "id": "resp-nps",
-   "display_name": "Responsable de Neuropsicologia",
-   "role": "responsable_seccio",
-   "groups": [
-    "NPS",
-    "SALA_NPS"
-   ],
-   "resource_id": null,
-   "logged_in_at": "2027-02-01T08:05"
+  {
+    "user": {
+      "id": "resp-nps",
+      "display_name": "Responsable Metge",
+      "role": "responsable_seccio",
+      "groups": [
+        "NPS",
+        "SALA_NPS"
+      ],
+      "resource_id": null,
+      "logged_in_at": "2027-02-01T08:05"
+    },
+    "now": "2027-02-01T12:10",
+    "agenda_version": 1,
+    "open_incidents": 2
   },
-  "now": "2027-02-01T12:10",
-  "agenda_version": 1,
-  "open_incidents": 2
- },
- {
-  "user": {
-   "id": "neu01",
-   "display_name": "Neurologia 1",
-   "role": "professional",
-   "groups": [],
-   "resource_id": "NEU01",
-   "logged_in_at": "2027-02-15T07:55"
+  {
+    "user": {
+      "id": "neu01",
+      "display_name": "Neurologia 1",
+      "role": "professional",
+      "groups": [],
+      "resource_id": "NEU01",
+      "logged_in_at": "2027-02-15T07:55"
+    },
+    "now": "2027-02-15T09:10",
+    "agenda_version": 1,
+    "open_incidents": 2
   },
-  "now": "2027-02-15T09:10",
-  "agenda_version": 1,
-  "open_incidents": 2
- },
- {
-  "user": {
-   "id": "direccio",
-   "display_name": "Direcció",
-   "role": "direccio",
-   "groups": [],
-   "resource_id": null,
-   "logged_in_at": "2027-02-01T09:00"
-  },
-  "now": "2027-02-01T12:10",
-  "agenda_version": 1,
-  "open_incidents": 2
- }
+  {
+    "user": {
+      "id": "direccio",
+      "display_name": "Direcció",
+      "role": "direccio",
+      "groups": [],
+      "resource_id": null,
+      "logged_in_at": "2027-02-01T09:00"
+    },
+    "now": "2027-02-01T12:10",
+    "agenda_version": 1,
+    "open_incidents": 2
+  }
 ]

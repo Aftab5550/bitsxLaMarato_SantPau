@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Phone, TriangleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAgenda } from '@/api/agenda'
@@ -6,6 +6,7 @@ import { useParticipants } from '@/api/participants'
 import { patientLabel } from '@/lib/patients'
 import { formatDayTime } from '@/lib/dates'
 import { MoveDialog } from './move-dialog'
+import { NewAppointmentDialog, type NewAppointmentStart } from './new-appointment-dialog'
 import { API_MODE } from '@/api/config'
 import type { AgendaResponse, ISODate } from '@/api/contract'
 import { useActivityNames, useStudyNames } from '@/api/studies'
@@ -43,6 +44,7 @@ export function AgendaScreen() {
   const [drop, setDrop] = useState<{ id: string; day: ISODate; time?: string; resourceIds: string[] }>()
   const [params, setParams] = useSearchParams()
   const [movedId, setMovedId] = useState<string>()
+  const [adding, setAdding] = useState<NewAppointmentStart>()
   // Pacient on hi ha el ratolí: destaca les seves visites i espais mentre hi és.
   const [hovered, setHovered] = useState<string>()
   const [openedHere, setOpenedHere] = useState(false)
@@ -113,6 +115,7 @@ export function AgendaScreen() {
     const grid = {
       agenda: data, grouping, rows, spaces, names, selectedId: selected?.id, onSelect: select, focus: hovered ?? focus,
       onDropAppointment, onHoverPatient: setHovered, openSpaces: focus !== undefined,
+      onAddAppointment: can('appointment:move') ? setAdding : undefined,
     }
     const dropped = drop && appointments.find((item) => item.id === drop.id)
     return (
@@ -136,7 +139,19 @@ export function AgendaScreen() {
             onOpenDay={(date) => goTo(date, { vista: undefined })}
           />
         ) : (
-          <DayGrid {...grid} day={day} />
+          <DayGrid {...grid} day={day} now={now} />
+        )}
+        {adding && (
+          <NewAppointmentDialog
+            key={`${adding.day}-${adding.time}-${adding.resourceId}`}
+            start={adding}
+            resources={data.resources}
+            onClose={() => setAdding(undefined)}
+            onCreated={(start) => {
+              setAdding(undefined)
+              set({ dia: dayOf(start) })
+            }}
+          />
         )}
         {dropped && drop && (
           <MoveDialog
@@ -159,7 +174,9 @@ export function AgendaScreen() {
         {(hovered ?? focus) && (
           <p className="mt-3 shrink-0 text-small font-semibold text-brand-strong">{text.focusHint(patientLabel((hovered ?? focus)!))}</p>
         )}
-        <p className="mt-3 shrink-0 text-small text-ink-soft">{text.dragHint}</p>
+        <p className="mt-3 shrink-0 text-small text-ink-soft">
+          {text.dragHint} Els espais lliures surten en verd amb un “+”: feu-hi clic per afegir una cita nova, presencial o telefònica.
+        </p>
         <Legend
           tones={[...new Set(shown.map(appointmentTone))]}
           margin={!week && rows.some((row) => row.resource) ? data.margin_after_min : undefined}
@@ -313,6 +330,7 @@ function Legend({ tones, margin }: { tones: readonly AppointmentTone[]; margin: 
           { label: text.margin(margin), swatch: 'border-dashed border-line-strong bg-page' },
         ]),
     ...TONE_ORDER.filter((tone) => tones.includes(tone)).map((tone) => ({ label: text.tone[tone], swatch: SWATCH[tone] })),
+    { label: 'Espai lliure: afegir cita', swatch: 'border-dashed border-brand bg-brand-soft' },
   ]
   return (
     <ul aria-label={text.legend} className="mt-4.5 flex shrink-0 flex-wrap short:mt-2.5 gap-x-5 gap-y-2 text-small text-ink-soft">
@@ -322,6 +340,10 @@ function Legend({ tones, margin }: { tones: readonly AppointmentTone[]; margin: 
           {label}
         </li>
       ))}
+      <li className="flex items-center gap-1.5">
+        <Phone className="size-3.5" aria-hidden />
+        Telefònica (sense icona: presencial)
+      </li>
     </ul>
   )
 }

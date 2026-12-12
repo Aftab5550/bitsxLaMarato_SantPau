@@ -5,6 +5,7 @@ import { AuditScreen } from '@/features/audit/audit-screen'
 import { CapacityScreen } from '@/features/capacity/capacity-screen'
 import { DoctorsScreen } from '@/features/doctors/doctors-screen'
 import { ControlScreen } from '@/features/control/control-screen'
+import { ChangesScreen } from '@/features/control/changes-screen'
 import { IncidentListScreen } from '@/features/incidents/incident-list-screen'
 import { IncidentScreen } from '@/features/incidents/incident-screen'
 import { MyDayScreen } from '@/features/my-day/my-day-screen'
@@ -50,6 +51,7 @@ export const routes: RouteObject[] = [
           screen('/participants', 'participants', <ParticipantListScreen />),
           screen('/participants/:id', 'participants', <ParticipantScreen />),
           screen('/metges', 'doctors', <DoctorsScreen />),
+          screen('/canvis', 'control', <ChangesScreen />),
           screen('/capacitat', 'capacity', <CapacityScreen />),
           screen('/el-meu-dia', 'my_day', <MyDayScreen />),
           screen('/estudis', 'studies', <StudiesScreen />),

@@ -4,7 +4,7 @@
  */
 import type {
   ActionRequest, AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
-  CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, MyDay, Participant,
+  CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, CreateAppointmentRequest, MyDay, Participant,
   ParticipantSummary, RejectRequest, ResourceDemand, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
   Urgency, VisitForm,
 } from '@/api/contract'
@@ -60,17 +60,24 @@ interface Data {
 // TypeScript infereix `string` on el contracte té unions: el tipus es fixa aquí, un sol cop.
 const seed = <T>(json: unknown): T => structuredClone(json) as T
 
+/** Demo: el tancament de visita dels pacients parells es fa per telèfon. */
+const withModality = (list: Appointment[]): Appointment[] =>
+  list.map((item) => ({
+    ...item,
+    modality: item.modality ?? (item.activity_id === 'A10' && Number(item.participant_id.slice(1)) % 2 === 0 ? 'telefonica' : 'presencial'),
+  }))
+
 const initialData = (): Data => ({
   // Més pacients agendats a la setmana d'exemple (còpia de demostració).
   agenda: ((agenda: AgendaResponse) => ({
     ...agenda,
-    appointments: [...agenda.appointments, ...seed<AgendaResponse['appointments']>(agendaExtraJson)],
+    appointments: withModality([...agenda.appointments, ...seed<AgendaResponse['appointments']>(agendaExtraJson)]),
   }))(seed(agendaJson)),
   audit: seed(auditJson),
   capacity: seed(capacityJson),
   incidents: seed(incidentsJson),
   myDay: seed(myDayJson),
-  participants: seed(participantsJson),
+  participants: seed<Participant[]>(participantsJson).map((item) => ({ ...item, appointments: withModality(item.appointments) })),
   sections: seed(sectionsJson),
   studies: seed(studiesJson),
   imports: [seed(importPreviewJson)],
@@ -584,6 +591,69 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     return agenda()
   }
 
+  /** Cita nova en un espai lliure (demo). Es comprova igual que un moviment. */
+  const create = (body: CreateAppointmentRequest): AgendaResponse => {
+    authorize('appointment:move')
+    const reason = requireReason(body.reason)
+    const study = data.studies.find((item) => item.id === body.study_id)
+    const activity = study?.activities.find((item) => item.id === body.activity_id)
+    if (!study || !activity) throw invalid('Cal triar una prova de l’estudi.')
+    const participant = findParticipant(body.participant_id)
+    if (!body.resource_ids?.length) throw invalid('Cal indicar almenys un recurs.')
+    sequence += 1
+    const id = `${body.participant_id}-${body.visit_id}-${body.activity_id}-N${sequence}`
+    const end = addMinutes(body.start, activity.duration_min)
+    const { messages } = placementProblems(
+      { id, participant_id: body.participant_id, start: body.start, end, resource_ids: body.resource_ids },
+      new Set(),
+    )
+    if (messages.length > 0) throw invalid(messages[0]!)
+    const appointment: Appointment = {
+      id, study_id: body.study_id, participant_id: body.participant_id, visit_id: body.visit_id,
+      activity_id: body.activity_id, start: body.start, end, resource_ids: [...body.resource_ids],
+      status: 'scheduled', validated: null, conflict: null, change_requested: false,
+      result: { status: 'none', expected_at: null }, modality: body.modality, cancelled: null,
+    }
+    data.agenda.appointments.push(appointment)
+    participant.appointments.push(structuredClone(appointment))
+    data.agenda.agenda_version += 1
+    refreshParticipants()
+    log({
+      action: 'appointment_moved',
+      title: `Cita nova per a ${body.participant_id}`,
+      detail: `${activity.name}, ${formatDayLong(body.start)}, de ${formatTimeRange(body.start, end)} (${body.modality === 'telefonica' ? 'telefònica' : 'presencial'})`,
+      affects: [body.participant_id],
+      after: formatDayLong(body.start),
+      reason,
+      validation: 'approved',
+    })
+    return agenda()
+  }
+
+  /** Anul·la una cita: el lloc queda lliure i surt com a anul·lació per revisar. */
+  const cancel = (body: { appointment_id: string; reason: string }): AgendaResponse => {
+    authorize('appointment:move')
+    const reason = requireReason(body.reason)
+    const appointment = findAppointment(body.appointment_id)
+    if (!isFuture(appointment)) throw invalid('Aquesta cita ja no es pot anul·lar.')
+    updateAppointment(appointment.id, (item) => {
+      item.status = 'cancelled'
+      item.cancelled = { by: userName(), at: now(), reason }
+    })
+    data.agenda.agenda_version += 1
+    refreshParticipants()
+    log({
+      action: 'appointment_moved',
+      title: `Cita de ${appointment.participant_id} anul·lada`,
+      detail: `${formatDayLong(appointment.start)}, de ${formatTimeRange(appointment.start, appointment.end)}`,
+      affects: [appointment.participant_id],
+      before: formatDayLong(appointment.start),
+      reason,
+      validation: 'approved',
+    })
+    return agenda()
+  }
+
   // ---------- Participants ----------
 
   // Demo: alguns pacients en etapes diferents, perquè el recorregut es vegi variat.
@@ -1050,7 +1120,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
   return {
     login, session,
     incidents, incident, approve, reject, recalculate, remind, takeAction,
-    agenda, checkMove, move,
+    agenda, checkMove, move, create, cancel,
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,
     myDay, saveForm, addAdverseEvent, validateForm,

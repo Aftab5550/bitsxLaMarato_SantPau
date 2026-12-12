@@ -63,7 +63,7 @@ export const ca = {
     failed: 'No s’ha pogut entrar.',
     users: {
       coordinacio: { name: 'Coordinació', detail: 'Ho veu tot, tria alternatives i importa estudis.' },
-      'resp-nps': { name: 'Responsable de Neuropsicologia', detail: 'Veu la seva secció i n’edita la disponibilitat.' },
+      'resp-nps': { name: 'Responsable Metge', detail: 'Veu la seva secció i n’edita la disponibilitat.' },
       neu01: { name: 'Neurologia 1', detail: 'Treballa amb el seu dia i valida les seves visites.' },
       direccio: { name: 'Direcció', detail: 'Consulta tota la informació, sense canviar res.' },
     },
@@ -228,7 +228,9 @@ export const ca = {
     whyHint: 'Tria un motiu o escriu-lo. Queda registrat i s’avisa el pacient.',
     quickReasons: [
       'Petició del pacient',
+      'El pacient no pot venir',
       'Professional no disponible',
+      'Equip avariat',
       'Equip o espai no disponible',
       'Reorganització de l’agenda',
       'Resultat pendent d’una prova prèvia',
@@ -457,7 +459,7 @@ export const ca = {
 
   studies: {
     title: 'Estudis',
-    import: 'Importar estudi',
+    import: 'Petició d’inclusió d’estudi',
     empty: 'Encara no hi ha cap estudi',
     columns: { name: 'Estudi', version: 'Versió', participants: 'Pacients', period: 'Període de proves', status: 'Estat' },
     example: (name: string) => `${name}, estudi d’exemple`,

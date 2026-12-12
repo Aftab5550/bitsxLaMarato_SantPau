@@ -1,4 +1,4 @@
-import { ArrowRightLeft, GripVertical } from 'lucide-react'
+import { ArrowRightLeft } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { CapacityResource } from '@/api/contract'
 import { useCan, useSession } from '@/app/session'
@@ -80,6 +80,8 @@ export function DaySchedule({
   const weeks = resources[0]?.weeks.map((week) => week.week_start) ?? []
   const [week, setWeek] = useState(weeks[0] ?? '')
   const [dragging, setDragging] = useState<string | null>(null)
+  const [res, setRes] = useState(resources[0]?.resource_id ?? '')
+  const current = res || resources[0]?.resource_id || ''
 
   const nameOf = (id: string) => resources.find((item) => item.resource_id === id)?.name ?? id
   const label = (slot: Slot) => `${upperFirst(formatWeekday(slot.day))} ${formatDayMonthShort(slot.day)}, ${formatTime(`${slot.day}T${slot.time}`)}`
@@ -152,24 +154,68 @@ export function DaySchedule({
         </div>
       )}
 
-      <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${resources.length}, minmax(0, 1fr))` }}>
+      <div role="tablist" aria-label="Equip" className="mb-3 flex gap-2">
         {resources.map((resource) => {
-          const days = [...new Set(slots.filter((slot) => slot.resource === resource.resource_id && slot.day >= week && slot.day < addDays(week, 7)).map((slot) => slot.day))]
+          const mine = slots.filter((slot) => slot.resource === resource.resource_id && slot.day >= week && slot.day < addDays(week, 7))
+          const busy = mine.filter((slot) => slot.entry).length
+          const risk = mine.filter((slot) => slot.entry?.risk).length
+          const on = resource.resource_id === current
           return (
-            <div key={resource.resource_id} className="rounded-panel border border-line p-4">
-              <h3 className="mb-3 text-item font-semibold">{resource.name}</h3>
-              <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(days.length, 1)}, minmax(0, 1fr))` }}>
-                {days.map((day) => (
-                  <div key={day}>
-                    <p className="mb-1.5 text-small font-semibold">
-                      {upperFirst(formatWeekday(day))} {formatDayMonthShort(day)}
-                    </p>
-                    <ul className="flex flex-col gap-1.5">
-                      {slots
-                        .filter((slot) => slot.resource === resource.resource_id && slot.day === day)
-                        .map((slot) => (
-                          <li
-                            key={slot.key}
+            <button
+              key={resource.resource_id}
+              role="tab"
+              aria-selected={on}
+              onClick={() => setRes(resource.resource_id)}
+              className={cn(
+                'rounded-control border px-4 py-2 text-left',
+                on ? 'border-brand-action bg-brand-soft' : 'border-line-strong bg-white',
+              )}
+            >
+              <span className="block text-item font-semibold">{resource.name}</span>
+              <span className="block text-small text-ink-soft">
+                {busy} ocupats · {mine.length - busy} lliures
+                {risk > 0 && <span className="font-semibold text-critical"> · {risk} en risc</span>}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mb-2 flex flex-wrap gap-4 text-small text-ink-soft">
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-brand bg-brand-soft" />Ocupat</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-dashed border-line-strong bg-white" />Lliure</span>
+        <span className="flex items-center gap-1.5"><span className="size-3 rounded-sm border border-critical bg-critical-bg" />En risc</span>
+      </div>
+
+      {(() => {
+        const mine = slots.filter((slot) => slot.resource === current && slot.day >= week && slot.day < addDays(week, 7))
+        const days = [...new Set(mine.map((slot) => slot.day))].sort()
+        const rows = Math.max(0, ...days.map((day) => mine.filter((slot) => slot.day === day).length))
+        if (days.length === 0) return <p className="rounded-panel border border-line p-4 text-ink-soft">Sense servei aquesta setmana.</p>
+        const cell = (day: string, n: number) => mine.filter((slot) => slot.day === day)[n]
+        return (
+          <div className="overflow-x-auto rounded-panel border border-line">
+            <div className="grid min-w-160" style={{ gridTemplateColumns: `72px repeat(${days.length}, minmax(0, 1fr))` }}>
+              <div className="border-b border-line bg-page p-2" />
+              {days.map((day) => (
+                <div key={day} className="border-b border-l border-line bg-page p-2 text-item font-semibold">
+                  {upperFirst(formatWeekday(day))} <span className="font-normal text-ink-soft">{formatDayMonthShort(day)}</span>
+                </div>
+              ))}
+              {Array.from({ length: rows }, (_, n) => (
+                <div key={n} className="contents">
+                  <div className="border-b border-line p-2 text-small font-semibold">
+                    {(() => {
+                      const first = days.map((day) => cell(day, n)).find(Boolean)
+                      return first ? formatTime(`${first.day}T${first.time}`) : ''
+                    })()}
+                  </div>
+                  {days.map((day) => {
+                    const slot = cell(day, n)
+                    return (
+                      <div key={day} className="border-b border-l border-line p-1.5">
+                        {slot && (
+                          <div
                             draggable={editable && slot.entry !== null}
                             onDragStart={(event) => {
                               event.dataTransfer.setData('text/x-forat', slot.key)
@@ -185,45 +231,41 @@ export function DaySchedule({
                               moveTo(event.dataTransfer.getData('text/x-forat'), slot.key)
                             }}
                             className={cn(
-                              'flex items-center gap-2 rounded-control border px-2 py-1.5 text-small',
+                              'h-full min-h-14 rounded-control border px-2 py-1.5 text-small',
                               slot.entry
                                 ? slot.entry.risk
                                   ? 'border-critical bg-critical-bg'
                                   : 'border-brand bg-brand-soft'
-                                : 'border-dashed border-line-strong bg-surface text-ink-soft',
+                                : 'border-dashed border-line-strong bg-white text-ink-soft',
                               !slot.entry && dragging === slot.resource && 'border-brand bg-brand-soft/50',
                               editable && slot.entry && 'cursor-grab',
                             )}
                           >
-                            <span className="w-11 shrink-0 font-semibold">{formatTime(`${slot.day}T${slot.time}`)}</span>
                             {slot.entry ? (
                               <>
-                                {editable && <GripVertical className="size-3.5 shrink-0 text-ink-soft" aria-hidden />}
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate font-semibold">{patientLabel(slot.entry.patient)}</span>
-                                  <span className="block truncate text-ink-soft">{activityName(slot.entry.activity)}</span>
-                                  {slot.entry.risk && <span className="block text-critical">En risc: cal buscar un altre dia</span>}
-                                  {editable && slot.entry.risk && (
-                                    <span className="mt-1 block">
-                                      <MoveTo options={freeFor(slot.resource)} label={label} onPick={(key) => moveTo(slot.key, key)} />
-                                    </span>
-                                  )}
-                                </span>
+                                <span className="block truncate font-semibold">{patientLabel(slot.entry.patient)}</span>
+                                <span className="block truncate text-ink-soft">{activityName(slot.entry.activity)}</span>
+                                {slot.entry.risk && <span className="block text-critical">En risc: cal un altre dia</span>}
+                                {editable && slot.entry.risk && (
+                                  <span className="mt-1 block">
+                                    <MoveTo options={freeFor(slot.resource)} label={label} onPick={(key) => moveTo(slot.key, key)} />
+                                  </span>
+                                )}
                               </>
                             ) : (
                               <span>Lliure</span>
                             )}
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                ))}
-                {days.length === 0 && <p className="text-small text-ink-soft">Sense servei aquesta setmana.</p>}
-              </div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
             </div>
-          )
-        })}
-      </div>
+          </div>
+        )
+      })()}
 
       {moves.length > 0 && (
         <ul className="mt-3 flex flex-col gap-1 text-small">

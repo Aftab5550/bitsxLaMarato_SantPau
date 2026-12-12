@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse, type HttpResponseResolver } from 'msw'
-import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
+import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, CreateAppointmentRequest, RejectRequest, VisitForm } from '@/api/contract'
 import { MockApiError, type MockApi } from './state'
 
 interface Call {
@@ -27,6 +27,8 @@ const createRoutes = (mock: MockApi): Routes => ({
   'GET /api/agenda?from&to&study_id': ({ query }) => mock.agenda(query),
   'POST /api/appointments/check-move': ({ body }) => mock.checkMove(body as MoveRequest),
   'POST /api/appointments/move': ({ body }) => mock.move(body as MoveRequest & { reason: string }),
+  'POST /api/appointments/create': ({ body }) => mock.create(body as CreateAppointmentRequest),
+  'POST /api/appointments/cancel': ({ body }) => mock.cancel(body as { appointment_id: string; reason: string }),
 
   'GET /api/participants?study_id&phase': ({ query }) => mock.participants(query),
   'GET /api/participants/:id': ({ params }) => mock.participant(params.id!),
