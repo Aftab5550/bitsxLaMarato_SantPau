@@ -1,5 +1,7 @@
 /** Rutes de l'API simulada, sense saber qui les serveix: MSW a `npm run dev` i les proves, o el servidor de demo. */
-import type { DiaryEntry, NewPortalRequest, PortalPermission, Relative } from '@/api/portal-contract'
+import type {
+  NewDevice, NewDiaryEntry, NewPatientDocument, NewPortalRequest, NewQuestion, NewRelative, PortalPermission,
+} from '@/api/portal-contract'
 import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
 import { MockApiError, type MockApi } from './state'
 
@@ -75,6 +77,7 @@ const routes: Routes = {
   'GET /api/changes': (mock) => mock.changes(),
 
   'POST /api/portal/login': (mock, { body }) => mock.portal.login(body as { code: string; password: string }),
+  'POST /api/portal/sms-code': (mock, { body }) => mock.portal.smsCode(body as { code: string }),
   'POST /api/portal/logout': (mock) => mock.portal.logout(),
   'GET /api/portal/session': (mock) => mock.portal.session(),
   'GET /api/portal/visits': (mock) => mock.portal.visits(),
@@ -87,14 +90,21 @@ const routes: Routes = {
   'POST /api/portal/notices/:id/read': (mock, { params }) => mock.portal.readNotice(params.id!),
   'GET /api/portal/diary': (mock) => mock.portal.diary(),
   'POST /api/portal/diary': (mock, { body }) =>
-    mock.portal.addDiaryEntry(body as Pick<DiaryEntry, 'topics' | 'severity' | 'text'>),
+    mock.portal.addDiaryEntry(body as NewDiaryEntry),
   'GET /api/portal/questions': (mock) => mock.portal.questions(),
-  'POST /api/portal/questions': (mock, { body }) => mock.portal.ask(body as { text: string }),
+  'POST /api/portal/questions': (mock, { body }) => mock.portal.ask(body as NewQuestion),
+  'GET /api/portal/patient-documents': (mock) => mock.portal.patientDocuments(),
+  'POST /api/portal/patient-documents': (mock, { body }) => mock.portal.addPatientDocument(body as NewPatientDocument),
+  'GET /api/portal/medication': (mock) => mock.portal.medication(),
+  'GET /api/portal/devices': (mock) => mock.portal.devices(),
+  'POST /api/portal/devices': (mock, { body }) => mock.portal.addDevice(body as NewDevice),
+  'DELETE /api/portal/devices/:id': (mock, { params }) => mock.portal.removeDevice(params.id!),
+  'GET /api/portal/trials': (mock) => mock.portal.trials(),
   'GET /api/portal/relatives': (mock) => mock.portal.family(),
   'POST /api/portal/relatives': (mock, { body }) =>
-    mock.portal.addRelative(body as Pick<Relative, 'relation' | 'permissions'>),
+    mock.portal.addRelative(body as NewRelative),
   'PUT /api/portal/relatives/:id': (mock, { params, body }) =>
-    mock.portal.setPermissions(params.id!, body as { permissions: PortalPermission[] }),
+    mock.portal.setPermissions(params.id!, body as { permissions: PortalPermission[]; emergency?: boolean }),
   'DELETE /api/portal/relatives/:id': (mock, { params }) => mock.portal.removeRelative(params.id!),
   'GET /api/portal/faq': (mock) => mock.portal.faq(),
   'GET /api/portal/documents': (mock) => mock.portal.documents(),
@@ -109,6 +119,7 @@ const routes: Routes = {
 const NOT_A_CHANGE: ReadonlySet<string> = new Set<keyof Endpoints>([
   'POST /api/auth/login',
   'POST /api/portal/logout',
+  'POST /api/portal/sms-code',
   'POST /api/appointments/check-move',
   'POST /api/availability/blocks/preview',
 ])

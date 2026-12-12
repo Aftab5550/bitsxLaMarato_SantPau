@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ApiRequestError } from '@/api/client'
 import type {
-  NewPortalRequest, PortalVisit, RequestKind, RequestPreferences, RequestReason,
+  NewPortalRequest, PortalVisit, RequestKind, RequestPreferences, RequestReason, TeamContact,
 } from '@/api/portal-contract'
 import { Textarea } from '@/components/ui/input'
-import { formatDayLong, weekdayName } from '@/lib/dates'
+import { formatDayLong, formatTime, weekdayName } from '@/lib/dates'
 import { upperFirst } from '@/lib/text'
 import { isOpenRequest, usePortalSession, useSendRequest, useVisit } from './api'
 import { Choice, Choices } from './choices'
@@ -17,6 +17,8 @@ const KINDS: RequestKind[] = ['change_day', 'change_time', 'cancel']
 const REASONS: RequestReason[] = ['ill', 'other_appointment', 'companion', 'other']
 const PARTS: RequestPreferences['part'][] = ['early', 'late', 'any']
 const WORKDAYS = [1, 2, 3, 4, 5]
+const CONTACTS: TeamContact[] = ['unit', 'coordination']
+const WHOLE_DAY = 'day'
 const NOTE_MAX = 500
 
 export function RequestScreen() {
@@ -75,7 +77,7 @@ function StepTitle({ focus, children }: { focus: boolean; children: ReactNode })
   )
 }
 
-type Step = 'kind' | 'reason' | 'when' | 'summary'
+type Step = 'kind' | 'what' | 'reason' | 'when' | 'summary'
 
 /** Una pregunta per pantalla. El pas és a l'adreça: el botó enrere del mòbil torna a la pregunta anterior. */
 function Questions({ visit }: { visit: PortalVisit }) {
@@ -84,16 +86,25 @@ function Questions({ visit }: { visit: PortalVisit }) {
   const send = useSendRequest(visit.date)
   const sending = useRef(false)
   const [kind, setKind] = useState<RequestKind>()
+  const [what, setWhat] = useState(WHOLE_DAY)
   const [reason, setReason] = useState<RequestReason>()
+  const [contacts, setContacts] = useState<TeamContact[]>([])
   const [note, setNote] = useState('')
   const [weekdays, setWeekdays] = useState<number[]>([])
   const [part, setPart] = useState<RequestPreferences['part']>('any')
   const [missing, setMissing] = useState(false)
   const [moved, setMoved] = useState(false)
 
-  const steps: Step[] = kind === 'cancel' ? ['kind', 'reason', 'summary'] : ['kind', 'reason', 'when', 'summary']
+  // Amb una sola prova no cal preguntar si és tot el dia.
+  const steps: Step[] = (['kind', 'what', 'reason', 'when', 'summary'] as const).filter(
+    (item) => !(item === 'what' && visit.steps.length < 2) && !(item === 'when' && kind === 'cancel'),
+  )
+  const whatLabels = Object.fromEntries([
+    [WHOLE_DAY, text.request.wholeDay],
+    ...visit.steps.map(({ id, start, guide }) => [id, text.request.onlyTest(formatTime(start), guide.name)]),
+  ]) as Record<string, string>
   // No es pot saltar cap pregunta, encara que s'obri l'adreça d'un pas posterior.
-  const furthest = !kind ? 1 : !reason ? 2 : steps.length
+  const furthest = !kind ? 1 : !reason ? steps.indexOf('reason') + 1 : steps.length
   const position = Math.max(1, Math.min(Number(params.get('pas')) || 1, furthest))
   const step = steps[position - 1]!
   const preferences = kind === 'cancel' ? null : { weekdays: kind === 'change_day' ? weekdays : [], part }
@@ -110,7 +121,10 @@ function Questions({ visit }: { visit: PortalVisit }) {
     // Un segon toc arriba abans que el botó es desactivi.
     if (sending.current || !kind || !reason) return
     sending.current = true
-    const body: NewPortalRequest = { visit_date: visit.date, kind, reason, note: note.trim(), preferences }
+    const body: NewPortalRequest = {
+      visit_date: visit.date, kind, reason, note: note.trim(), preferences,
+      appointment_id: what === WHOLE_DAY ? null : what, whatsapp: contacts,
+    }
     send.mutate(body, { onSettled: () => (sending.current = false) })
   }
 
@@ -134,6 +148,9 @@ function Questions({ visit }: { visit: PortalVisit }) {
       <div className="mt-4 flex flex-col gap-3">
         {step === 'kind' && (
           <Choices name="kind" label={title} options={KINDS} labels={text.request.kind} value={kind} onChange={setKind} />
+        )}
+        {step === 'what' && (
+          <Choices name="what" label={title} options={Object.keys(whatLabels)} labels={whatLabels} value={what} onChange={setWhat} />
         )}
         {step === 'reason' && (
           <>
@@ -172,14 +189,32 @@ function Questions({ visit }: { visit: PortalVisit }) {
           </>
         )}
         {step === 'summary' && kind && reason && (
+          <>
           <dl className="divide-y divide-line border-y border-line">
             <Line label={text.request.steps.kind}>{text.request.kind[kind]}</Line>
+            {steps.includes('what') && <Line label={text.request.steps.what}>{whatLabels[what]}</Line>}
             <Line label={text.request.steps.reason}>
               <p>{text.request.reason[reason]}</p>
               {note.trim() && <p className="break-words whitespace-pre-line">{note.trim()}</p>}
             </Line>
             {preferences && <Line label={text.request.whenSummary}>{text.request.preferences(preferences)}</Line>}
           </dl>
+          <fieldset className="mt-3 flex min-w-0 flex-col gap-3">
+            <legend className="mb-3 font-semibold">{text.request.whatsapp}</legend>
+            {CONTACTS.map((contact) => (
+              <Choice
+                key={contact}
+                type="checkbox"
+                label={text.request.contact[contact]}
+                checked={contacts.includes(contact)}
+                onChange={() =>
+                  setContacts(contacts.includes(contact) ? contacts.filter((item) => item !== contact) : [...contacts, contact])
+                }
+              />
+            ))}
+            <p className="text-ink-soft">{text.request.whatsappExample}</p>
+          </fieldset>
+          </>
         )}
       </div>
 

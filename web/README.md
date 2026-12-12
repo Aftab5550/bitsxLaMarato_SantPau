@@ -49,7 +49,7 @@ Antes de empezar: menú del usuario, «Restablir les dades». El móvil sigue co
 2. En el ordenador sale la petición en Centre de control. Se comparan las dos alternativas, se escribe un motivo y se aprueba el lunes 15.
 3. El móvil dice «Nova data». P001 confirma y todo queda en Registre.
 4. **E01.** Imprevistos, la avería de la RM. Como la agenda ha cambiado, pedirá «Tornar a calcular». Al aprobar, el portal de P001, P003 y P004 avisa de la nueva hora.
-5. **Consulta.** En Ajuda, «Puc prendre la pastilla abans?». No contesta: se envía al equipo. En el ordenador, la campana lleva a la ficha. La respuesta llega al móvil.
+5. **Consulta.** En Xat, «Preguntes freqüents», «Puc prendre la pastilla abans?». No contesta: se envía al equipo. En el ordenador, la campana lleva a la ficha. La respuesta llega al móvil.
 6. **Familiar.** P001, en su menú, Família: activa «Confirmar les cites i demanar canvis». En la sesión de la hija aparece el botón.
 
 ## Comprobar

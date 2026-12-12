@@ -1,4 +1,4 @@
-import { Bell, CalendarCheck, CircleX, MessageSquare, type LucideIcon } from 'lucide-react'
+import { Bell, CalendarCheck, CircleX, FileCheck, MessageSquare, Watch, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import type { PortalNotice } from '@/api/portal-contract'
 import { formatDayLong } from '@/lib/dates'
@@ -10,6 +10,7 @@ import { text } from './text'
 const ICONS: Record<PortalNotice['kind'], LucideIcon> = {
   reminder: Bell, moved: CalendarCheck, cancelled: CircleX, request_rejected: MessageSquare,
   question_answered: MessageSquare, diary_reviewed: MessageSquare,
+  document_reviewed: FileCheck, device_accepted: Watch,
 }
 
 const useUnread = (wanted: (notice: PortalNotice) => boolean) =>
@@ -49,7 +50,7 @@ function Notice({ notice }: { notice: PortalNotice }) {
         )}
         {notice.kind === 'question_answered' && (
           <BigButton asChild className="w-auto flex-1 basis-44">
-            <Link to="/pacient/ajuda" onClick={() => read.mutate()}>
+            <Link to="/pacient/xat" onClick={() => read.mutate()}>
               {text.notices.seeAnswer}
             </Link>
           </BigButton>

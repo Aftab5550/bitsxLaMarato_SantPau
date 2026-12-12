@@ -9,7 +9,7 @@
  * - La web NO calcula validesa: pinta el que diuen `checks`, `conflict` i `cause`.
  */
 
-import type { DiaryEntry, PortalEndpoints, PortalRequest, Question } from './portal-contract'
+import type { Device, DiaryEntry, PatientDocument, PortalEndpoints, PortalRequest, Question } from './portal-contract'
 
 export type ISODate = string
 export type ISODateTime = string
@@ -49,7 +49,7 @@ export type SoAMark = 'X' | 'O' | '-'
 export interface Rule { id: RuleId; type: 'HARD' | 'SOFT'; description: string }
 
 /** Com s'explica una prova al participant. És una dada de l'estudi: un estudi nou porta la seva. */
-export interface ActivityGuide { name: string; what: string; before: string[]; bring: string[]; companion: string; after: string[] }
+export interface ActivityGuide { name: string; what: string; before: string[]; bring: string[]; companion: string; after: string[]; fasting?: string; medication?: string; warn?: string[] }
 
 export type StudyStatus = 'active' | 'to_review' | 'draft' | 'archived'
 export interface StudySummary {
@@ -340,8 +340,9 @@ export interface MyDay {
 // ---------- Registre ----------
 /** El que escriu el participant des del portal. */
 export type ParticipantMessage = { kind: 'diary'; entry: DiaryEntry } | { kind: 'question'; question: Question }
+  | { kind: 'document'; document: PatientDocument } | { kind: 'device'; device: Device }
 /** Anotacions sense revisar i consultes sense resposta */
-export interface PendingMessages { participant_id: string; diary: number; questions: number; severe: boolean }
+export interface PendingMessages { participant_id: string; diary: number; questions: number; /** Documents i dispositius */ shared: number; severe: boolean }
 
 export interface AuditEntry {
   id: string
@@ -391,7 +392,7 @@ export interface Endpoints extends PortalEndpoints {
   'GET /api/participants/:id': { res: Participant }
   'POST /api/participants/:id/review': { res: ParticipantSummary }
   'GET /api/participants/:id/messages': { res: ParticipantMessage[] } // el més nou, primer
-  'POST /api/participants/:id/messages/:message_id/review': { res: ParticipantMessage } // només el diari
+  'POST /api/participants/:id/messages/:message_id/review': { res: ParticipantMessage } // tot menys les consultes
   'POST /api/participants/:id/messages/:message_id/reply': { body: { text: string }; res: ParticipantMessage }
   'GET /api/messages/pending': { res: PendingMessages[] } // els greus, primer
 

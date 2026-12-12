@@ -2,8 +2,9 @@ import { useId, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { IS_DEMO } from '@/api/demo'
 import { Logo } from '@/components/logo'
-import { usePortalLogin } from './api'
+import { usePortalLogin, useSmsCode } from './api'
 import { BigButton, SendError } from './components'
+import { TextField } from './form'
 import { text } from './text'
 
 /** Accessos ràpids de la demo. La contrasenya és la de les dades simulades i no obre res real. */
@@ -22,6 +23,7 @@ export function LoginScreen() {
   const id = useId()
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
+  const [bySms, setBySms] = useState(false)
   const enter = (body: { code: string; password: string }) =>
     login.mutate(body, { onSuccess: () => void navigate('/pacient', { replace: true }) })
   const submit = (event: FormEvent) => {
@@ -38,6 +40,9 @@ export function LoginScreen() {
         <h1 className="text-portal-date font-semibold">{text.login.title}</h1>
         <p className="mt-1">{text.login.intro}</p>
       </div>
+      {bySms ? (
+        <SmsLogin pending={login.isPending} error={login.error} onEnter={enter} />
+      ) : (
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div>
           <label htmlFor={`${id}-code`} className="font-semibold">
@@ -76,6 +81,16 @@ export function LoginScreen() {
           {text.login.submit}
         </BigButton>
       </form>
+      )}
+      <BigButton
+        variant="quiet"
+        onClick={() => {
+          login.reset()
+          setBySms(!bySms)
+        }}
+      >
+        {bySms ? text.login.smsBack : text.login.sms}
+      </BigButton>
       {IS_DEMO && (
         <section className="border-t border-line pt-5">
           <h2 className="font-semibold">{text.login.quick}</h2>
@@ -95,5 +110,55 @@ export function LoginScreen() {
       )}
       <p className="text-ink-soft">{text.login.synthetic}</p>
     </main>
+  )
+}
+
+interface SmsLoginProps {
+  pending: boolean
+  error: unknown
+  onEnter: (body: { code: string; password: string }) => void
+}
+
+/** Simulat: el codi que arribaria per SMS es veu a la mateixa pantalla. */
+function SmsLogin({ pending, error, onEnter }: SmsLoginProps) {
+  const sms = useSmsCode()
+  const [code, setCode] = useState('')
+  const [received, setReceived] = useState('')
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (pending || sms.isPending) return
+        if (sms.data) onEnter({ code, password: received.trim() })
+        else sms.mutate(code)
+      }}
+    >
+      <TextField
+        label={text.login.code}
+        help={text.login.codeHelp}
+        autoComplete="username"
+        autoCapitalize="characters"
+        value={code}
+        onChange={(value) => {
+          setCode(value)
+          sms.reset()
+        }}
+      />
+      {sms.data && (
+        <>
+          <div role="status" className="rounded-control bg-page px-4 py-3">
+            <p className="font-semibold">{text.login.smsExample}</p>
+            <p className="mt-1">{text.login.smsMessage(sms.data.example_code)}</p>
+          </div>
+          <TextField label={text.login.smsCode} inputMode="numeric" autoComplete="one-time-code" value={received} onChange={setReceived} />
+        </>
+      )}
+      <SendError error={sms.error ?? error} />
+      <BigButton type="submit" disabled={pending || sms.isPending}>
+        {sms.data ? text.login.submit : text.login.smsAsk}
+      </BigButton>
+    </form>
   )
 }

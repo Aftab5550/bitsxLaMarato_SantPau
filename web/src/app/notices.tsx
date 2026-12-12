@@ -91,7 +91,7 @@ function MessageRow({ pending, onOpen }: { pending: PendingMessages; onOpen: () 
           {pending.severe ? ca.messages.severity.severe : ca.participant.tabs.messages}
         </StatusTag>
         <span className="mt-1 block text-item">
-          {ca.notices.messages(pending.participant_id, pending.diary, pending.questions)}
+          {ca.notices.messages(pending.participant_id, pending.diary, pending.questions, pending.shared)}
         </span>
       </Link>
     </li>

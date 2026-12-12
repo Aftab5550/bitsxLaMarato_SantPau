@@ -1,14 +1,17 @@
-import { ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronRight, List } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PortalVisitSummary } from '@/api/portal-contract'
-import { formatDayLong, formatTime } from '@/lib/dates'
+import { dayOf, formatDayLong, formatTime } from '@/lib/dates'
 import { usePortalSession, useVisits } from './api'
-import { PortalQuery, PortalScreen, VisitState } from './components'
+import { PortalQuery, PortalScreen, ViewSwitch, VisitState } from './components'
+import { MonthCalendar } from './month-calendar'
 import { text } from './text'
 
 export function VisitsScreen() {
   const visits = useVisits()
-  const { kind } = usePortalSession()
+  const { kind, now } = usePortalSession()
+  const [view, setView] = useState<'list' | 'calendar'>('list')
   return (
     <PortalScreen title={text.visits.title}>
       <PortalQuery query={visits}>
@@ -26,18 +29,28 @@ export function VisitsScreen() {
           return (
             <>
               {agenda.stage && (
-                <p className="mb-2 text-portal-lead font-semibold">
+                <p className="mb-4 text-portal-lead font-semibold">
                   {text.visits.stage(agenda.stage.position, agenda.stage.total)}
                 </p>
               )}
-              {months.map((month) => (
+              <ViewSwitch
+                label={text.visits.view}
+                value={view}
+                onChange={setView}
+                options={[
+                  { id: 'list', label: text.visits.list, icon: List },
+                  { id: 'calendar', label: text.visits.calendar, icon: CalendarDays },
+                ]}
+              />
+              {view === 'calendar' && <MonthCalendar visits={agenda.visits} today={dayOf(now)} />}
+              {view === 'list' && months.map((month) => (
                 <VisitList
                   key={month}
                   title={text.visits.month(`${month}-01`)}
                   visits={rest.filter((visit) => visit.date.startsWith(month))}
                 />
               ))}
-              {past.length > 0 && <VisitList title={text.visits.past} visits={past} />}
+              {view === 'list' && past.length > 0 && <VisitList title={text.visits.past} visits={past} />}
             </>
           )
         }}

@@ -100,7 +100,7 @@ it('la campana avisa del diari i les consultes, els greus primer, i en contestar
   await userEvent.click(await screen.findByRole('button', { name: 'Avisos, 2 oberts' }))
   const rows = within(await screen.findByRole('dialog', { name: 'Avisos' })).getAllByRole('link')
   expect(rows.map((row) => row.textContent)).toEqual([
-    'GreuP003: 1 anotació nova', 'Diari i consultesP001: 1 anotació i 1 consulta noves',
+    'GreuP003: 1 anotació nova', 'Diari, consultes i materialP001: 1 anotació i 1 consulta noves',
   ])
   await userEvent.click(rows[1]!)
   expect(router.state.location.pathname + router.state.location.search).toBe('/participants/P001?vista=missatges')

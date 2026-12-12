@@ -1,55 +1,72 @@
-import { ChevronDown } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import type { FaqEntry, Question } from '@/api/portal-contract'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate } from 'react-router'
+import type { FaqEntry } from '@/api/portal-contract'
 import { Input, Textarea } from '@/components/ui/input'
-import { formatDayLong } from '@/lib/dates'
-import { upperFirst } from '@/lib/text'
-import { useAsk, useDocuments, useFaq, usePortalSession, useQuestions } from './api'
-import { BigButton, CallButton, PortalQuery, PortalScreen, SendError, Sent, UrgentNote } from './components'
+import { useAsk, useDocuments, useFaq, usePortalSession } from './api'
+import {
+  BigButton, CallButton, Disclosure, PortalQuery, PortalScreen, Section, SendError, Sent, UrgentNote,
+} from './components'
 import { searchFaq } from './faq'
 import { text } from './text'
 
 const TEXT_MAX = 1000
 
+/** L'ajuda del familiar. El participant la té al xat i a Material adjunt. */
 export function HelpScreen() {
-  const isParticipant = usePortalSession().kind === 'participant'
-  const faq = useFaq()
-  const documents = useDocuments()
+  if (usePortalSession().kind === 'participant') return <Navigate to="/pacient/xat?vista=preguntes" replace />
   return (
     <PortalScreen title={text.help.title}>
       <UrgentNote />
-      <PortalQuery query={faq}>
-        {(entries) => (
-          <>
-            <Search entries={entries} />
-            {isParticipant && <MyQuestions />}
-            <Section id="preguntes" title={text.help.faq}>
-              {entries.map((entry) => (
+      <Faq />
+      <HospitalDocuments title={text.help.documents} />
+    </PortalScreen>
+  )
+}
+
+/** Preguntes freqüents: buscador i respostes ja escrites i autoritzades. */
+export function Faq() {
+  const faq = useFaq()
+  return (
+    <PortalQuery query={faq}>
+      {(entries) => (
+        <>
+          <p className="mb-5 w-fit max-w-[90%] rounded-panel rounded-tl-none bg-brand-soft px-5 py-4">{text.chat.hello}</p>
+          <Search entries={entries} />
+          {(['illness', 'visits'] as const).map((group) => (
+            <Section key={group} id={`preguntes-${group}`} title={text.chat[group]}>
+              {entries.filter((entry) => entry.group === group).map((entry) => (
                 <Disclosure key={entry.id} title={entry.question}>
                   <Answer entry={entry} />
                 </Disclosure>
               ))}
             </Section>
-          </>
-        )}
-      </PortalQuery>
-      <PortalQuery query={documents}>
-        {(items) => (
-          <Section id="material" title={text.help.documents}>
-            {items.map((item) => (
-              <Disclosure key={item.id} title={item.title}>
-                {item.body.map((paragraph) => (
-                  <p key={paragraph} className="mb-3">{paragraph}</p>
-                ))}
-                <p className="text-ink-soft">
-                  {text.help.version(item.version)} {text.help.authorized(item.authorized)}
-                </p>
-              </Disclosure>
-            ))}
-          </Section>
-        )}
-      </PortalQuery>
-    </PortalScreen>
+          ))}
+        </>
+      )}
+    </PortalQuery>
+  )
+}
+
+/** El que l'equip ha autoritzat a compartir. */
+export function HospitalDocuments({ title }: { title: string }) {
+  const documents = useDocuments()
+  return (
+    <PortalQuery query={documents}>
+      {(items) => (
+        <Section id="hospital" title={title}>
+          {items.map((item) => (
+            <Disclosure key={item.id} title={item.title}>
+              {item.body.map((paragraph) => (
+                <p key={paragraph} className="mb-3">{paragraph}</p>
+              ))}
+              <p className="text-ink-soft">
+                {text.help.version(item.version)} {text.help.authorized(item.authorized)}
+              </p>
+            </Disclosure>
+          ))}
+        </Section>
+      )}
+    </PortalQuery>
   )
 }
 
@@ -174,57 +191,3 @@ function AskTeam({ query, note }: { query: string; note: string | null }) {
     </form>
   )
 }
-
-function MyQuestions() {
-  const questions = useQuestions()
-  return (
-    <PortalQuery query={questions}>
-      {(items) =>
-        items.length === 0 ? null : (
-          <section aria-labelledby="consultes" className="mt-10">
-            <h2 id="consultes" className="text-portal-lead font-semibold">{text.help.mine}</h2>
-            <ul aria-labelledby="consultes" className="mt-2 divide-y divide-line border-y border-line">
-              {items.map((item) => (
-                <MyQuestion key={item.id} question={item} />
-              ))}
-            </ul>
-          </section>
-        )
-      }
-    </PortalQuery>
-  )
-}
-
-function MyQuestion({ question: { at, text: asked, answer } }: { question: Question }) {
-  return (
-    <li className="py-4">
-      <p className="text-ink-soft">{upperFirst(formatDayLong(at))}</p>
-      <p className="font-semibold break-words whitespace-pre-line">{asked}</p>
-      {answer ? (
-        <div className="mt-2 rounded-control bg-brand-soft px-4 py-3">
-          <p className="break-words whitespace-pre-line">{answer.text}</p>
-          <p className="mt-1 text-ink-soft">{text.help.answeredBy(answer.by, answer.at)}</p>
-        </div>
-      ) : (
-        <p className="mt-1 text-ink-soft">{text.help.waiting}</p>
-      )}
-    </li>
-  )
-}
-
-const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className="mt-10">
-    <h2 id={id} className="text-portal-lead font-semibold">{title}</h2>
-    <div className="mt-2 divide-y divide-line border-y border-line">{children}</div>
-  </section>
-)
-
-const Disclosure = ({ title, children }: { title: string; children: ReactNode }) => (
-  <details className="group">
-    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
-      {title}
-      <ChevronDown className="size-6 shrink-0 text-brand-action group-open:rotate-180" aria-hidden />
-    </summary>
-    <div className="pb-4">{children}</div>
-  </details>
-)

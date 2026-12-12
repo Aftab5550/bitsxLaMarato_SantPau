@@ -1,4 +1,4 @@
-import { CalendarDays, CircleQuestionMark, House, NotebookPen, type LucideIcon } from 'lucide-react'
+import { CalendarDays, CircleQuestionMark, House, MessagesSquare, NotebookPen, type LucideIcon } from 'lucide-react'
 import { Link, Navigate, NavLink, Outlet } from 'react-router'
 import { ApiRequestError } from '@/api/client'
 import { useLiveChanges } from '@/api/live'
@@ -8,11 +8,12 @@ import { Reminders } from './notices'
 import { text } from './text'
 
 const CONTENT_ID = 'contingut'
-const TABS: { to: string; label: string; icon: LucideIcon; participantOnly?: boolean }[] = [
+const TABS: { to: string; label: string; icon: LucideIcon; participantOnly?: boolean; relativeOnly?: boolean }[] = [
   { to: '/pacient', label: text.nav.home, icon: House },
   { to: '/pacient/visites', label: text.nav.visits, icon: CalendarDays },
   { to: '/pacient/diari', label: text.nav.diary, icon: NotebookPen, participantOnly: true },
-  { to: '/pacient/ajuda', label: text.nav.help, icon: CircleQuestionMark },
+  { to: '/pacient/xat', label: text.nav.chat, icon: MessagesSquare, participantOnly: true },
+  { to: '/pacient/ajuda', label: text.nav.help, icon: CircleQuestionMark, relativeOnly: true },
 ]
 
 export function PortalLayout() {
@@ -30,7 +31,7 @@ export function PortalLayout() {
       </div>
     )
   }
-  const tabs = TABS.filter((tab) => !tab.participantOnly || session.data.kind === 'participant')
+  const tabs = TABS.filter((tab) => !(session.data.kind === 'participant' ? tab.relativeOnly : tab.participantOnly))
   return (
     <PortalSessionContext value={session.data}>
       <div data-portal className="flex min-h-dvh flex-col wrap-anywhere text-portal">
