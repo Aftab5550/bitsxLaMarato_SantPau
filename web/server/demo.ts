@@ -33,7 +33,9 @@ async function main() {
     process.exit(0)
   })
 
-  createDemoServer({ mock: createMockApi({ planner }), distDir, planner })
+  const mock = createMockApi({ planner })
+  mock.warmUp()
+  createDemoServer({ mock, distDir, planner })
     .on('error', (error: NodeJS.ErrnoException) => {
       cleanup()
       console.error(error.code === 'EADDRINUSE' ? `El port ${port} ja està ocupat. Prova amb PORT=5201.` : error)

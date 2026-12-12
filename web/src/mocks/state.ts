@@ -121,6 +121,7 @@ export function createMockApi({
   let currentPortalId = portalId
   let revision = 0
   let sequence = 0
+  let warm = false
   let calculationSeq = 0
   const readyAt = new Map<string, number>()
   const activeCalculation = new Map<string, number>()
@@ -360,6 +361,7 @@ export function createMockApi({
       ? requestAlternatives(request, data.agenda.appointments)
       : (seed<Incident[]>(incidentsJson).find((item) => item.id === incident.id)?.alternatives ?? [])
     incident.base_agenda_version = data.agenda.agenda_version
+    incident.calculated = null
     incident.alternatives = candidates
       .map((alternative) => ({
         ...alternative,
@@ -414,8 +416,10 @@ export function createMockApi({
     return req
   }
 
-  const startLiveCalculation = (target: Incident) => {
+  /** `keepPrepared`: si el motor no hi troba res, es queden les alternatives preparades. */
+  const startLiveCalculation = (target: Incident, keepPrepared = false) => {
     if (!planner) return
+    const startedAt = Date.now()
     calculationSeq += 1
     const runId = calculationSeq
     activeCalculation.set(target.id, runId)
@@ -435,7 +439,7 @@ export function createMockApi({
           return
         }
         if (data.agenda.agenda_version !== version) {
-          startLiveCalculation(live)
+          startLiveCalculation(live, keepPrepared)
           return
         }
         activeCalculation.delete(live.id)
@@ -444,8 +448,10 @@ export function createMockApi({
           response.status === 'ok'
             ? toAlternatives(nonEmpty, snapshotAppointments, sessions[0]!.now, initialParticipants)
             : []
+        if (keepPrepared && mapped.length === 0) return
         live.base_agenda_version = version
         live.alternatives = mapped
+        live.calculated = { ms: Date.now() - startedAt }
         if (mapped.length > 0) {
           live.status = 'pending_decision'
           live.action = 'choose_alternative'
@@ -469,10 +475,20 @@ export function createMockApi({
         if (data !== dataSnapshot || activeCalculation.get(target.id) !== runId) return
         activeCalculation.delete(target.id)
         const live = data.incidents.find((item) => item.id === target.id)
-        if (!live || isClosed(live)) return
+        if (!live || isClosed(live) || keepPrepared) return
         finishCalculation(live)
         touch()
       })
+  }
+
+  /** En arrencar i en restablir: els imprevistos oberts amb alternatives es calculen de debò amb el motor. */
+  const warmUp = () => {
+    warm = true
+    for (const incident of data.incidents) {
+      if (!incident.request && incident.status === 'pending_decision' && incident.alternatives.length > 0) {
+        startLiveCalculation(incident, true)
+      }
+    }
   }
 
   const findIncident = (id: string): Incident => {
@@ -551,9 +567,7 @@ export function createMockApi({
    * `before` són les cites tal com eren.
    */
   const settleMoves = (before: readonly Appointment[], reason: string) => {
-    for (const { id, participant_id, start } of before) {
-      portal.notifyMoved(participant_id, start, findAppointment(id).start)
-    }
+    for (const { id, start } of before) portal.notifyMoved(start, findAppointment(id))
     const moved = new Set(before.map((item) => item.id))
     for (const target of data.incidents) {
       const { affected_appointments: affected } = target
@@ -1526,6 +1540,7 @@ export function createMockApi({
     activeCalculation.clear()
     sequence = 0
     portal.reset()
+    if (warm) warmUp()
     return session()
   }
 
@@ -1551,7 +1566,7 @@ export function createMockApi({
     runAs, touch, changes,
     login, session,
     incidents, incident, approve, reject, confirmCancellation, recalculate, remind, takeAction,
-    agenda, checkMove, move, create, cancel, buildMoveValidation, buildCreateValidation,
+    warmUp, agenda, checkMove, move, create, cancel, buildMoveValidation, buildCreateValidation,
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,
     myDay, saveForm, addAdverseEvent, validateForm,

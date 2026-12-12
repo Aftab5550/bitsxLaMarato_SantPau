@@ -357,3 +357,30 @@ function mockAppointmentForNeu01() {
     .agenda()
     .appointments.find((item) => item.resource_ids.includes('NEU01') && item.start.startsWith('2027-02-03'))!
 }
+
+it('en arrencar, E01 es calcula amb el motor; si no hi troba res, queden les preparades', async () => {
+  const prepared = createMockApi({ userId: 'coordinacio' }).incident('INC-E01').alternatives
+  const option: ReplanOption = {
+    changes: prepared[0]!.changes.map((change) => ({
+      participant_id: change.participant_id, visit_id: change.visit_id, activity_id: change.activity_id,
+      start: change.after.start, end: change.after.end, resource_ids: change.after.resource_ids,
+    })),
+    checks: ALL_OK,
+  }
+  const answers: ReplanResponse[] = [
+    { status: 'ok', options: [], reasons: [] },
+    { status: 'ok', options: [option], reasons: [] },
+  ]
+  const mock = createMockApi({ userId: 'coordinacio', planner: { replan: async () => answers.shift()! } })
+  mock.warmUp()
+  expect(mock.incident('INC-E01').status).toBe('pending_decision')
+  await flush()
+  expect(mock.incident('INC-E01').calculated ?? null).toBeNull()
+  expect(mock.incident('INC-E01').alternatives).toEqual(prepared)
+
+  // En restablir la demo es torna a calcular.
+  mock.reset()
+  await flush()
+  expect(mock.incident('INC-E01').calculated!.ms).toBeGreaterThanOrEqual(0)
+  expect(mock.incident('INC-E01').alternatives).toHaveLength(1)
+})

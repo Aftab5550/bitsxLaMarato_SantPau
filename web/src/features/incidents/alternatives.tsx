@@ -101,10 +101,11 @@ function ChecksTag({ alternative }: { alternative: Alternative }) {
 
 interface ChangesProps {
   alternative: Alternative
+  calculated?: { ms: number } | null
   activityName: (activityId: string) => string
 }
 
-export function AlternativeChanges({ alternative, activityName }: ChangesProps) {
+export function AlternativeChanges({ alternative, calculated, activityName }: ChangesProps) {
   const title = text.changesWith(text.priority[alternative.priority])
   const when = ({ start, end }: { start: string; end: string }) =>
     `${formatDayShort(start)}, ${formatTimeRange(start, end)}`
@@ -140,7 +141,11 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
           </TableBody>
         </Table>
       </ScrollTable>
-      {IS_DEMO && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>}
+      {calculated ? (
+        <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.calculatedBy(calculated.ms)}</p>
+      ) : (
+        IS_DEMO && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>
+      )}
     </section>
   )
 }

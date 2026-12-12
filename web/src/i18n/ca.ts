@@ -311,6 +311,8 @@ export const ca = {
     checksOk: (first: string, last: string) => `${first} a ${last} comprovades, cap incompliment`,
     checksFailed: (rules: string) => `No compleix ${rules}`,
     checksPending: 'Encara no s’ha validat',
+    calculatedBy: (ms: number) =>
+      `Alternatives calculades pel motor sobre l’agenda actual en ${(ms / 1000).toLocaleString('ca', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s. Cada una ha passat les 12 regles.`,
     exampleChecks: 'Dades d’exemple: aquestes comprovacions no venen del validador real.',
     reason: 'Motiu del canvi, obligatori',
     reasonMissing: 'Escriu el motiu per poder aprovar o rebutjar.',

@@ -236,6 +236,8 @@ export interface Incident extends IncidentSummary {
   /** Versió de l'agenda sobre la qual s'han calculat les alternatives */
   base_agenda_version: number
   alternatives: Alternative[] // màxim 3, totes vàlides
+  /** Temps que ha trigat el motor a calcular i validar les alternatives. Sense valor, són les preparades. */
+  calculated?: { ms: number } | null
   cause: InfeasibilityCause | null // només si status = no_solution
   suggested_actions: SuggestedAction[]
   taken_actions: TakenAction[]
