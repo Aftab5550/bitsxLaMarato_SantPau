@@ -47,12 +47,13 @@ export const ca = {
     open: (n: number) => (n === 0 ? 'Avisos' : `Avisos, ${count(n, 'obert', 'oberts')}`),
     empty: 'No tens cap avís.',
     all: 'Veure tots els imprevistos',
-    messages: (participant: string, diary: number, questions: number) => {
+    messages: (participant: string, diary: number, questions: number, shared: number) => {
       const parts = [
         ...(diary > 0 ? [count(diary, 'anotació', 'anotacions')] : []),
         ...(questions > 0 ? [count(questions, 'consulta', 'consultes')] : []),
+        ...(shared > 0 ? [count(shared, 'document o dispositiu', 'documents o dispositius')] : []),
       ]
-      return `${participant}: ${parts.join(' i ')} ${diary + questions === 1 ? 'nova' : 'noves'}`
+      return `${participant}: ${formatList(parts)} ${diary + questions === 0 ? (shared === 1 ? 'nou' : 'nous') : diary + questions + shared === 1 ? 'nova' : 'noves'}`
     },
   },
 
@@ -554,6 +555,24 @@ export const ca = {
   messages: {
     diary: 'Diari',
     question: 'Consulta',
+    document: 'Document',
+    device: 'Dispositiu',
+    questionTopic: { visit: 'Visita o prova', medication: 'Medicació', study: 'Estudi', illness: 'Malaltia', other: 'Altres' },
+    documentType: {
+      report: 'Informe mèdic', prescription: 'Recepta electrònica', blood_test: 'Analítica', imaging: 'Prova d’imatge',
+      medication_list: 'Llista de medicació', specialist: 'Informe d’un altre especialista', other: 'Un altre document',
+    },
+    deviceType: {
+      watch: 'Rellotge intel·ligent', band: 'Polsera d’activitat', tablet: 'Tauleta o app', blood_pressure: 'Tensiòmetre',
+      pill_box: 'Pastiller', other: 'Un altre aparell',
+    },
+    deviceOrigin: { own: 'Comprat pel participant', team: 'Recomanat per l’equip' },
+    since: (day: string) => `des del ${day}`,
+    fileExample: 'A la demo només arriba el nom del fitxer.',
+    salut: 'També a La Meva Salut (simulació)',
+    confirmDocument: 'Confirmar el document',
+    acceptDevice: 'Acceptar el dispositiu',
+    accepted: (who: string, when: string) => `Acceptat per ${who}, ${when}`,
     topic: {
       sleep: 'Son', memory: 'Memòria', mood: 'Estat d’ànim', fall: 'Caiguda', headache: 'Mal de cap', dizziness: 'Mareig',
       new_medication: 'Medicació nova', emergency: 'Urgències', other: 'Altres',
@@ -570,7 +589,7 @@ export const ca = {
     send: 'Enviar la resposta',
     cancel: 'Cancel·lar',
     empty: (participant: string) => `${participant} encara no ha anotat ni preguntat res`,
-    emptyDetail: 'Aquí surten el diari i les consultes que envia des del mòbil.',
+    emptyDetail: 'Aquí surten el diari, les consultes, els documents i els dispositius que envia des del mòbil.',
   },
 
   participant: {
@@ -591,7 +610,7 @@ export const ca = {
     window: (visit: string, range: string) => `${visit}, ${range}`,
     legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana anul·lar', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
     tabs: {
-      visits: 'Visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', messages: 'Diari i consultes', records: 'Registre clínic', history: 'Historial',
+      visits: 'Visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', messages: 'Diari, consultes i material', records: 'Registre clínic', history: 'Historial',
     },
     visitLabel: 'Visita',
     visitSummary: (done: number, total: number, window: string | null) =>

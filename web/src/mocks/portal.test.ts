@@ -154,7 +154,7 @@ describe('visites', () => {
   })
 
   it('un participant sense cites no té cap visita', () => {
-    expect(withPartialAgenda('P009', () => false, () => portalAs('P009')).visits()).toEqual({ stage: null, visits: [] })
+    expect(withPartialAgenda('P009', () => false, () => portalAs('P009')).visits()).toEqual({ stage: null, stages: [], visits: [] })
   })
 
   it('el familiar sense permís veu la visita, però no la pot confirmar ni canviar', () => {
@@ -179,7 +179,8 @@ describe('visites', () => {
     const study = createMockApi({ userId: 'coordinacio' }).study('NEURO-RUTA-02')
     expect(Object.keys(study.participant_guide!)).toEqual(study.activities.map((activity) => activity.id))
     for (const guide of Object.values(study.participant_guide!)) {
-      expect(guide.before).toContain('Avisi’ns si té febre o es troba malament.')
+      expect(guide.warn).toContain('Té febre o es troba malament.')
+      expect(guide.fasting && guide.medication).toBeTruthy()
       expect(JSON.stringify(guide)).not.toMatch(/A\d\d|RM\b/)
     }
     expect(study.participant_guide!.A04!.bring.join(' ')).toMatch(/ulleres.*audiòfons/)
@@ -604,7 +605,7 @@ describe('diari i consultes', () => {
 
   it('el que no està autoritzat no surt mai de l’API', () => {
     const portal = portalAs('P001')
-    expect(portal.faq()).toHaveLength(8)
+    expect(portal.faq()).toHaveLength(14)
     expect(portal.documents()).toHaveLength(2)
     const hidden = [...portalJson.faq, ...portalJson.documents].filter((item) => item.authorized === null)
     expect(hidden).toHaveLength(2)
@@ -646,7 +647,7 @@ describe('diari i consultes', () => {
     for (const action of [
       () => portal.diary(), () => portal.questions(), () => portal.ask({ text: 'Hola' }), () => portal.addDiaryEntry(fall),
     ]) expect(failure(action)).toMatchObject({ status: 403, code: 'forbidden' })
-    expect(portal.faq()).toHaveLength(8)
+    expect(portal.faq()).toHaveLength(14)
   })
 
   it('cadascú veu només el seu', () => {
@@ -666,8 +667,8 @@ describe('diari i consultes', () => {
     mock.portal.addDiaryEntry({ ...fall, severity: 'mild' })
     asPortal(mock, 'P003', () => mock.portal.addDiaryEntry(fall))
     expect(mock.pendingMessages()).toEqual([
-      { participant_id: 'P003', diary: 1, questions: 0, severe: true },
-      { participant_id: 'P001', diary: 1, questions: 1, severe: false },
+      { participant_id: 'P003', diary: 1, questions: 0, shared: 0, severe: true },
+      { participant_id: 'P001', diary: 1, questions: 1, shared: 0, severe: false },
     ])
     expect(mock.participantMessages('P001').map((item) => item.kind)).toEqual(['diary', 'question'])
   })
@@ -756,7 +757,7 @@ describe('família', () => {
 
   it('P001 veu la seva filla, amb el codi i el que pot fer', () => {
     expect(family(both('P001')).relatives).toEqual([{
-      id: 'FAM01', label: 'Filla de P001', relation: 'daughter', code: 'FAM01',
+      id: 'FAM01', label: 'Filla de P001', relation: 'daughter', code: 'FAM01', name: 'Sandra', phone: '600 000 000', emergency: true,
       permissions: ['view_agenda', 'receive_reminders'], last_login: null,
     }])
     expect(family(both('P002'))).toEqual({ relatives: [], history: [] })
@@ -857,7 +858,7 @@ describe('família', () => {
     mock.portal.removeRelative('FAM02')
     expect(family(mock).history.map((item) => [item.actor, item.kind, item.detail])).toEqual([
       ['P001', 'relative_removed', 'Persona cuidadora de P001'],
-      ['P001', 'relative_added', 'Persona cuidadora de P001'],
+      ['P001', 'relative_added', 'Persona cuidadora de P001: cap permís'],
       ['Filla de P001', 'request_sent', 'Visita de dijous 11 de març'],
       ['Filla de P001', 'visit_confirmed', 'Visita de dijous 11 de març'],
       ['P001', 'permissions_changed', 'Filla de P001: veure l’agenda i gestionar les cites'],
@@ -878,5 +879,77 @@ describe('família', () => {
     expect(call('PUT', '/api/portal/relatives/FAM02', { permissions: ['view_agenda'] }).status).toBe(200)
     expect(call('DELETE', '/api/portal/relatives/FAM02').status).toBe(200)
     expect(mock.changes().revision).toBe(revision + 3)
+  })
+})
+
+describe('documents, dispositius i estudi', () => {
+  const report = { type: 'report' as const, center: 'CAP Guinardó', test_date: '2027-01-20', note: 'NOTA SECRETA', file_name: 'informe.pdf' }
+  const watch = { type: 'watch' as const, model: 'Model X', origin: 'own' as const, since: '2026-12-01' }
+
+  it('l’equip confirma el document i el dispositiu, i P001 rep els avisos', () => {
+    const mock = both('P001')
+    const document = mock.portal.addPatientDocument(report)
+    const device = mock.portal.addDevice(watch)
+    expect(document).toMatchObject({ ...report, reviewed: null })
+    expect(mock.pendingMessages()).toEqual([{ participant_id: 'P001', diary: 0, questions: 0, shared: 2, severe: false }])
+    mock.reviewMessage('P001', document.id)
+    mock.reviewMessage('P001', device.id)
+    expect(mock.pendingMessages()).toEqual([])
+    expect(mock.portal.patientDocuments()[0]!.reviewed).toMatchObject({ by: 'Coordinació' })
+    expect(mock.portal.devices()[0]!.reviewed).toMatchObject({ by: 'Coordinació' })
+    expect(mock.portal.notices().map((item) => item.kind)).toEqual(expect.arrayContaining(['document_reviewed', 'device_accepted']))
+    expect(JSON.stringify(mock.audit().slice(0, 4))).not.toMatch(/SECRETA|informe\.pdf|Model X/)
+    expect(mock.portal.removeDevice(device.id)).toEqual([])
+  })
+
+  it('rebutja dades incompletes i dates futures', () => {
+    const portal = portalAs('P001')
+    for (const wrong of [{ center: ' ' }, { test_date: '2027-02-02' }, { file_name: '' }, { type: 'foto' as 'report' }]) {
+      expect(failure(() => portal.addPatientDocument({ ...report, ...wrong })).status).toBe(422)
+    }
+    expect(failure(() => portal.addDevice({ ...watch, model: '' })).status).toBe(422)
+    expect(failure(() => portal.addRelative({ relation: 'son', permissions: [], name: 'Pau', phone: 'abc' })).status).toBe(422)
+  })
+
+  it('un familiar rep 403 a tot, i un altre participant no en veu res', () => {
+    const mock = both('P001')
+    mock.portal.addPatientDocument(report)
+    const { portal } = mock
+    asPortal(mock, 'FAM01', () => {
+      for (const action of [
+        () => portal.patientDocuments(), () => portal.addPatientDocument(report), () => portal.medication(),
+        () => portal.devices(), () => portal.addDevice(watch), () => portal.removeDevice('MIS-1'), () => portal.trials(),
+      ]) expect(failure(action).status).toBe(403)
+    })
+    expect(asPortal(mock, 'P002', () => portal.patientDocuments())).toEqual([])
+  })
+
+  it('només hi ha un contacte d’emergència, i el seu nom no surt al registre', () => {
+    const mock = both('P001')
+    const { relatives } = mock.portal.addRelative({ relation: 'son', permissions: [], name: 'Quirze', phone: '600 000 000', emergency: true })
+    expect(relatives.map((item) => item.emergency)).toEqual([false, true])
+    expect(JSON.stringify(mock.audit()[0])).not.toMatch(/Quirze|600/)
+  })
+
+  it('anul·lar una sola prova deixa la resta de la visita', () => {
+    const mock = both('P001')
+    const [first] = mock.portal.visit('2027-03-11').steps
+    mock.portal.createRequest({
+      visit_date: '2027-03-11', kind: 'cancel', reason: 'ill', note: '', preferences: null, appointment_id: first!.id,
+    })
+    const incident = mock.incidents().find((item) => item.title.startsWith('P001'))!
+    expect(incident.detail).toContain(`Només la prova «${first!.guide.name}»`)
+    mock.confirmCancellation(incident.id, { reason: 'Parlat' })
+    const visit = mock.portal.visit('2027-03-11')
+    expect(visit.steps.map((step) => step.id)).not.toContain(first!.id)
+    expect(visit.state).toBe('to_confirm')
+    expect(mock.portal.notices()[0]).toMatchObject({ kind: 'cancelled', detail: first!.guide.name })
+  })
+
+  it('el codi de l’SMS serveix un sol cop', () => {
+    const { portal } = createMockApi()
+    const { example_code } = portal.smsCode({ code: 'p001' })
+    expect(portal.login({ code: 'P001', password: example_code }).participant_id).toBe('P001')
+    expect(failure(() => portal.login({ code: 'P001', password: example_code })).status).toBe(401)
   })
 })

@@ -1,8 +1,9 @@
 import type {
-  AccessEvent, DiaryEntry, DiaryTopic, FaqEntry, PortalNotice, PortalPermission, PortalVisitState, Relation, RequestPreferences, Severity,
+  AccessEvent, DeviceOrigin, DeviceType, DiaryEntry, DiaryTopic, DocumentType, FaqEntry, PortalNotice, PortalPermission,
+  PortalVisitState, QuestionTopic, Relation, RequestPreferences, Review, Severity, StudyStage, TeamContact,
 } from '@/api/portal-contract'
 import { formatDayLong, formatDayMonth, formatMonth, weekdayName } from '@/lib/dates'
-import { formatList, upperFirst } from '@/lib/text'
+import { formatList, lowerFirst, upperFirst } from '@/lib/text'
 
 /**
  * Textos del portal: de vostè, frases curtes, sense sigles ni codis.
@@ -15,6 +16,12 @@ const onDay = (date: string) => {
   const day = formatDayMonth(date)
   return /^(1|11) /.test(day) ? `l’${day}` : `el ${day}`
 }
+
+/** "10 de març de 2025" */
+export const dateWithYear = (date: string) => `${formatDayMonth(date)} de ${date.slice(0, 4)}`
+
+const reviewed = (review: Review | null, done: string) =>
+  review ? `${done}, ${formatDayLong(review.at)}` : 'Pendent de revisió'
 
 export const text = {
   app: APP,
@@ -30,21 +37,30 @@ export const text = {
     codeHelp: 'És al paper que li va donar l’equip.',
     password: 'Contrasenya',
     submit: 'Entrar',
+    sms: 'Entrar amb un codi per SMS',
+    smsAsk: 'Enviar-me el codi',
+    smsExample: 'Simulació: no s’envia cap SMS.',
+    smsMessage: (code: string) => `Hospital de Sant Pau: el seu codi per entrar és ${code}.`,
+    smsCode: 'Codi de l’SMS',
+    smsBack: 'Entrar amb contrasenya',
     quick: 'Entrades de demostració',
     synthetic: 'Demostració amb dades sintètiques. No hi ha cap persona real.',
     other: 'Un altre participant',
   },
 
-  nav: { label: 'Menú', home: 'Inici', visits: 'Visites', diary: 'Diari', help: 'Ajuda' },
+  nav: { label: 'Menú', home: 'Inici', visits: 'Visites', diary: 'Diari', chat: 'Xat', help: 'Ajuda' },
 
   account: { label: (name: string) => `El seu compte, ${name}`, leave: 'Sortir' },
 
   call: {
     button: 'Trucar',
-    title: 'Unitat de Memòria',
-    hours: 'De dilluns a divendres, de 8 a 15 h',
-    phone: '93 000 00 00',
-    example: 'Telèfon d’exemple: la demo no truca.',
+    title: 'A qui vol trucar?',
+    contacts: [
+      { name: 'Unitat de Memòria', detail: 'Hospital de Sant Pau. De dilluns a divendres, de 8 a 15 h', phone: '93 000 00 00' },
+      { name: 'El seu CAP', detail: 'CAP Guinardó (exemple)', phone: '93 000 00 01' },
+    ],
+    emergency: 'El seu contacte d’emergència',
+    example: 'Els telèfons són d’exemple: la demo no truca.',
     close: 'Tancar',
   },
 
@@ -71,12 +87,35 @@ export const text = {
     openRelative: 'Veure com es prepara',
     empty: 'Encara no té cap visita programada. L’avisarem.',
     emptyRelative: 'Encara no hi ha cap visita programada.',
+    actions: 'Què vol fer?',
+    loggedIn: (time: string) => `Ha entrat avui a les ${time}. Si no ha estat vostè, truqui a la Unitat.`,
     noAgenda: (participant: string) => `${participant} encara no li ha donat permís per veure l’agenda.`,
+  },
+
+  progress: {
+    title: 'On soc de l’estudi',
+    titleOf: (participant: string) => `On és ${participant} de l’estudi`,
+    position: (position: number, total: number) => `Visita ${position} de ${total}`,
+    finished: 'Ha fet totes les visites de l’estudi',
+    /** "Basal" no s'entén: és la visita inicial del tractament. */
+    name: (name: string) => (name === 'Basal' ? 'Inicial (basal)' : name),
+    state: { done: 'Feta', now: 'Ara', next: 'Després' } satisfies Record<StudyStage['state'], string>,
+    noDate: 'Encara sense data',
+    all: 'Veure totes les visites de l’estudi',
+    less: 'Veure’n menys',
   },
 
   visits: {
     title: 'Visites',
     stage: (position: number, total: number) => `Visita ${position} de ${total} de l’estudi`,
+    view: 'Com les vol veure?',
+    list: 'Llista',
+    calendar: 'Calendari',
+    previousMonth: 'Mes anterior',
+    nextMonth: 'Mes següent',
+    touch: 'Toqui un dia marcat per veure la visita.',
+    noneInMonth: 'Aquest mes no té cap visita.',
+    dayLabel: (date: string, state: PortalVisitState) => `${formatDayLong(date)}, ${text.state[state]}`,
     past: 'Visites fetes',
     month: (date: string) => `${upperFirst(formatMonth(date))} de ${date.slice(0, 4)}`,
   },
@@ -91,6 +130,9 @@ export const text = {
       buildings.length > 1 ? `Edificis ${buildings.join(' i ')}` : `Edifici ${buildings[0]}`,
     steps: 'Què farem',
     what: 'Què és',
+    fasting: 'Dejú',
+    medication: 'Els seus medicaments',
+    warn: 'Avisi’ns abans si…',
     before: 'Abans de venir',
     bring: 'Què ha de portar',
     companion: 'Acompanyant',
@@ -101,9 +143,16 @@ export const text = {
         ? `Comença a l’edifici ${buildings[0]} i després va a l’edifici ${buildings[1]}.`
         : `Ha d’anar a l’edifici ${buildings[0]}.`,
     mapExample: 'Plànol d’exemple',
+    address: 'Hospital de Sant Pau. Carrer de Sant Quintí, 89, 08041 Barcelona',
+    metro: 'Metro: L5, parada Sant Pau | Dos de Maig. L4, parada Guinardó | Hospital de Sant Pau.',
+    entry: 'Entri per l’entrada principal i segueixi els rètols de la Unitat de Memòria.',
+    wheelchair: 'Si necessita una cadira de rodes, demani-la al taulell d’informació.',
+    openMaps: 'Obrir a Google Maps',
+    opensOutside: 's’obre fora de l’app',
     entrance: 'Entrada',
     print: 'Imprimir',
     calendar: 'Afegir al calendari',
+    googleCalendar: 'Afegir a Google Calendar',
     example: 'Textos d’exemple. Els ha de validar l’equip clínic.',
   },
 
@@ -123,7 +172,7 @@ export const text = {
     kept: 'La cita es manté fins que l’equip li respongui.',
     position: (n: number, total: number) => `Pas ${n} de ${total}`,
     steps: {
-      kind: 'Què necessita?', reason: 'Per què?', when: 'Quins dies li van bé?', summary: 'Revisi-ho i enviï-ho',
+      kind: 'Què necessita?', what: 'Què vol canviar?', reason: 'Per què?', when: 'Quins dies li van bé?', summary: 'Revisi-ho i enviï-ho',
     },
     kind: { change_day: 'Canviar el dia', change_time: 'Canviar l’hora', cancel: 'Anul·lar la visita' },
     reason: {
@@ -140,6 +189,13 @@ export const text = {
       const hours = { early: 'abans de les 11.00', late: 'després de les 11.00', any: 'a qualsevol hora' }[part]
       return `${upperFirst(days)}, ${hours}`
     },
+    wholeDay: 'Tot el dia',
+    onlyTest: (time: string, name: string) => `Només una prova: ${name}, a les ${time}`,
+    onlyThis: (name: string) => `Només la prova: ${name}`,
+    whatsapp: 'Vol avisar també per WhatsApp? No és obligatori.',
+    whatsappExample: 'Simulació: no s’envia cap WhatsApp.',
+    contact: { unit: 'Unitat de Memòria', coordination: 'Coordinació de l’estudi' } satisfies Record<TeamContact, string>,
+    whatsappSent: (contacts: readonly string[]) => `També per WhatsApp: ${formatList(contacts)} (simulació).`,
     missing: 'Triï una opció per continuar.',
     next: 'Continuar',
     previous: 'Enrere',
@@ -171,6 +227,9 @@ export const text = {
             ? { title: `Nova hora: ${day}`, detail }
             : { title: `Nova data: ${day}`, detail: `Abans era ${formatDayLong(previous_date!)}. ${detail}` }
         case 'cancelled':
+          if (detail) {
+            return { title: `Prova anul·lada: ${detail}`, detail: `Era ${day}. La resta de la visita es manté.` }
+          }
           return { title: `Visita anul·lada: ${day}`, detail: 'Aquest dia no ha de venir.' }
         case 'request_rejected':
           return { title: 'No s’ha pogut canviar la visita', detail: `La cita de ${day} es manté. L’equip li diu: ${detail}` }
@@ -178,6 +237,10 @@ export const text = {
           return { title: 'L’equip ha respost la seva consulta', detail }
         case 'diary_reviewed':
           return { title: 'L’equip ha llegit la seva anotació', detail }
+        case 'document_reviewed':
+          return { title: 'L’equip ha revisat el seu document', detail: 'Ja està registrat.' }
+        case 'device_accepted':
+          return { title: 'L’equip ha acceptat el seu dispositiu', detail }
         case 'reminder':
           return { title: `Recordatori: ${day}`, detail }
       }
@@ -207,9 +270,136 @@ export const text = {
     another: 'Anotar una altra cosa',
     list: 'El que ha anotat',
     empty: 'Encara no ha anotat res.',
-    reviewed: ({ reviewed }: DiaryEntry) =>
-      reviewed ? `Revisat per l’equip, ${formatDayLong(reviewed.at)}` : 'Enviat',
+    reviewed: (entry: DiaryEntry) => reviewed(entry.reviewed, 'Revisat per l’equip'),
+    salut: 'Enviar-ho també a La Meva Salut',
+    salutExample: 'Simulació: a la demo no s’hi envia res.',
+    salutSent: 'Enviat també a La Meva Salut (simulació)',
   },
+
+  dictate: {
+    start: 'Parlar en lloc d’escriure',
+    stop: 'Ja he acabat de parlar',
+    listening: 'L’escolto. Parli a poc a poc.',
+    check: 'Repassi el text abans d’enviar-lo.',
+    failed: 'No l’he pogut sentir. Provi-ho una altra vegada o escrigui-ho.',
+    keyboard: 'Si prefereix parlar, toqui el micròfon del teclat.',
+  },
+
+  chat: {
+    title: 'Xat',
+    view: 'Amb qui vol parlar?',
+    team: 'Equip mèdic',
+    faq: 'Preguntes freqüents',
+    intro: 'Escrigui el seu dubte. L’equip li respondrà aquí.',
+    topic: 'Sobre què és?',
+    topics: {
+      visit: 'Una visita o una prova', medication: 'La medicació', study: 'L’estudi', illness: 'La malaltia', other: 'Una altra cosa',
+    } satisfies Record<QuestionTopic, string>,
+    message: 'El seu missatge',
+    send: 'Enviar a l’equip',
+    missing: 'Triï sobre què és i escrigui el missatge.',
+    sent: 'Ho hem enviat. La resposta sortirà aquí.',
+    another: 'Escriure un altre missatge',
+    mine: 'Els seus missatges',
+    empty: 'Encara no ha enviat cap missatge.',
+    you: 'Vostè',
+    waiting: 'Pendent de resposta',
+    answered: 'Respost per l’equip',
+    hello: 'Hola! Soc l’assistent de preguntes freqüents. Triï una pregunta o escrigui-la.',
+    illness: 'Sobre la malaltia i l’estudi',
+    visits: 'Sobre les visites',
+  },
+
+  material: {
+    title: 'Material adjunt',
+    medication: 'Recepta electrònica activa',
+    medicationNote: 'Dades d’exemple. No canviï cap medicament sense parlar amb l’equip.',
+    since: (date: string, by: string) => `Des del ${dateWithYear(date)}. Receptat per: ${by}.`,
+    add: 'Adjuntar un document',
+    addIntro: 'Pot enviar-nos informes, receptes o proves fetes en altres centres.',
+    steps: { type: 'Quin document és?', origin: 'D’on és?', file: 'Triï el fitxer', summary: 'Revisi-ho i enviï-ho' },
+    type: {
+      report: 'Informe mèdic', prescription: 'Recepta electrònica', blood_test: 'Anàlisi', imaging: 'Prova d’imatge',
+      medication_list: 'Llista de medicaments', specialist: 'Informe d’un altre especialista', other: 'Un altre document',
+    } satisfies Record<DocumentType, string>,
+    center: 'Centre mèdic',
+    centerExample: 'Per exemple: CAP Guinardó',
+    date: 'Dia de la prova o de l’informe',
+    file: 'Triar un PDF o una foto',
+    otherFile: 'Triar-ne un altre',
+    chosen: 'Fitxer triat:',
+    fileExample: 'Demostració: el fitxer no surt d’aquest dispositiu. Només se’n desa el nom.',
+    note: 'Vol explicar-nos alguna cosa?',
+    missingType: 'Triï quin document és.',
+    missingOrigin: 'Escrigui el centre i el dia.',
+    future: 'El dia no pot ser posterior a avui.',
+    missingFile: 'Triï un fitxer.',
+    send: 'Enviar el document',
+    sent: 'Hem rebut el document. L’equip el revisarà.',
+    list: 'Els seus documents',
+    empty: 'Encara no ha enviat cap document.',
+    from: (center: string, date: string) => `${center}, ${dateWithYear(date)}`,
+    reviewed: (review: Review | null) => reviewed(review, 'Registrat. Revisat per l’equip'),
+    security: 'Revisat per ciberseguretat (simulació)',
+    hospital: 'Documents de l’hospital',
+  },
+
+  devices: {
+    title: 'Dispositius',
+    intro: 'Apunti els aparells que fa servir. Només quedaran registrats si l’equip hi està d’acord. L’app no s’hi connecta.',
+    add: 'Afegir un dispositiu',
+    steps: { type: 'Quin aparell és?', model: 'Com és?', origin: 'Qui l’ha proposat?' },
+    type: {
+      watch: 'Rellotge intel·ligent', band: 'Polsera d’activitat', tablet: 'Tauleta o app', blood_pressure: 'Aparell de la tensió',
+      pill_box: 'Pastiller', other: 'Un altre aparell',
+    } satisfies Record<DeviceType, string>,
+    model: 'Marca o model',
+    modelExample: 'Ho pot trobar a la capsa o al darrere.',
+    since: 'Des de quin dia el fa servir?',
+    origin: { own: 'El vaig comprar jo', team: 'Me l’ha recomanat l’equip mèdic' } satisfies Record<DeviceOrigin, string>,
+    missingType: 'Triï quin aparell és.',
+    missingModel: 'Escrigui la marca i el dia.',
+    missingOrigin: 'Triï qui l’ha proposat.',
+    send: 'Desar el dispositiu',
+    sent: 'Desat. L’equip l’ha d’acceptar.',
+    empty: 'Encara no ha afegit cap dispositiu.',
+    list: 'Els seus dispositius',
+    detail: (model: string, since: string) => `${model}. Des del ${dateWithYear(since)}.`,
+    reviewed: (review: Review | null) => (review ? `Acceptat per l’equip, ${formatDayLong(review.at)}` : 'Pendent que l’equip l’accepti'),
+    remove: 'Treure’l',
+    removeLabel: (model: string) => `Treure ${model}`,
+    removeTitle: (model: string) => `Vol treure ${model}?`,
+    removeYes: 'Sí, treure’l',
+    removeNo: 'No, deixar-lo',
+  },
+
+  study: {
+    title: 'El meu estudi',
+    now: 'En curs ara',
+    finished: 'Acabat',
+    from: (from: string, to: string | null) =>
+      to ? `Del ${dateWithYear(from)} al ${dateWithYear(to)}` : `Des del ${dateWithYear(from)}`,
+    team: 'L’equip',
+    places: 'On es fa',
+    treatment: 'El tractament',
+    tests: 'Les proves',
+    previous: 'Estudis anteriors',
+    example: 'Noms i estudis anteriors: dades d’exemple.',
+    search: 'Buscar a l’estudi',
+    query: 'Què busca?',
+    queryExample: 'Per exemple: ressonància',
+    filters: 'Buscar per estudi, medicació, lloc o prova',
+    trial: 'Estudi',
+    medication: 'Medicació',
+    place: 'Lloc',
+    test: 'Prova',
+    any: 'Qualsevol',
+    results: (n: number) => (n === 1 ? '1 resultat' : `${n} resultats`),
+    none: 'No hem trobat res. Provi amb una altra paraula.',
+    clear: 'Tornar a començar',
+  },
+
+  steps: { position: (n: number, total: number) => `Pas ${n} de ${total}`, next: 'Continuar', previous: 'Enrere', cancel: 'Cancel·lar' },
 
   help: {
     title: 'Ajuda',
@@ -253,7 +443,15 @@ export const text = {
     removeNo: 'No, deixar-ho com està',
     add: 'Afegir una persona',
     who: 'Qui és aquesta persona?',
-    noName: 'No cal dir-ne el nom.',
+    contact: 'Com es diu?',
+    name: 'Nom',
+    phone: 'Telèfon',
+    phoneHelp: 'No és obligatori. Serveix per trucar-li des de l’app.',
+    emergency: 'És el meu contacte d’emergència',
+    isEmergency: 'Contacte d’emergència',
+    personal: 'El nom i el telèfon només els veu vostè.',
+    missingName: 'Escrigui el nom.',
+    cardTitle: (name: string, label: string, relation: string) => (name ? `${name}, ${lowerFirst(relation)}` : label),
     relation: {
       daughter: 'Filla', son: 'Fill', partner: 'Parella', sibling: 'Germà o germana', carer: 'Persona cuidadora',
       other: 'Un altre familiar o una amistat',
@@ -284,6 +482,7 @@ export const text = {
 
   calendar: {
     title: 'Visita a la Unitat de Memòria',
+    neutral: 'Visita a l’hospital',
     place: (building: string) => `${building}, Unitat de Memòria, Hospital de Sant Pau`,
   },
 

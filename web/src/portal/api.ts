@@ -3,7 +3,8 @@ import { createContext, useContext } from 'react'
 import { api, ApiRequestError } from '@/api/client'
 import type { ISODate } from '@/api/contract'
 import type {
-  DiaryEntry, Family, NewPortalRequest, PortalPermission, PortalRequest, PortalSession, PortalVisit, Relative,
+  Family, NewDevice, NewDiaryEntry, NewPatientDocument, NewPortalRequest, NewQuestion, NewRelative, PortalPermission,
+  PortalRequest, PortalSession, PortalVisit,
 } from '@/api/portal-contract'
 import { text } from './text'
 
@@ -39,6 +40,9 @@ export function usePortalLogin() {
     },
   })
 }
+
+export const useSmsCode = () =>
+  useMutation({ mutationFn: (code: string) => api.post('/api/portal/sms-code', { body: { code } }) })
 
 export function usePortalLogout() {
   const client = useQueryClient()
@@ -110,7 +114,7 @@ export const useDiary = ({ enabled }: { enabled: boolean }) =>
 export function useAddDiaryEntry() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: Pick<DiaryEntry, 'topics' | 'severity' | 'text'>) => api.post('/api/portal/diary', { body }),
+    mutationFn: (body: NewDiaryEntry) => api.post('/api/portal/diary', { body }),
     onSettled: () => client.invalidateQueries({ queryKey: [PORTAL, 'diary'] }),
   })
 }
@@ -121,7 +125,7 @@ export const useQuestions = () =>
 export function useAsk() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: { text: string }) => api.post('/api/portal/questions', { body }),
+    mutationFn: (body: NewQuestion) => api.post('/api/portal/questions', { body }),
     onSettled: () => client.invalidateQueries({ queryKey: [PORTAL, 'questions'] }),
   })
 }
@@ -132,12 +136,53 @@ export const useFaq = () =>
 export const useDocuments = () =>
   useQuery({ queryKey: [PORTAL, 'documents'], queryFn: ({ signal }) => api.get('/api/portal/documents', { signal }) })
 
+// ---------- Material, dispositius i estudi ----------
+
+const PATIENT_DOCUMENTS = [PORTAL, 'patient-documents']
+const DEVICES = [PORTAL, 'devices']
+
+export const usePatientDocuments = () =>
+  useQuery({ queryKey: PATIENT_DOCUMENTS, queryFn: ({ signal }) => api.get('/api/portal/patient-documents', { signal }) })
+
+export function useAddPatientDocument() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: NewPatientDocument) => api.post('/api/portal/patient-documents', { body }),
+    onSettled: () => client.invalidateQueries({ queryKey: PATIENT_DOCUMENTS }),
+  })
+}
+
+export const useMedication = () =>
+  useQuery({ queryKey: [PORTAL, 'medication'], queryFn: ({ signal }) => api.get('/api/portal/medication', { signal }) })
+
+export const useDevices = () =>
+  useQuery({ queryKey: DEVICES, queryFn: ({ signal }) => api.get('/api/portal/devices', { signal }) })
+
+export function useAddDevice() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: NewDevice) => api.post('/api/portal/devices', { body }),
+    onSettled: () => client.invalidateQueries({ queryKey: DEVICES }),
+  })
+}
+
+export function useRemoveDevice(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.delete('/api/portal/devices/:id', { params: { id } }),
+    onSettled: () => client.invalidateQueries({ queryKey: DEVICES }),
+  })
+}
+
+export const useTrials = () =>
+  useQuery({ queryKey: [PORTAL, 'trials'], queryFn: ({ signal }) => api.get('/api/portal/trials', { signal }) })
+
 // ---------- Família ----------
 
 const FAMILY = [PORTAL, 'family']
 
-export const useFamily = () =>
-  useQuery({ queryKey: FAMILY, queryFn: ({ signal }) => api.get('/api/portal/relatives', { signal }) })
+export const useFamily = ({ enabled = true } = {}) =>
+  useQuery({ queryKey: FAMILY, queryFn: ({ signal }) => api.get('/api/portal/relatives', { signal }), enabled })
 
 /** Cada canvi torna la família sencera, amb l'historial al dia. */
 function useFamilyMutation<V = void>(mutationFn: (variables: V) => Promise<Family>) {
@@ -150,11 +195,11 @@ function useFamilyMutation<V = void>(mutationFn: (variables: V) => Promise<Famil
 }
 
 export const useAddRelative = () =>
-  useFamilyMutation((body: Pick<Relative, 'relation' | 'permissions'>) => api.post('/api/portal/relatives', { body }))
+  useFamilyMutation((body: NewRelative) => api.post('/api/portal/relatives', { body }))
 
 export const useSetPermissions = (id: string) =>
-  useFamilyMutation((permissions: PortalPermission[]) =>
-    api.put('/api/portal/relatives/:id', { params: { id }, body: { permissions } }),
+  useFamilyMutation((body: { permissions: PortalPermission[]; emergency?: boolean }) =>
+    api.put('/api/portal/relatives/:id', { params: { id }, body }),
   )
 
 export const useRemoveRelative = (id: string) =>

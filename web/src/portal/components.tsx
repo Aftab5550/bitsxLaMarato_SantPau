@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import {
-  ArrowLeft, CalendarClock, Check, CircleCheck, CircleUserRound, CircleX, Clock, LogOut, MessageSquare, Phone, Search, Siren, Users,
+  ArrowLeft, ChevronDown, CircleCheck, CircleUserRound, Clock, LogOut, Phone, Siren, Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Dialog as DialogPrimitive, DropdownMenu as Menu } from 'radix-ui'
@@ -9,7 +9,8 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import type { PortalVisitState } from '@/api/portal-contract'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { errorText, usePortalLogout, usePortalSession } from './api'
+import { errorText, useFamily, usePortalLogout, usePortalSession } from './api'
+import { STATES } from './states'
 import { text } from './text'
 
 /** Botó gros: 56 px d'alt com a mínim, i el text pot ocupar dues línies. */
@@ -69,7 +70,7 @@ export function PortalScreen({ title, back, children }: PortalScreenProps) {
   )
 }
 
-/** Contacte de la Unitat. A la demo el número és d'exemple i no truca. */
+/** Els números del centre són d'exemple i no truquen. El del contacte d'emergència, sí. */
 export function CallButton({ prominent = false }: { prominent?: boolean }): ReactNode {
   return (
     <DialogPrimitive.Root>
@@ -80,9 +81,17 @@ export function CallButton({ prominent = false }: { prominent?: boolean }): Reac
         </BigButton>
       </DialogPrimitive.Trigger>
       <PortalDialog title={text.call.title}>
-        <p className="mt-2">{text.call.hours}</p>
-        <p className="mt-4 text-portal-date font-semibold">{text.call.phone}</p>
-        <DialogPrimitive.Description className="mt-1 text-ink-soft">{text.call.example}</DialogPrimitive.Description>
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {text.call.contacts.map((contact) => (
+            <li key={contact.phone} className="py-3">
+              <p className="font-semibold">{contact.name}</p>
+              <p className="text-ink-soft">{contact.detail}</p>
+              <PhoneNumber phone={contact.phone} />
+            </li>
+          ))}
+          <EmergencyContact />
+        </ul>
+        <DialogPrimitive.Description className="mt-3 text-ink-soft">{text.call.example}</DialogPrimitive.Description>
         <DialogPrimitive.Close asChild>
           <BigButton variant="secondary" className="mt-6">
             {text.call.close}
@@ -90,6 +99,34 @@ export function CallButton({ prominent = false }: { prominent?: boolean }): Reac
         </DialogPrimitive.Close>
       </PortalDialog>
     </DialogPrimitive.Root>
+  )
+}
+
+function EmergencyContact() {
+  const family = useFamily({ enabled: usePortalSession().kind === 'participant' })
+  const contact = family.data?.relatives.find((relative) => relative.emergency && relative.phone)
+  if (!contact) return null
+  return (
+    <li className="py-3">
+      <p className="font-semibold">
+        {text.family.cardTitle(contact.name, contact.label, text.family.relation[contact.relation])}
+      </p>
+      <p className="text-ink-soft">{text.call.emergency}</p>
+      <PhoneNumber phone={contact.phone} />
+    </li>
+  )
+}
+
+/** Els de mostra porten 000 00: es veuen, però no truquen. */
+export function PhoneNumber({ phone }: { phone: string }) {
+  if (phone.replace(/\s/g, '').includes('00000')) return <p className="text-portal-date font-semibold">{phone}</p>
+  return (
+    <BigButton asChild className="mt-2">
+      <a href={`tel:${phone.replace(/\s/g, '')}`}>
+        <Phone aria-hidden />
+        {phone}
+      </a>
+    </BigButton>
   )
 }
 
@@ -156,17 +193,69 @@ function AccountMenu() {
   )
 }
 
-// ---------- Estats ----------
+// ---------- Peces comunes ----------
 
-const STATES: Record<PortalVisitState, { icon: LucideIcon; className: string }> = {
-  to_confirm: { icon: Clock, className: 'bg-warning-bg text-warning' },
-  confirmed: { icon: Check, className: 'bg-brand-soft text-brand-strong' },
-  under_review: { icon: Search, className: 'bg-info-bg text-info' },
-  change_requested: { icon: MessageSquare, className: 'bg-pending-bg text-pending' },
-  in_progress: { icon: CalendarClock, className: 'bg-info-bg text-info' },
-  done: { icon: CircleCheck, className: 'bg-unavailable text-ink-soft' },
-  cancelled: { icon: CircleX, className: 'bg-critical-bg text-critical' },
+export const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
+  <section aria-labelledby={id} className="mt-10">
+    <h2 id={id} className="text-portal-lead font-semibold">{title}</h2>
+    <div className="mt-2 divide-y divide-line border-y border-line">{children}</div>
+  </section>
+)
+
+export const Disclosure = ({ title, children }: { title: string; children: ReactNode }) => (
+  <details className="group">
+    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+      {title}
+      <ChevronDown className="size-6 shrink-0 text-brand-action group-open:rotate-180" aria-hidden />
+    </summary>
+    <div className="pb-4">{children}</div>
+  </details>
+)
+
+interface ViewSwitchProps<T extends string> {
+  label: string
+  options: readonly { id: T; label: string; icon: LucideIcon }[]
+  value: T
+  onChange: (value: T) => void
 }
+
+/** Dues vistes d'una mateixa pantalla. Botons grossos, amb la triada ben marcada. */
+export function ViewSwitch<T extends string>({ label, options, value, onChange }: ViewSwitchProps<T>) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2 print:hidden">
+      {options.map(({ id, label: name, icon: Icon }) => (
+        <BigButton
+          key={id}
+          variant={id === value ? 'primary' : 'secondary'}
+          className="w-auto flex-1 basis-36 px-3"
+          aria-pressed={id === value}
+          onClick={() => onChange(id)}
+        >
+          <Icon aria-hidden />
+          {name}
+        </BigButton>
+      ))}
+    </div>
+  )
+}
+
+/** Si l'equip ja ho ha vist. Icona, text i color. */
+export function ReviewState({ done, children }: { done: boolean; children: ReactNode }) {
+  const Icon = done ? CircleCheck : Clock
+  return (
+    <p
+      className={cn(
+        'mt-2 flex w-fit items-start gap-2 rounded-block px-2.5 py-1 font-semibold',
+        done ? 'bg-brand-soft text-brand-strong' : 'bg-warning-bg text-warning',
+      )}
+    >
+      <Icon className="mt-0.5 size-6 shrink-0" aria-hidden />
+      <span>{children}</span>
+    </p>
+  )
+}
+
+// ---------- Estats ----------
 
 /** Icona i text: mai només color. */
 export function VisitState({ state }: { state: PortalVisitState }) {

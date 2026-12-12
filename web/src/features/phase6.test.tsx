@@ -70,7 +70,7 @@ it('el professional no veu pestanyes que no pot obrir', async () => {
   open('/participants/P001', 'neu01')
   await screen.findByRole('tab', { name: 'Visites' })
   expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual([
-    'Visites', 'Resultats i tasques', 'Diari i consultes', 'Registre clínic',
+    'Visites', 'Resultats i tasques', 'Diari, consultes i material', 'Registre clínic',
   ])
 })
 
@@ -122,8 +122,8 @@ function withMessages(userId: string) {
 
 it('el diari es marca com a revisat i la consulta es contesta', async () => {
   const { mock } = open('/participants/P001?vista=missatges', 'neu01', withMessages('neu01'))
-  expect(await screen.findByRole('tab', { name: 'Diari i consultes', selected: true })).toBeDefined()
-  const list = within(await screen.findByRole('list', { name: 'Diari i consultes' }))
+  expect(await screen.findByRole('tab', { name: 'Diari, consultes i material', selected: true })).toBeDefined()
+  const list = within(await screen.findByRole('list', { name: 'Diari, consultes i material' }))
   const [question, diary] = list.getAllByRole('listitem').map((item) => within(item))
   expect(question!.getByText('Puc venir en taxi?')).toBeDefined()
   expect(diary!.getByText('Caiguda i mareig')).toBeDefined()
@@ -154,7 +154,7 @@ it('Direcció llegeix els missatges sense botons, i la responsable de secció no
   cleanup()
   open('/participants/P001?vista=missatges', 'resp-nps', withMessages('resp-nps'))
   expect(await screen.findByRole('tab', { name: 'Visites', selected: true })).toBeDefined()
-  expect(screen.queryByRole('tab', { name: 'Diari i consultes' })).toBeNull()
+  expect(screen.queryByRole('tab', { name: 'Diari, consultes i material' })).toBeNull()
 })
 
 it('sense missatges ho diu', async () => {

@@ -624,7 +624,11 @@ export function createMockApi({
     target.decision = { by: userName(), at: now(), alternative_id: null, reason }
     request.status = 'cancelled'
     settleAudit(target.id, 'pending', 'approved')
-    portal.notify(participantId!, { kind: 'cancelled', visit_date: request.visit_date })
+    // Si només s'ha anul·lat una prova i en queden d'altres aquell dia, hi ha d'anar igualment.
+    const stays = appointments.some((item) => isLive(item) && dayOf(item.start) === request.visit_date)
+    portal.notify(participantId!, {
+      kind: 'cancelled', visit_date: request.visit_date, detail: stays ? request.appointment_name : null,
+    })
     log({
       action: 'visit_cancelled',
       title: `Visita ${formatOfDay(request.visit_date)} anul·lada`,

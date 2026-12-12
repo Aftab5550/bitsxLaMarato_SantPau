@@ -27,6 +27,10 @@ export function RequestStatus({ request }: { request: PortalRequest | null }) {
         {text.request.status[request.status]}
       </p>
       <p className="mt-1">{text.request.kind[request.kind]}</p>
+      {request.appointment_name && <p>{text.request.onlyThis(request.appointment_name)}</p>}
+      {request.whatsapp && request.whatsapp.length > 0 && (
+        <p>{text.request.whatsappSent(request.whatsapp.map((contact) => text.request.contact[contact]))}</p>
+      )}
       <p className="mt-1 font-semibold">{text.request.kept}</p>
     </div>
   )

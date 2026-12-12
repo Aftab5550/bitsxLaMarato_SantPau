@@ -1,4 +1,4 @@
-import { CalendarPlus, ChevronDown, Printer } from 'lucide-react'
+import { CalendarPlus, ChevronDown, ExternalLink, Printer } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import type { PortalStep, PortalVisit } from '@/api/portal-contract'
@@ -8,9 +8,12 @@ import { useVisit } from './api'
 import { BuildingMap } from './building-map'
 import { BigButton, PortalQuery, PortalScreen, VisitState } from './components'
 import { ConfirmVisit } from './confirm-visit'
-import { downloadCalendar } from './ics'
+import { downloadCalendar, googleCalendarUrl } from './ics'
 import { RequestLink, RequestStatus } from './request-status'
 import { text } from './text'
+import { cn } from '@/lib/utils'
+
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Hospital+de+Sant+Pau%2C+Carrer+de+Sant+Quint%C3%AD+89%2C+Barcelona'
 
 export function VisitScreen() {
   const visit = useVisit(useParams().date!)
@@ -95,12 +98,20 @@ function Visit({ visit }: { visit: PortalVisit }) {
             <h3 className="text-portal-lead font-semibold">{text.visit.map}</h3>
             <p className="mt-1">{text.visit.mapDetail(visit.buildings)}</p>
             <BuildingMap buildings={visit.buildings} />
+            <ul className="mt-4 flex flex-col gap-2">
+              <li className="font-semibold">{text.visit.address}</li>
+              <li>{text.visit.metro}</li>
+              <li>{text.visit.entry}</li>
+              <li>{text.visit.wheelchair}</li>
+            </ul>
+            <OutsideLink href={MAPS_URL} className="mt-4">{text.visit.openMaps}</OutsideLink>
           </section>
           <div className="flex flex-col gap-3 print:hidden">
             <BigButton variant="secondary" onClick={() => downloadCalendar(visit)}>
               <CalendarPlus aria-hidden />
               {text.visit.calendar}
             </BigButton>
+            <OutsideLink href={googleCalendarUrl(visit)}>{text.visit.googleCalendar}</OutsideLink>
             <BigButton variant="secondary" onClick={() => window.print()}>
               <Printer aria-hidden />
               {text.visit.print}
@@ -111,6 +122,16 @@ function Visit({ visit }: { visit: PortalVisit }) {
     </div>
   )
 }
+
+const OutsideLink = ({ href, className, children }: { href: string; className?: string; children: string }) => (
+  <BigButton asChild variant="secondary" className={cn('print:hidden', className)}>
+    <a href={href} target="_blank" rel="noreferrer">
+      <ExternalLink aria-hidden />
+      {children}
+      <span className="sr-only">, {text.visit.opensOutside}</span>
+    </a>
+  </BigButton>
+)
 
 function Step({ step: { start, building, guide }, showBuilding }: { step: PortalStep; showBuilding: boolean }) {
   return (
@@ -127,6 +148,21 @@ function Step({ step: { start, building, guide }, showBuilding }: { step: Portal
         <Part title={text.visit.what}>
           <p>{guide.what}</p>
         </Part>
+        {guide.warn && guide.warn.length > 0 && (
+          <Part title={text.visit.warn} className="rounded-control bg-warning-bg px-4 py-3">
+            <List items={guide.warn} />
+          </Part>
+        )}
+        {guide.fasting && (
+          <Part title={text.visit.fasting}>
+            <p>{guide.fasting}</p>
+          </Part>
+        )}
+        {guide.medication && (
+          <Part title={text.visit.medication}>
+            <p>{guide.medication}</p>
+          </Part>
+        )}
         {guide.before.length > 0 && (
           <Part title={text.visit.before}>
             <List items={guide.before} />
