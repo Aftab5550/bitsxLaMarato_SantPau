@@ -5,7 +5,7 @@
 import type { Role, User } from '@/api/contract'
 
 export type View =
-  | 'control' | 'agenda' | 'incidents' | 'participants' | 'capacity' | 'my_day' | 'studies' | 'audit'
+  | 'control' | 'agenda' | 'incidents' | 'participants' | 'doctors' | 'capacity' | 'my_day' | 'studies' | 'audit'
 
 export type Action =
   | `view:${View}`
@@ -16,6 +16,7 @@ export type Action =
   | 'participant:review'
   | 'visit:validate'
   | 'study:import'
+  | 'doctors:manage'
 
 /** Grup de recursos (NPS, RM…) sobre el qual s'actua. */
 export interface Target {
@@ -24,8 +25,9 @@ export interface Target {
 
 const ALLOWED: Record<Role, readonly Action[]> = {
   coordinacio: [
-    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:studies', 'view:audit',
+    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:doctors', 'view:capacity', 'view:studies', 'view:audit',
     'incident:decide', 'incident:remind', 'appointment:move', 'availability:edit', 'participant:review', 'study:import',
+    'doctors:manage',
   ],
   responsable_seccio: [
     'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:audit',
@@ -33,7 +35,8 @@ const ALLOWED: Record<Role, readonly Action[]> = {
   ],
   professional: ['view:my_day', 'view:agenda', 'view:participants', 'visit:validate'],
   direccio: [
-    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:studies', 'view:audit',
+    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:doctors', 'view:capacity', 'view:studies', 'view:audit',
+    'doctors:manage',
   ],
 }
 

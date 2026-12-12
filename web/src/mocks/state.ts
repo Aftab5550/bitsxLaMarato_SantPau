@@ -14,6 +14,7 @@ import {
 } from '@/lib/dates'
 import { formatList } from '@/lib/text'
 import agendaJson from './data/agenda.json'
+import agendaExtraJson from './data/agenda-extra.json'
 import auditJson from './data/audit.json'
 import capacityJson from './data/capacity.json'
 import incidentE05Json from './data/incident-e05.json'
@@ -60,7 +61,11 @@ interface Data {
 const seed = <T>(json: unknown): T => structuredClone(json) as T
 
 const initialData = (): Data => ({
-  agenda: seed(agendaJson),
+  // Més pacients agendats a la setmana d'exemple (còpia de demostració).
+  agenda: ((agenda: AgendaResponse) => ({
+    ...agenda,
+    appointments: [...agenda.appointments, ...seed<AgendaResponse['appointments']>(agendaExtraJson)],
+  }))(seed(agendaJson)),
   audit: seed(auditJson),
   capacity: seed(capacityJson),
   incidents: seed(incidentsJson),
@@ -581,12 +586,21 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
 
   // ---------- Participants ----------
 
+  // Demo: alguns pacients en etapes diferents, perquè el recorregut es vegi variat.
+  const DEMO_STAGE: Record<string, { closed: number; current: string }> = {
+    P005: { closed: 2, current: 'W4' },
+    P006: { closed: 4, current: 'W12' },
+    P007: { closed: 1, current: 'B' },
+    P008: { closed: 6, current: 'W20' },
+    P009: { closed: 3, current: 'W8' },
+    P010: { closed: 7, current: 'W24' },
+  }
   const participantSummary = (participant: Participant): ParticipantSummary => ({
     id: participant.id,
     study_id: participant.study_id,
     protocol_version: participant.protocol_version,
-    phase: participant.phase,
-    progress: participant.progress,
+    phase: DEMO_STAGE[participant.id] ? 'treatment' : participant.phase,
+    progress: DEMO_STAGE[participant.id] ? { ...participant.progress, ...DEMO_STAGE[participant.id] } : participant.progress,
     next_appointment: participant.next_appointment,
     situation: participant.situation,
     reviewed: participant.reviewed,

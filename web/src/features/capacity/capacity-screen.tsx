@@ -10,6 +10,7 @@ import { ca } from '@/i18n/ca'
 import { dayOf } from '@/lib/dates'
 import type { ClosedSlot } from './block-dialog'
 import { CapacityRadar } from './capacity-radar'
+import { DaySchedule } from './day-schedule'
 import { Risks } from './risks'
 import { SectionsTable } from './sections-table'
 import { capacitySummary } from './summary'
@@ -52,7 +53,10 @@ function LoadedCapacity({ capacity: { resources, risks } }: { capacity: Capacity
       {resources.length === 0 ? (
         <EmptyState title={text.empty} />
       ) : (
-        <CapacityRadar resources={resources} activityName={activityName} />
+        <>
+          <CapacityRadar resources={resources} activityName={activityName} />
+          <DaySchedule resources={resources} activityName={activityName} />
+        </>
       )}
       <div className="mt-6 grid grid-cols-[400px_minmax(0,1fr)] gap-12">
         <Risks risks={risks} resources={resources} />

@@ -12,9 +12,11 @@ const STORAGE_KEY = 'menu-plegat'
 /** Plegat només ensenya les icones. Es recorda en aquest navegador. */
 export function Sidebar() {
   const { user, open_incidents } = useSession()
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem(STORAGE_KEY) === 'true')
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem(STORAGE_KEY) === 'true' } catch { return false }
+  })
   const toggle = () => {
-    localStorage.setItem(STORAGE_KEY, String(!collapsed))
+    try { localStorage.setItem(STORAGE_KEY, String(!collapsed)) } catch { /* sense emmagatzematge */ }
     setCollapsed(!collapsed)
   }
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose

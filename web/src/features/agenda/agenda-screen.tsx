@@ -2,6 +2,10 @@ import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAgenda } from '@/api/agenda'
+import { useParticipants } from '@/api/participants'
+import { patientLabel } from '@/lib/patients'
+import { formatDayTime } from '@/lib/dates'
+import { MoveDialog } from './move-dialog'
 import { API_MODE } from '@/api/config'
 import type { AgendaResponse, ISODate } from '@/api/contract'
 import { useActivityNames, useStudyNames } from '@/api/studies'
@@ -33,9 +37,14 @@ const isDay = (value: string | null): value is ISODate => /^\d{4}-\d{2}-\d{2}$/.
 /** Dia, vista, agrupació i cita triada viuen a l'adreça: es poden recarregar i enllaçar. */
 export function AgendaScreen() {
   const { now, user } = useSession()
+  const can = useCan()
   const { studyId } = useStudyFilter()
+  const patients = useParticipants({ studyId })
+  const [drop, setDrop] = useState<{ id: string; day: ISODate; time?: string; resourceIds: string[] }>()
   const [params, setParams] = useSearchParams()
   const [movedId, setMovedId] = useState<string>()
+  // Pacient on hi ha el ratolí: destaca les seves visites i espais mentre hi és.
+  const [hovered, setHovered] = useState<string>()
   const [openedHere, setOpenedHere] = useState(false)
   const opener = useRef<Element | null>(null)
   const names: AgendaNames = { activity: useActivityNames(), study: useStudyNames() }
@@ -44,6 +53,8 @@ export function AgendaScreen() {
   const day = isDay(asked) ? asked : dayOf(now)
   const week = params.get('vista') === 'setmana'
   const grouping = GROUPS.find((item) => item === params.get('per')) ?? 'resource'
+  // Pacient triat: "tots" mostra l'agenda completa; un pacient destaca les seves cites i apaga les altres.
+  const focus = params.get('pacient') ?? undefined
   const monday = startOfWeek(day)
   const agenda = useAgenda({ from: monday, to: addDays(monday, 6), studyId })
 
@@ -84,7 +95,26 @@ export function AgendaScreen() {
   const content = (data: AgendaResponse) => {
     const shown = week ? appointments : appointments.filter((item) => dayOf(item.start) === day)
     const { rows, spaces } = buildRows(grouping, data, user, names.study)
-    const grid = { agenda: data, grouping, rows, spaces, names, selectedId: selected?.id, onSelect: select }
+    const onDropAppointment = can('appointment:move')
+      ? (id: string, date: ISODate, resourceId: string | undefined, time?: string) => {
+          const item = appointments.find((candidate) => candidate.id === id)
+          if (!item || !['proposed', 'scheduled', 'confirmed'].includes(item.status)) return
+          const target = data.resources.find((resource) => resource.id === resourceId)
+          // Canvia el recurs del mateix tipus pel de la fila on s'ha deixat anar.
+          const resourceIds = target
+            ? item.resource_ids.map((rid) => {
+                const current = data.resources.find((resource) => resource.id === rid)
+                return current && current.kind === target.kind && current.group === target.group ? target.id : rid
+              })
+            : item.resource_ids
+          setDrop({ id, day: date, time: time ?? item.start.slice(11), resourceIds })
+        }
+      : undefined
+    const grid = {
+      agenda: data, grouping, rows, spaces, names, selectedId: selected?.id, onSelect: select, focus: hovered ?? focus,
+      onDropAppointment, onHoverPatient: setHovered, openSpaces: focus !== undefined,
+    }
+    const dropped = drop && appointments.find((item) => item.id === drop.id)
     return (
       <>
         {/* A la setmana, els conflictes ja es veuen a la graella. */}
@@ -108,6 +138,28 @@ export function AgendaScreen() {
         ) : (
           <DayGrid {...grid} day={day} />
         )}
+        {dropped && drop && (
+          <MoveDialog
+            key={`${drop.id}-${drop.day}-${drop.time}-${drop.resourceIds.join()}`}
+            open
+            onOpenChange={(value) => !value && setDrop(undefined)}
+            item={dropped}
+            title={ca.move.title(patientLabel(dropped.participant_id), names.activity(dropped.study_id, dropped.activity_id))}
+            current={formatDayTime(dropped.start)}
+            resources={data.resources}
+            agendaVersion={data.agenda_version}
+            initial={{ day: drop.day, time: drop.time, resourceIds: drop.resourceIds }}
+            onMoved={(start) => {
+              setDrop(undefined)
+              setMovedId(dropped.id)
+              set({ dia: dayOf(start), cita: dropped.id })
+            }}
+          />
+        )}
+        {(hovered ?? focus) && (
+          <p className="mt-3 shrink-0 text-small font-semibold text-brand-strong">{text.focusHint(patientLabel((hovered ?? focus)!))}</p>
+        )}
+        <p className="mt-3 shrink-0 text-small text-ink-soft">{text.dragHint}</p>
         <Legend
           tones={[...new Set(shown.map(appointmentTone))]}
           margin={!week && rows.some((row) => row.resource) ? data.margin_after_min : undefined}
@@ -162,6 +214,15 @@ export function AgendaScreen() {
                   ? set({ vista: 'setmana' })
                   : set({ vista: undefined, dia: selected ? dayOf(selected.start) : day })
               }
+            />
+            <FilterSelect
+              label={text.patient}
+              value={focus ?? 'all'}
+              options={[
+                { value: 'all', label: text.allPatients },
+                ...(patients.data ?? []).map((item) => ({ value: item.id, label: patientLabel(item.id) })),
+              ]}
+              onChange={(value) => set({ pacient: value === 'all' ? undefined : value })}
             />
             <FilterSelect
               label={text.groupBy}

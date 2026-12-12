@@ -24,10 +24,16 @@ interface AppointmentBlockProps extends Omit<ComponentProps<'button'>, 'title'> 
   /** Descripció completa per a lectors de pantalla: inclou l'estat, que visualment és el color. */
   description: string
   selected?: boolean
+  /** Hi ha un pacient triat i aquesta cita no és seva. */
+  dimmed?: boolean
+  /** Cita del pacient triat. */
+  highlighted?: boolean
+  /** Identificador per arrossegar la cita a un altre dia o recurs. */
+  dragId?: string
 }
 
 export function AppointmentBlock({
-  tone, title, detail, description, selected = false, className, ...props
+  tone, title, detail, description, selected = false, dimmed = false, highlighted = false, dragId, className, ...props
 }: AppointmentBlockProps) {
   const Icon = ICONS[tone]
   return (
@@ -40,8 +46,20 @@ export function AppointmentBlock({
         '@container relative flex h-11 min-w-0 flex-col justify-center overflow-hidden rounded-block border border-l-4 px-1.5 text-left text-mini',
         TONES[tone],
         selected && 'ring-1 ring-current',
+        dimmed && 'opacity-45 saturate-50',
+        highlighted && 'z-20 font-semibold shadow-md ring-2 ring-brand-action',
+        dragId && 'cursor-grab active:cursor-grabbing',
         className,
       )}
+      draggable={dragId ? true : undefined}
+      onDragStart={
+        dragId
+          ? (event) => {
+              event.dataTransfer.setData('text/x-cita', dragId)
+              event.dataTransfer.effectAllowed = 'move'
+            }
+          : undefined
+      }
       {...props}
     >
       <span className="w-full truncate">{title}</span>

@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { AgendaResponse, Appointment, ISODate } from '@/api/contract'
@@ -25,10 +26,19 @@ interface DayGridProps {
   names: AgendaNames
   selectedId: string | undefined
   onSelect: (id: string) => void
+  focus?: string
+  onDropAppointment?: (id: string, day: ISODate, resourceId: string | undefined, time?: string) => void
+  /** Ratolí sobre una visita (o fora, amb undefined). */
+  onHoverPatient?: (id: string | undefined) => void
+  /** Amb un pacient triat, els espais es despleguen per veure'n les reserves. */
+  openSpaces?: boolean
 }
 
-export function DayGrid({ day, agenda, grouping, rows, spaces, names, selectedId, onSelect }: DayGridProps) {
-  const [open, setOpen] = useState(false)
+export function DayGrid({
+  day, agenda, grouping, rows, spaces, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient, openSpaces,
+}: DayGridProps) {
+  const [toggled, setOpen] = useState<boolean>()
+  const open = toggled ?? Boolean(openSpaces)
   const onDay = (row: AgendaRow): AgendaRow => ({
     ...row,
     appointments: row.appointments.filter((item) => dayOf(item.start) === day),
@@ -49,6 +59,9 @@ export function DayGrid({ day, agenda, grouping, rows, spaces, names, selectedId
       names={names}
       selectedId={selectedId}
       onSelect={onSelect}
+      focus={focus}
+      onDropAppointment={onDropAppointment}
+      onHoverPatient={onHoverPatient}
     />
   )
   return (
@@ -81,23 +94,46 @@ export function DayGrid({ day, agenda, grouping, rows, spaces, names, selectedId
   )
 }
 
-interface RowProps extends Pick<DayGridProps, 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect'> {
+interface RowProps extends Pick<DayGridProps, 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect' | 'focus' | 'onDropAppointment' | 'onHoverPatient'> {
   row: AgendaRow
   frame: Range
   hours: number
 }
 
-function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect }: RowProps) {
+function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient }: RowProps) {
   const { lanes, laneOf } = assignLanes(row.appointments)
+  // La fila té una reserva del pacient destacat: el nom també es destaca.
+  const reserved = focus !== undefined && row.appointments.some((item) => item.participant_id === focus)
   return (
     <li className="flex border-b border-line last:border-b-0">
-      <div className={cn(NAME, 'py-2 pr-1 pl-3.5 short:py-0.5')}>
-        <h2 className="truncate text-item" title={row.name}>
+      <div className={cn(NAME, 'py-2 pr-1 pl-3.5 short:py-0.5', reserved && 'bg-brand-soft shadow-[inset_4px_0_0_var(--color-brand)]')}>
+        <h2 className={cn('truncate text-item', reserved && 'font-semibold text-brand-strong')} title={row.name}>
           {row.name}
         </h2>
         {row.detail && <p className="text-small text-ink-soft">{row.detail}</p>}
       </div>
-      <div className="relative min-w-0 flex-1" style={{ height: `calc(var(--lane) * ${lanes})` }}>
+      <div
+        className="relative min-w-0 flex-1"
+        style={{ height: `calc(var(--lane) * ${lanes})` }}
+        onDragOver={(event) => {
+          if (onDropAppointment && event.dataTransfer.types.includes('text/x-cita')) {
+            event.preventDefault()
+            event.currentTarget.classList.add('bg-brand-soft')
+          }
+        }}
+        onDragLeave={(event) => event.currentTarget.classList.remove('bg-brand-soft')}
+        onDrop={(event) => {
+          event.currentTarget.classList.remove('bg-brand-soft')
+          const id = event.dataTransfer.getData('text/x-cita')
+          if (!id || !onDropAppointment) return
+          event.preventDefault()
+          // L'hora surt de la posició on s'ha deixat anar, arrodonida a 5 minuts.
+          const box = event.currentTarget.getBoundingClientRect()
+          const fraction = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1)
+          const minutes = Math.round((fraction * minutesBetween(frame.start, frame.end)) / 5) * 5
+          onDropAppointment(id, dayOf(frame.start), row.resource?.id, addMinutes(frame.start, minutes).slice(11))
+        }}
+      >
         {row.resource && <Availability row={row} frame={frame} agenda={agenda} />}
         <div aria-hidden className="absolute inset-0 flex">
           {Array.from({ length: hours }, (_, index) => (
@@ -106,7 +142,14 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect 
         </div>
         {row.resource &&
           row.appointments.map((item) => (
-            <Margin key={item.id} item={item} minutes={agenda.margin_after_min} frame={frame} lane={laneOf.get(item.id) ?? 0} />
+            <Margin
+              key={item.id}
+              item={item}
+              minutes={agenda.margin_after_min}
+              frame={frame}
+              lane={laneOf.get(item.id) ?? 0}
+              state={focus === undefined ? undefined : item.participant_id === focus ? 'focus' : 'background'}
+            />
           ))}
         {row.resource && <BlockLabels row={row} frame={frame} agenda={agenda} />}
         {row.appointments.map((item) => {
@@ -119,11 +162,16 @@ function Row({ row, frame, hours, agenda, grouping, names, selectedId, onSelect 
             <AppointmentBlock
               key={item.id}
               tone={appointmentTone(item)}
-              title={byParticipant ? activity : item.participant_id}
+              title={byParticipant ? activity : patientLabel(item.participant_id)}
               detail={byParticipant ? formatTime(item.start) : withActivity}
               description={describeAppointment(item, names)}
               selected={item.id === selectedId}
+              dimmed={focus !== undefined && item.participant_id !== focus}
+              highlighted={focus !== undefined && item.participant_id === focus}
+              dragId={onDropAppointment ? item.id : undefined}
               onClick={() => onSelect(item.id)}
+              onMouseEnter={() => onHoverPatient?.(item.participant_id)}
+              onMouseLeave={() => onHoverPatient?.(undefined)}
               className={cn('absolute z-10', BLOCK_HEIGHT)}
               style={{ ...position(item, frame), top: laneTop(laneOf.get(item.id) ?? 0) }}
             />
@@ -191,14 +239,21 @@ function BlockLabels({ row, frame, agenda }: { row: AgendaRow; frame: Range; age
 }
 
 /** Minuts que el recurs queda ocupat després de la cita. */
-function Margin({ item, minutes, frame, lane }: { item: Appointment; minutes: number; frame: Range; lane: number }) {
+function Margin({
+  item, minutes, frame, lane, state,
+}: { item: Appointment; minutes: number; frame: Range; lane: number; state?: 'focus' | 'background' }) {
   const place = position({ start: item.end, end: addMinutes(item.end, minutes) }, frame)
   if (!place) return null
   return (
     <div
       aria-hidden
       title={lowerFirst(text.margin(minutes))}
-      className={cn('absolute rounded-r-block border border-l-0 border-dashed border-line-strong bg-page', BLOCK_HEIGHT)}
+      className={cn(
+        'absolute rounded-r-block border border-l-0 border-dashed border-line-strong bg-page',
+        state === 'focus' && 'border-2 border-l-0 border-brand-action bg-brand-soft',
+        state === 'background' && 'opacity-45',
+        BLOCK_HEIGHT,
+      )}
       style={{ ...place, top: laneTop(lane) }}
     />
   )

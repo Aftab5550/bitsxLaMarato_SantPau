@@ -3,6 +3,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AgendaScreen } from '@/features/agenda/agenda-screen'
 import { AuditScreen } from '@/features/audit/audit-screen'
 import { CapacityScreen } from '@/features/capacity/capacity-screen'
+import { DoctorsScreen } from '@/features/doctors/doctors-screen'
 import { ControlScreen } from '@/features/control/control-screen'
 import { IncidentListScreen } from '@/features/incidents/incident-list-screen'
 import { IncidentScreen } from '@/features/incidents/incident-screen'
@@ -48,6 +49,7 @@ export const routes: RouteObject[] = [
           screen('/imprevistos/:id', 'incidents', <IncidentScreen />),
           screen('/participants', 'participants', <ParticipantListScreen />),
           screen('/participants/:id', 'participants', <ParticipantScreen />),
+          screen('/metges', 'doctors', <DoctorsScreen />),
           screen('/capacitat', 'capacity', <CapacityScreen />),
           screen('/el-meu-dia', 'my_day', <MyDayScreen />),
           screen('/estudis', 'studies', <StudiesScreen />),

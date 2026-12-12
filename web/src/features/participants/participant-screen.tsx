@@ -1,3 +1,4 @@
+import { patientName } from '@/lib/patients'
 import type { ReactNode } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import type { Participant, Study } from '@/api/contract'
@@ -99,6 +100,7 @@ function Loaded({ participant, study }: { participant: Participant; study: Study
       <ScreenTitle back={BACK} className="mb-2">
         <span className="flex items-center gap-3">
           {participant.id}
+          {patientName(participant.id) && <span className="font-normal text-ink-soft">{patientName(participant.id)}</span>}
           {conflicts > 0 && <StatusTag tone="critical">{text.conflicts(conflicts)}</StatusTag>}
           {requests > 0 && <StatusTag tone="pending">{text.requests(requests)}</StatusTag>}
         </span>

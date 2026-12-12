@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { AgendaResponse, ISODate, ISODateTime } from '@/api/contract'
@@ -23,10 +24,17 @@ interface WeekGridProps {
   selectedId: string | undefined
   onSelect: (id: string) => void
   onOpenDay: (day: ISODate) => void
+  /** Pacient triat: les seves cites destaquen i les altres queden apagades. */
+  focus?: string
+  /** Deixar anar una cita en una altra cel·la. */
+  onDropAppointment?: (id: string, day: ISODate, resourceId: string | undefined, time?: string) => void
+  onHoverPatient?: (id: string | undefined) => void
+  openSpaces?: boolean
 }
 
-export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, ...cells }: WeekGridProps) {
-  const [open, setOpen] = useState(false)
+export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, openSpaces, ...cells }: WeekGridProps) {
+  const [toggled, setOpen] = useState<boolean>()
+  const open = toggled ?? Boolean(openSpaces)
   const row = (item: AgendaRow) => <WeekRow key={item.id} row={item} days={days} {...cells} />
   return (
     <ScrollTable className="min-h-60 rounded-panel border border-line">
@@ -82,15 +90,24 @@ export function WeekGrid({ days, now, countOf, onOpenDay, rows, spaces, ...cells
   )
 }
 
-type WeekRowProps = Pick<WeekGridProps, 'days' | 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect'> & {
+type WeekRowProps = Pick<WeekGridProps, 'days' | 'agenda' | 'grouping' | 'names' | 'selectedId' | 'onSelect' | 'focus' | 'onDropAppointment' | 'onHoverPatient'> & {
   row: AgendaRow
 }
 
-function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: WeekRowProps) {
+function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect, focus, onDropAppointment, onHoverPatient }: WeekRowProps) {
+  const reserved =
+    focus !== undefined &&
+    row.appointments.some((item) => item.participant_id === focus && days.includes(dayOf(item.start)))
   return (
     <tr className="border-b border-line last:border-b-0">
-      <th scope="row" className="h-15.75 px-3.5 py-2 short:h-12 short:py-1 align-top font-normal">
-        <span className="block truncate text-item" title={row.name}>
+      <th
+        scope="row"
+        className={cn(
+          'h-15.75 px-3.5 py-2 short:h-12 short:py-1 align-top font-normal',
+          reserved && 'bg-brand-soft shadow-[inset_4px_0_0_var(--color-brand)]',
+        )}
+      >
+        <span className={cn('block truncate text-item', reserved && 'font-semibold text-brand-strong')} title={row.name}>
           {row.name}
         </span>
         {row.detail && <span className="block text-small text-ink-soft">{row.detail}</span>}
@@ -101,7 +118,25 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: W
           availableRanges(agenda.slots.filter((slot) => slot.resource_id === row.id && dayOf(slot.start) === day)).length === 0
         const items = row.appointments.filter((item) => dayOf(item.start) === day)
         return (
-          <td key={day} className={cn('border-l border-line p-1.5 align-top short:p-1', closed && 'bg-unavailable')}>
+          <td
+            key={day}
+            className={cn('border-l border-line p-1.5 align-top short:p-1', closed && 'bg-unavailable')}
+            onDragOver={(event) => {
+              if (onDropAppointment && event.dataTransfer.types.includes('text/x-cita')) {
+                event.preventDefault()
+                event.currentTarget.classList.add('bg-brand-soft')
+              }
+            }}
+            onDragLeave={(event) => event.currentTarget.classList.remove('bg-brand-soft')}
+            onDrop={(event) => {
+              event.currentTarget.classList.remove('bg-brand-soft')
+              const id = event.dataTransfer.getData('text/x-cita')
+              if (id && onDropAppointment) {
+                event.preventDefault()
+                onDropAppointment(id, day, row.resource?.id)
+              }
+            }}
+          >
             {closed && <p className="text-small text-ink-soft">{text.noService}</p>}
             <div className="@container">
               {/* Amb el panell obert el dia és estret: una cita per línia, perquè l'hora no es talli. */}
@@ -115,11 +150,16 @@ function WeekRow({ row, days, agenda, grouping, names, selectedId, onSelect }: W
                         title={
                           grouping === 'participant'
                             ? `${time} ${names.activity(item.study_id, item.activity_id)}`
-                            : `${item.participant_id} ${time}`
+                            : `${patientLabel(item.participant_id)} ${time}`
                         }
                         description={describeAppointment(item, names)}
                         selected={item.id === selectedId}
+                        dimmed={focus !== undefined && item.participant_id !== focus}
+                        highlighted={focus !== undefined && item.participant_id === focus}
+                        dragId={onDropAppointment ? item.id : undefined}
                         onClick={() => onSelect(item.id)}
+                        onMouseEnter={() => onHoverPatient?.(item.participant_id)}
+                        onMouseLeave={() => onHoverPatient?.(undefined)}
                         className="h-6 w-full px-[3px] short:h-5.5"
                       />
                     </li>
