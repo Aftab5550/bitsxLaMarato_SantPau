@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { ApiRequestError } from '@/api/client'
+import { useLiveChanges } from '@/api/live'
 import { useSessionQuery } from '@/api/session'
 import { ErrorState, LoadingState } from '@/components/data-states'
 import { ca } from '@/i18n/ca'
@@ -11,6 +12,7 @@ import { StudyFilterProvider } from './study-filter-provider'
 
 export function Layout() {
   const session = useSessionQuery()
+  useLiveChanges()
   useFocusOnChange(useLocation().pathname)
 
   if (session.error instanceof ApiRequestError && session.error.code === 'unauthorized') {
