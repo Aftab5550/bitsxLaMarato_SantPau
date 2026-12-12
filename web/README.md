@@ -54,6 +54,8 @@ npx tsc -b
 npm run build
 ```
 
+No ejecutes `npm run build` ni `npm run dev` para la presentación: `build` sustituye los ficheros que sirve la demo. Si lo has hecho, vuelve a arrancar `npm run demo`.
+
 Los datos de la agenda salen del motor. Cómo volver a generarlos: `scripts/generate-agenda.py`.
 
 ## Más

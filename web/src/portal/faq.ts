@@ -7,13 +7,16 @@ export type FaqResult = { kind: 'answers'; entries: FaqEntry[] } | { kind: 'clin
 const CLINICAL = [
   'dolor', 'mal de', 'fa mal', 'mareig', 'mareja', 'marejo', 'febre', 'caigu', 'sagn', 'sang al', 'vomit',
   'medica', 'pastill', 'dosi', 'farmac', 'tractament', 'efecte', 'simptom', 'malament', 'malalt', 'allerg',
+  'pitjor', 'dormi', 'respir', 'nause', 'picor', 'pressio', 'insulin', 'embaras', 'marcapas', 'protesi', 'urgenci', 'conduir',
+  'resultat', 'diagnos',
   // Què pot menjar o prendre abans d'una prova també ho diu l'equip.
   'prendre', 'prenc', 'deju', 'esmorz', 'menjar', 'beure',
 ]
 
+/** Les que surten a gairebé qualsevol pregunta. Sense altres paraules en comú, no n'hi ha prou per respondre. */
 const IGNORED = new Set(
   ('a al als amb cap com de del dels el els em en es et ha hi ho i la les li lo me meu meva meus meves mes o on per que qui quin quina ' +
-    'quins quines quan quant se si soc son te tinc un una uns unes us va vaig vull puc pot cal he hem esta estic the').split(' '),
+    'quins quines quan quant se si soc son te tinc un una uns unes us va vaig vull puc pot cal he hem esta estic the venir vinc visita visites').split(' '),
 )
 
 const wordsOf = (text: string) =>
