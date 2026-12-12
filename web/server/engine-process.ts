@@ -61,7 +61,7 @@ function stopChild(child: ChildProcess) {
 export async function startEngine({
   repoRoot,
   engineUrl = process.env.ENGINE_URL || DEFAULT_ENGINE_URL,
-  startupTimeoutMs = 10_000,
+  startupTimeoutMs = 60_000,
 }: StartEngineOptions): Promise<EngineHandle> {
   const url = engineUrl.replace(/\/+$/, '')
 
@@ -106,6 +106,8 @@ export async function startEngine({
     exited = true
   })
 
+  // En fred, importar OR-Tools pot trigar força més que les vegades següents.
+  console.log('Motor: arrencant...')
   const deadline = Date.now() + startupTimeoutMs
   while (!exited && Date.now() < deadline) {
     if (await isEngineHealthy(url, 500)) {
