@@ -152,7 +152,7 @@ function Questions({ visit }: { visit: PortalVisit }) {
         {step === 'when' && (
           <>
             {kind === 'change_day' && (
-              <fieldset className="flex flex-col gap-3">
+              <fieldset className="flex min-w-0 flex-col gap-3">
                 <legend className="mb-3">{text.request.anyDay}</legend>
                 {WORKDAYS.map((day) => (
                   <Choice

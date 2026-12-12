@@ -13,21 +13,23 @@ Recorre los 121 requisitos de «Checklist por usuario NEURO-RUTA» (111 del enun
 | Motor | La web enseña el resultado, pero cumplirlo depende del motor o del backend |
 | No | No está en la web |
 
-Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost:5199/agenda`. Se entra con el rol Coordinació si no se dice otro. `/el-meu-dia` solo se abre con Neurologia 1. «Ficha» es `/participants/P001`.
+Las rutas son relativas a la dirección de la web, por ejemplo `http://127.0.0.1:5200/agenda` con `npm run demo`. Se entra con el rol Coordinació si no se dice otro. `/el-meu-dia` solo se abre con Neurologia 1. «Ficha» es `/participants/P001`. En el portal (`/pacient`) se entra como P001 si no se dice otro.
 
 ## Resumen
 
 | Parte | Sí | Parcial | Motor | No | Total |
 |---|---|---|---|---|---|
-| A. Paciente y familia | 0 | 2 | 0 | 12 | 14 |
-| B. Equipo médico | 42 | 31 | 12 | 6 | 91 |
-| C. Común a toda la plataforma | 8 | 6 | 1 | 1 | 16 |
-| **Total** | 50 | 39 | 13 | 19 | 121 |
+| A. Paciente y familia | 11 | 3 | 0 | 0 | 14 |
+| B. Equipo médico | 43 | 30 | 12 | 6 | 91 |
+| C. Común a toda la plataforma | 9 | 5 | 1 | 1 | 16 |
+| **Total** | 63 | 38 | 13 | 7 | 121 |
 
 **Lo que falta y más se nota**
 
-- **App del participante:** casi toda la parte A. Está pendiente de decidir.
-- **Peticiones de participantes (2.18, E10):** no hay alternativas calculadas, así que no se puede completar el cambio.
+- **Avisos fuera de la web (2.25, 2.32):** no se envía ningún SMS ni correo, y el teléfono es de ejemplo (2.39).
+- **Alternativas a lo que pide un participante (2.35):** solo están calculadas para la semana 4 de P001.
+- **Importar Excel o CSV (4.2):** no está.
+- **Textos del portal:** preparación, preguntas y documentos son de ejemplo. Los tiene que validar el equipo clínico y, cuando toque, el promotor y el comité ético.
 - **Disponibilidad (1.4, 1.8, 1.23):** se puede cerrar una franja, pero no abrirla.
 - **Versiones del protocolo (1.35):** no se puede cargar una enmienda.
 - **Comparación (2.14, 2.16):** faltan desplazamientos y uso de recursos, que no están en el contrato de la API.
@@ -35,22 +37,24 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost
 
 ## A. Paciente y familia
 
+El recorrido E10 se probó con un móvil real el 12-12-2026, antes de añadir Diari, Ajuda y Família. El resto se ha comprobado con pruebas automáticas y con un navegador a tamaño de móvil: **falta repasarlo en el móvil real**.
+
 | ID | Requisito | Estado | Dónde está | Código |
 |---|---|---|---|---|
-| 2.30 | Canal para participantes | No | Es de la app del participante, que no forma parte de esta web. |  |
-| 2.31 | Acceso del participante a su agenda | No | Es de la app del participante, que no forma parte de esta web. |  |
-| 2.32 | Recordatorios de citas | No | Es de la app del participante, que no forma parte de esta web. |  |
-| 2.33 | Confirmación de citas | No | Es de la app del participante, que no forma parte de esta web. La web sí distingue las citas «Confirmada». | [rows.ts](src/features/agenda/rows.ts) |
-| 2.34 | Cancelación de citas | Parcial | Solo la llegada al equipo: la petición de P002 sale en Centre de control y en `/imprevistos/INC-P002`. No hay pantalla para que el participante la envíe. | [incident-list-screen.tsx](src/features/incidents/incident-list-screen.tsx), [incident-screen.tsx](src/features/incidents/incident-screen.tsx) |
-| 2.35 | Solicitud de reprogramación por el participante | Parcial | Igual que 2.34. La cita no se toca hasta que coordinación decide. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
-| 2.36 | Instrucciones logísticas | No | Es de la app del participante, que no forma parte de esta web. |  |
-| 2.37 | Consultas / chatbot con información autorizada | No | Es de la app del participante, que no forma parte de esta web. |  |
-| 2.38 | Derivar dudas clínicas al equipo | No | Es de la app del participante, que no forma parte de esta web. |  |
-| 2.39 | Vía de contacto humano | No | Es de la app del participante, que no forma parte de esta web. «Contactar amb P003» (E05) solo registra quién se encarga. | [suggested-actions.tsx](src/features/incidents/suggested-actions.tsx) |
-| 2.40 | Compartir solo material autorizado | No | Es de la app del participante, que no forma parte de esta web. |  |
-| P+1 | Acceso con usuario propio | No | Es de la app del participante, que no forma parte de esta web. |  |
-| P+2 | Diario del día a día | No | Es de la app del participante, que no forma parte de esta web. |  |
-| P+3 | Acceso para familiares con permisos | No | Es de la app del participante, que no forma parte de esta web. |  |
+| 2.30 | Canal para participantes | Sí | `/pacient`: entrada propia con Inici, Visites, Diari y Ajuda. Pensada para el móvil; también va en ordenador. | [routes.tsx](src/portal/routes.tsx), [layout.tsx](src/portal/layout.tsx) |
+| 2.31 | Acceso del participante a su agenda | Sí | `/pacient` y `/pacient/visites`: próxima visita, lista por meses y detalle de cada día. Se puede imprimir y guardar en el calendario. | [home-screen.tsx](src/portal/home-screen.tsx), [visits-screen.tsx](src/portal/visits-screen.tsx), [visit-screen.tsx](src/portal/visit-screen.tsx) |
+| 2.32 | Recordatorios de citas | Parcial | `/pacient`, «Recordatoris»: de 2 a 7 días antes y la víspera, dentro de la app. El SMS solo se enseña como ejemplo: no se envía nada fuera. | [notices.tsx](src/portal/notices.tsx) |
+| 2.33 | Confirmación de citas | Sí | «Confirmo que vindré», en Inici y en el detalle, para el día entero y se puede deshacer. El equipo ve en la cita quién lo ha confirmado. | [confirm-visit.tsx](src/portal/confirm-visit.tsx), [appointment-panel.tsx](src/features/agenda/appointment-panel.tsx) |
+| 2.34 | Cancelación de citas | Sí | «No puc venir», «Anul·lar la visita». La cita se mantiene hasta que coordinación confirma la anulación en `/imprevistos`. | [request-screen.tsx](src/portal/request-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
+| 2.35 | Solicitud de reprogramación por el participante | Sí | «No puc venir»: cambiar el día o la hora, con motivo y preferencias. Las alternativas calculadas solo están preparadas para la semana 4 de P001 (11 de marzo). Para el resto, coordinación mueve la cita a mano. | [request-screen.tsx](src/portal/request-screen.tsx), [request-status.tsx](src/portal/request-status.tsx) |
+| 2.36 | Instrucciones logísticas | Sí | Detalle de la visita: hora de llegada, edificio, plano, qué es cada prueba, qué llevar y acompañante. Son textos de ejemplo: los tiene que validar el equipo clínico. | [visit-screen.tsx](src/portal/visit-screen.tsx), [building-map.tsx](src/portal/building-map.tsx) |
+| 2.37 | Consultas / chatbot con información autorizada | Sí | `/pacient/ajuda`: buscador sobre un catálogo cerrado de 8 respuestas, cada una con quién la autorizó y cuándo. No hay IA que redacte. Textos de ejemplo. | [help-screen.tsx](src/portal/help-screen.tsx), [faq.ts](src/portal/faq.ts) |
+| 2.38 | Derivar dudas clínicas al equipo | Sí | Si la pregunta es clínica o no está en el catálogo, no responde y ofrece enviarla al equipo. La respuesta llega a «Les meves consultes». Se reconoce por palabras: puede no detectar alguna. | [faq.ts](src/portal/faq.ts), [help-screen.tsx](src/portal/help-screen.tsx), [messages-tab.tsx](src/features/participants/messages-tab.tsx) |
+| 2.39 | Vía de contacto humano | Parcial | «Trucar», en todas las pantallas. El teléfono es de ejemplo y no llama. | [components.tsx](src/portal/components.tsx) |
+| 2.40 | Compartir solo material autorizado | Sí | `/pacient/ajuda`, «Material de l’estudi», con versión. Lo no autorizado no sale de la API. Documentos de ejemplo. | [help-screen.tsx](src/portal/help-screen.tsx), [portal.ts](src/mocks/portal.ts) |
+| P+1 | Acceso con usuario propio | Parcial | `/pacient/entrar`: código y contraseña, y cada uno ve solo lo suyo. Es una entrada de demostración, con la misma contraseña para todos: en real hace falta identificación fuerte y HTTPS. | [login-screen.tsx](src/portal/login-screen.tsx), [portal.ts](src/mocks/portal.ts) |
+| P+2 | Diario del día a día | Sí | `/pacient/diari`: qué ha cambiado, cuánto le afecta y texto. Si es grave, le pide que llame. El equipo lo marca como revisado en la ficha. | [diary-screen.tsx](src/portal/diary-screen.tsx), [messages-tab.tsx](src/features/participants/messages-tab.tsx) |
+| P+3 | Acceso para familiares con permisos | Sí | `/pacient/familia`: tres permisos, quitar el acceso e historial. Se cumplen en la API en cada petición. El familiar nunca ve el diario ni las consultas. | [family-screen.tsx](src/portal/family-screen.tsx), [portal.ts](src/mocks/portal.ts) |
 
 ## B. Equipo médico
 
@@ -58,7 +62,7 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost
 
 | ID | Requisito | Estado | Dónde está | Código |
 |---|---|---|---|---|
-| 1.1 | Panel centralizado y compartido de todos los ensayos | Parcial | `/` Centre de control: decisiones, participantes, citas de hoy y PET. Selector de estudio en la cabecera. Falta que sea compartido: con la API simulada, cada pestaña tiene sus datos y no hay avisos en vivo. | [control-screen.tsx](src/features/control/control-screen.tsx), [study-select.tsx](src/app/study-select.tsx) |
+| 1.1 | Panel centralizado y compartido de todos los ensayos | Parcial | `/` Centre de control: decisiones, participantes, citas de hoy y PET. Selector de estudio en la cabecera. Con `npm run demo`, todos los aparatos comparten los datos y se actualizan solos. Faltan el backend real y guardar los datos: se pierden al parar el servidor. | [control-screen.tsx](src/features/control/control-screen.tsx), [study-select.tsx](src/app/study-select.tsx) |
 | 1.2 | Cargar protocolos y versiones del SoA | Parcial | `/estudis/importar`: se carga en JSON. No se puede subir otra versión de un estudio activo. | [import-screen.tsx](src/features/studies/import-screen.tsx) |
 | 1.3 | Registrar participantes y su fase | Parcial | `/participants` y la ficha enseñan la fase y permiten filtrar. No hay alta de participantes ni cambio de fase. | [participant-list-screen.tsx](src/features/participants/participant-list-screen.tsx), [participant-screen.tsx](src/features/participants/participant-screen.tsx) |
 | 1.4 | Gestionar calendarios | Parcial | `/agenda` los muestra y `/capacitat`, «Editar franges», permite cerrar franjas. No se pueden abrir, reabrir ni publicar. | [agenda-screen.tsx](src/features/agenda/agenda-screen.tsx), [block-dialog.tsx](src/features/capacity/block-dialog.tsx) |
@@ -151,14 +155,14 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost
 
 | ID | Requisito | Estado | Dónde está | Código |
 |---|---|---|---|---|
-| 2.18 | Gestionar cancelaciones | Parcial | `/imprevistos/INC-P002` (E10): se puede rechazar o encargarse de una opción. No hay alternativas calculadas, así que todavía no se puede aprobar. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx), [suggested-actions.tsx](src/features/incidents/suggested-actions.tsx) |
+| 2.18 | Gestionar cancelaciones | Sí | `/imprevistos`, petición de anulación: coordinación la confirma o la rechaza con un motivo (E10 con P002). Los huecos quedan libres y las pruebas, por programar. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
 | 2.19 | Gestionar averías de equipos | Sí | `/imprevistos/INC-E01`, de principio a fin. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
 | 2.20 | Gestionar ausencias | Parcial | Cerrar la franja de un profesional marca sus citas y abre un imprevisto. La demo no calcula alternativas para ese caso: se mueven a mano. | [block-dialog.tsx](src/features/capacity/block-dialog.tsx), [move-dialog.tsx](src/features/agenda/move-dialog.tsx) |
 | 2.21 | Conservar las actividades completadas | Motor | «Moure a mà» no aparece en citas hechas. En las alternativas lo garantiza el motor (R10). | [appointment-panel.tsx](src/features/agenda/appointment-panel.tsx) |
 | 2.22 | Minimizar cambios en citas confirmadas | Motor | La alternativa «Menys canvis» y las confirmadas que se mueven se ven al comparar. | [metrics.ts](src/features/incidents/metrics.ts) |
 | 2.23 | Proponer alternativas | Sí | `/imprevistos/INC-E01`, hasta tres. | [alternatives.tsx](src/features/incidents/alternatives.tsx) |
 | 2.24 | Validación humana antes de actualizar agendas | Sí | La agenda no cambia hasta que coordinación aprueba con un motivo. Si ha cambiado entretanto, obliga a recalcular. | [decision-form.tsx](src/features/incidents/decision-form.tsx), [incident-screen.tsx](src/features/incidents/incident-screen.tsx) |
-| 2.25 | Comunicar los cambios una vez validados | Parcial | El botón dice «Aprovar i avisar 3 participants», pero la demo no envía nada: depende del backend. | [decision-form.tsx](src/features/incidents/decision-form.tsx) |
+| 2.25 | Comunicar los cambios una vez validados | Parcial | Al aprobar, mover, anular o rechazar, el participante recibe el aviso en su portal en segundos. No sale ningún SMS ni correo, y los profesionales no reciben aviso. | [decision-form.tsx](src/features/incidents/decision-form.tsx), [notices.tsx](src/portal/notices.tsx) |
 
 ### Capacidad y saturación
 
@@ -202,7 +206,7 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost
 | M+3 | Casilla «Revisado» por participante y día | Sí | `/` y `/participants`, columna «Revisat». Solo la marca coordinación. La hora está a la vista y el nombre, al pasar el ratón. | [participants-table.tsx](src/features/participants/participants-table.tsx) |
 | M+4 | Gráfico de revisados por día y profesional | No | Solo hay un recuento de hoy en `/`. | [control-screen.tsx](src/features/control/control-screen.tsx) |
 | M+5 | Programado y validado, con quién y cuándo | Sí | Panel de la cita en `/agenda` y columnas de la ficha. | [appointment-panel.tsx](src/features/agenda/appointment-panel.tsx), [visit-tab.tsx](src/features/participants/visit-tab.tsx) |
-| M+6 | Alertas por paciente con su histórico | Parcial | Ficha, «Avisos i peticions» (solo abiertos) e «Historial». Sin diario ni consultas. | [participant-tabs.tsx](src/features/participants/participant-tabs.tsx) |
+| M+6 | Alertas por paciente con su histórico | Parcial | Ficha: «Avisos i peticions» (solo abiertos), «Diari i consultes» e «Historial». La campana avisa de anotaciones y consultas nuevas. Falta el histórico de avisos cerrados. | [participant-tabs.tsx](src/features/participants/participant-tabs.tsx), [messages-tab.tsx](src/features/participants/messages-tab.tsx), [notices.tsx](src/app/notices.tsx) |
 | M+7 | Auditoría para dirección | Parcial | `/registre`: cambios y validaciones. La pestaña «Càrrega de recursos» está vacía. | [audit-screen.tsx](src/features/audit/audit-screen.tsx) |
 
 ## C. Común a toda la plataforma
@@ -211,26 +215,26 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost
 |---|---|---|---|---|
 | 4.1 | Cargar el protocolo NEURO-RUTA 02 v2.1 | Parcial | `/estudis` lo muestra entero. Viene en los datos de ejemplo, no se carga desde la web. | [studies-screen.tsx](src/features/studies/studies-screen.tsx), [soa-table.tsx](src/features/studies/soa-table.tsx) |
 | 4.2 | Importar calendarios y bases de datos (Excel/CSV) | No | La web solo importa el protocolo, en JSON. La carga de CSV corresponde al backend. |  |
-| 4.3 | Funcionar con los 10 participantes | Parcial | `/participants` enseña los 10. La agenda de ejemplo solo tiene citas de P001 a P006. | [participants-table.tsx](src/features/participants/participants-table.tsx) |
-| 4.4 | Cubrir todos los procedimientos | Sí | `/estudis`: las 10 pruebas, A01 a A10, con PET tau como opcional. | [soa-table.tsx](src/features/studies/soa-table.tsx) |
+| 4.3 | Funcionar con los 10 participantes | Sí | `/agenda` y `/participants`: 478 citas, con el recorrido completo de los 10. Las calculó el motor y las aceptó su validador, pero antes de la demo: la web las enseña guardadas. | [generate-agenda.py](scripts/generate-agenda.py), [participants-table.tsx](src/features/participants/participants-table.tsx) |
+| 4.4 | Cubrir todos los procedimientos | Sí | `/estudis`: las 10 pruebas, A01 a A10, con PET tau como opcional. En el portal, cada una con su explicación sin siglas. | [soa-table.tsx](src/features/studies/soa-table.tsx), [visit-screen.tsx](src/portal/visit-screen.tsx) |
 | 4.5 | Validar con los escenarios de prueba | Parcial | Ver la tabla de escenarios. | [user-menu.tsx](src/app/user-menu.tsx) |
-| 4.6 | Usar solo datos sintéticos | Sí | Se avisa en `/entrar`, y la cabecera indica que la fecha es simulada. | [login.tsx](src/app/login.tsx), [header.tsx](src/app/header.tsx) |
-| 5.1 | Utilidad: reduce el trabajo manual | Parcial | Centre de control reúne lo que pide una decisión. No se ha medido el ahorro ni se ha probado con usuarios. | [control-screen.tsx](src/features/control/control-screen.tsx) |
-| 5.2 | Experiencia de uso clara | Sí | Toda la web: teclado, contraste AA y estados de carga, vacío y error. | [data-states.tsx](src/components/data-states.tsx) |
+| 4.6 | Usar solo datos sintéticos | Sí | Se avisa en `/entrar` y en `/pacient/entrar`, y la cabecera indica que la fecha es simulada. Participantes y familiares salen por código y relación, nunca por nombre. | [login.tsx](src/app/login.tsx), [header.tsx](src/app/header.tsx), [login-screen.tsx](src/portal/login-screen.tsx) |
+| 5.1 | Utilidad: reduce el trabajo manual | Parcial | Centre de control reúne lo que pide una decisión, y confirmaciones y peticiones llegan sin llamadas. No se ha medido el ahorro ni se ha probado con usuarios. | [control-screen.tsx](src/features/control/control-screen.tsx), [request-screen.tsx](src/portal/request-screen.tsx) |
+| 5.2 | Experiencia de uso clara | Sí | Toda la web: teclado, contraste AA y estados de carga, vacío y error. El portal, además: texto de 19 px, botones de 56 px y letra al 200 %. Falta probarlo con lector de pantalla y con participantes. | [data-states.tsx](src/components/data-states.tsx), [components.tsx](src/portal/components.tsx) |
 | 5.3 | Fiabilidad: respeta las restricciones | Motor | La web pinta R01 a R12 y no deja aprobar si alguna falla. Con la API simulada esas comprobaciones son de ejemplo. | [metrics.ts](src/features/incidents/metrics.ts), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
 | 5.4 | Fiabilidad: detecta conflictos | Sí | Los muestra en agenda, Centre de control y ficha (1.17). Detectarlos es cosa de la API; la simulada solo mira R07. | [rows.ts](src/features/agenda/rows.ts) |
-| 5.5 | Una persona valida las decisiones | Sí | Ver 2.24. | [decision-form.tsx](src/features/incidents/decision-form.tsx) |
-| 5.6 | Trazabilidad | Sí | Ver 1.18 a 1.21. | [audit-screen.tsx](src/features/audit/audit-screen.tsx), [audit-detail.tsx](src/features/audit/audit-detail.tsx) |
-| 5.7 | Permisos por rol | Sí | Cuatro roles, cada uno con su menú y sus acciones. La web solo oculta: la barrera real debe ponerla el backend. | [permissions.ts](src/app/permissions.ts), [guards.tsx](src/app/guards.tsx) |
-| 5.8 | Adaptabilidad | Parcial | Estudios nuevos sí (1.34). Versiones no (1.35) y recursos nuevos tampoco. | [import-screen.tsx](src/features/studies/import-screen.tsx) |
-| 5.9 | Prototipo demostrable | Sí | `npm run dev` en `web/`. El menú del usuario simula E01 y E05, cambia de rol y restablece los datos. | [user-menu.tsx](src/app/user-menu.tsx) |
+| 5.5 | Una persona valida las decisiones | Sí | Ver 2.24. Lo que pide un participante tampoco cambia nada hasta que coordinación decide. | [decision-form.tsx](src/features/incidents/decision-form.tsx) |
+| 5.6 | Trazabilidad | Sí | Ver 1.18 a 1.21. También queda lo que hacen participantes y familiares, sin copiar el texto del diario ni de las consultas. | [audit-screen.tsx](src/features/audit/audit-screen.tsx), [audit-detail.tsx](src/features/audit/audit-detail.tsx) |
+| 5.7 | Permisos por rol | Sí | Cuatro roles en la web profesional, y participante y familiar en el portal. La API simulada comprueba los permisos; la barrera real debe ponerla el backend. | [permissions.ts](src/app/permissions.ts), [guards.tsx](src/app/guards.tsx), [portal.ts](src/mocks/portal.ts) |
+| 5.8 | Adaptabilidad | Parcial | Estudios nuevos sí (1.34), con sus textos para participantes (`participant_guide`). Versiones no (1.35) y recursos nuevos tampoco. | [import-screen.tsx](src/features/studies/import-screen.tsx) |
+| 5.9 | Prototipo demostrable | Sí | `npm run demo` en `web/`: ordenador y móvil a la vez, ver [README.md](README.md). El menú del usuario simula E01 y E05, cambia de rol y restablece los datos. | [user-menu.tsx](src/app/user-menu.tsx) |
 | 5.10 | Explicar qué resuelve, cómo y sus limitaciones | Parcial | No es una pantalla: va en la presentación. Este documento sirve para la parte de limitaciones. |  |
 
 ## Escenarios de prueba
 
 | ID | Situación | Estado | Dónde probarlo |
 |---|---|---|---|
-| E01 | Avería de la RM | Sí | `/imprevistos/INC-E01`: comparar, aprobar y verlo en `/registre`. |
+| E01 | Avería de la RM | Sí | `/imprevistos/INC-E01`: comparar, aprobar y verlo en `/registre`. El portal de P001, P003 y P004 avisa de la nueva hora. |
 | E02 | Un participante cancela el consentimiento | No | No está preparado en la demo. |
 | E03 | PET fuera de servicio un día | Parcial | Se puede cerrar la franja en `/capacitat`. Abre un imprevisto, sin alternativas calculadas. |
 | E04 | Retraso del informe de RM | No | No está preparado en la demo. |
@@ -239,6 +243,6 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://localhost
 | E07 | Neuropsicología modifica una franja | Sí | `/capacitat` con el rol Responsable de Neuropsicologia. |
 | E08 | Disponibilidad sin actualizar | Parcial | `/` o `/capacitat`, «Enviar recordatori». No escala. |
 | E09 | Saturación de la PET | Sí | `/capacitat`. |
-| E10 | Un participante pide un cambio | Parcial | `/imprevistos/INC-P002`. Es P002 y no P001, y no tiene alternativas calculadas. |
+| E10 | Un participante pide un cambio | Sí | `/pacient` con P001 y `/imprevistos` con coordinación: pasos en [README.md](README.md). Probado con un móvil real el 12-12-2026. |
 | E11 | Estudio nuevo con recursos compartidos | Sí | `/estudis/importar` con el fichero de ejemplo. |
 | E12 | Visita con AE01 activo y AE02 cerrado | Parcial | `/el-meu-dia` con el rol Neurologia 1. No genera la plantilla de la visita siguiente. |

@@ -88,7 +88,7 @@ function EntryForm({ onSent }: { onSent: (entry: DiaryEntry) => void }) {
       className="flex flex-col gap-6"
     >
       <p>{text.diary.intro}</p>
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="mb-3 text-portal-lead font-semibold">{text.diary.topics}</legend>
         <div className="flex flex-col gap-3 sm:grid sm:grid-cols-2">
           {TOPICS.map((topic) => (

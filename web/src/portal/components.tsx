@@ -96,7 +96,7 @@ export function CallButton({ prominent = false }: { prominent?: boolean }): Reac
 /** És text i no un enllaç: un toc per error no ha de trucar a emergències. */
 export function UrgentNote() {
   return (
-    <p className="sticky top-0 z-30 mb-5 flex items-center gap-3 rounded-control bg-critical-bg px-4 py-3 font-semibold text-critical [@media(max-height:400px)]:static">
+    <p className="sticky top-0 z-30 mb-5 flex items-center gap-3 rounded-control bg-critical-bg px-4 py-3 font-semibold text-critical [@media(max-height:30rem)]:static">
       <Siren className="size-6 shrink-0" aria-hidden />
       {text.urgent}
     </p>
@@ -108,7 +108,7 @@ export function PortalDialog({ title, children }: { title: string; children: Rea
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40" />
-      <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-surface p-6 text-portal shadow-xl">
+      <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-x-1/2 -translate-y-1/2 overflow-y-auto wrap-anywhere rounded-panel bg-surface p-6 text-portal shadow-xl">
         <DialogPrimitive.Title className="text-portal-lead font-semibold">{title}</DialogPrimitive.Title>
         {children}
       </DialogPrimitive.Content>

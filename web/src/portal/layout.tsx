@@ -33,21 +33,21 @@ export function PortalLayout() {
   const tabs = TABS.filter((tab) => !tab.participantOnly || session.data.kind === 'participant')
   return (
     <PortalSessionContext value={session.data}>
-      <div className="flex min-h-dvh flex-col text-portal">
+      <div data-portal className="flex min-h-dvh flex-col wrap-anywhere text-portal">
         <a
           href={`#${CONTENT_ID}`}
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3"
         >
           {text.skip}
         </a>
-        {/* Al mòbil, a baix i sempre visible. Amb la lletra molt ampliada ocuparia mitja pantalla: deixa d'estar fixa. */}
+        {/* Al mòbil, a baix i sempre visible. `basis-20`: amb la lletra molt gran, les pestanyes fan dues files. Amb la lletra molt ampliada ocuparia mitja pantalla: deixa d'estar fixa. */}
         <nav
           aria-label={text.nav.label}
-          className="sticky bottom-0 z-40 order-last border-t border-line bg-surface md:static md:order-first md:border-t-0 md:border-b print:hidden [@media(max-height:400px)]:static"
+          className="sticky bottom-0 z-40 order-last border-t border-line bg-surface md:static md:order-first md:border-t-0 md:border-b print:hidden [@media(max-height:30rem)]:static"
         >
-          <ul className="mx-auto flex max-w-160 md:gap-2 md:px-4">
+          <ul className="mx-auto flex max-w-160 flex-wrap md:gap-2 md:px-4">
             {tabs.map(({ to, label, icon: Icon }) => (
-              <li key={to} className="flex-1">
+              <li key={to} className="flex-1 basis-20">
                 <NavLink
                   to={to}
                   end={to === '/pacient'}

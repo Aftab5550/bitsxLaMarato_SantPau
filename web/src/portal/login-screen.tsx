@@ -31,7 +31,9 @@ export function LoginScreen() {
   return (
     <main className="mx-auto flex max-w-120 flex-col gap-6 px-4 py-6 text-portal">
       <title>{`${text.login.title} | ${text.app}`}</title>
-      <Logo />
+      <div className="[&_.text-item]:text-portal [&_.text-small]:text-portal-tab">
+        <Logo />
+      </div>
       <div>
         <h1 className="text-portal-date font-semibold">{text.login.title}</h1>
         <p className="mt-1">{text.login.intro}</p>

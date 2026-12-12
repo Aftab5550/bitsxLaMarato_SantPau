@@ -96,7 +96,7 @@ interface PermissionsProps {
 }
 
 const Permissions = ({ value, disabled, onChange }: PermissionsProps) => (
-  <fieldset className="flex flex-col gap-3" disabled={disabled}>
+  <fieldset className="flex min-w-0 flex-col gap-3" disabled={disabled}>
     <legend className="mb-3 font-semibold">{text.family.can}</legend>
     {PERMISSIONS.map((permission) => (
       <Choice

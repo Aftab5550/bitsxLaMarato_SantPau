@@ -69,3 +69,55 @@ La API simulada recalcula `total_slots` al cerrar una franja: suma, por cada tra
 - **"Veure com el participant".** Sale en la captura de la ficha, pero ningún documento dice qué abre. El botón no está puesto.
 - **Tareas.** La pestaña "Resultats i tasques" solo tiene informes: el contrato no tiene tareas.
 - **Constantes y puntuaciones** (`vitals`, `scores`). Se pintan como texto libre hasta que el contrato diga unidades y rangos.
+
+## Fase 7: portal del participante
+
+Los tipos y endpoints de `/api/portal/*` están en `src/api/portal-contract.ts`. La API simulada que los cumple es `src/mocks/portal.ts`.
+
+### Cambios en `contract.ts`
+
+| Cambio | Para qué |
+|---|---|
+| `GET /api/changes` → `{ revision }`, sin sesión | Refrescar cuando el cambio viene de otro aparato. Sube con cada cambio y no baja nunca. La web pregunta cada 2 segundos. No da ningún dato |
+| `Appointment.participant_confirmed: { by, at } \| null` | Saber si el participante ha dicho que vendrá. No cambia `status`, que lo pone el equipo |
+| `Study.participant_guide` | Cómo se explica cada prueba al participante. Es un dato del estudio, no código |
+| `Incident.request: PortalRequest \| null` | Enseñar a coordinación lo que ha pedido el participante |
+| `POST /api/incidents/:id/confirm-cancellation` con `{ reason }` | Anular las citas que el participante ha pedido anular. 422 si no lo ha pedido |
+| `GET /api/participants/:id/messages` | Diario y consultas en la ficha, lo más nuevo primero |
+| `POST /api/participants/:id/messages/:message_id/review` | Marcar una anotación como revisada |
+| `POST /api/participants/:id/messages/:message_id/reply` con `{ text }` | Contestar una consulta |
+| `GET /api/messages/pending` → `PendingMessages[]` | La campana: quién tiene mensajes pendientes, los graves primero |
+
+Permisos nuevos: `messages:view` (coordinación, profesional y dirección) y `messages:answer` (coordinación y profesional). La responsable de sección no ve los mensajes.
+
+### Endpoints del portal
+
+| Endpoint | Notas |
+|---|---|
+| `POST /api/portal/login`, `POST /api/portal/logout`, `GET /api/portal/session` | El 401 no dice si ha fallado el código o la contraseña |
+| `GET /api/portal/visits`, `GET /api/portal/visits/:date` | Una visita son todas las pruebas de un día. Sin recursos, reglas, resultados ni causas |
+| `POST` y `DELETE /api/portal/visits/:date/confirm` | Confirmar o deshacerlo, para el día entero |
+| `GET` y `POST /api/portal/requests` | Una petición abierta por visita como máximo (409). Abre un imprevisto |
+| `GET /api/portal/notices`, `POST /api/portal/notices/:id/read` | Los leídos son de cada cuenta |
+| `GET` y `POST /api/portal/diary`, `GET` y `POST /api/portal/questions` | Solo el participante. 403 para cualquier familiar |
+| `GET /api/portal/faq`, `GET /api/portal/documents` | Solo lo que tiene `authorized` |
+| `GET` y `POST /api/portal/relatives`, `PUT` y `DELETE /api/portal/relatives/:id` | Solo el participante. Se pide la relación, nunca el nombre |
+
+### Reglas que el backend tiene que mantener
+
+- **El participante sale siempre de la sesión.** Ningún endpoint del portal acepta un código de participante. Con el identificador de un familiar de otro, 404.
+- **Los permisos se leen en cada petición**, no de la sesión guardada. Al quitar un permiso, 403; al quitar el acceso, 401.
+- **Confirmar o pedir un cambio no sube `agenda_version`.** Si lo hiciera, caducarían las alternativas que coordinación está comparando.
+- **Si una cita cambia**, `participant_confirmed` vuelve a `null`.
+- **El texto del participante se guarda tal cual** y se pinta como texto, nunca como HTML. Máximo, 1.000 caracteres; la nota de una petición, 500.
+- **El registro no copia** el texto, el tema ni la gravedad del diario: son datos de salud.
+- **Contestar o revisar dos veces** da 409 `already_decided`.
+- `manage_appointments` añade `view_agenda`.
+
+## Por decidir
+
+- **Identificación real.** La entrada es de demostración, con la misma contraseña para todos.
+- **SMS y correo.** `PortalNotice.sms` solo dice si se enviaría. Falta decidir el proveedor y quién lo paga.
+- **Qué mensajes ve cada profesional.** Ahora, los de todos los participantes. Convendría limitarlo a los suyos.
+- **Alternativas de una petición.** El motor tendría que calcularlas al llegar, con los días y horas que prefiere el participante. En la demo están guardadas en `request-w4.json`.
+- **Quién valida los textos** y cómo se publica una versión nueva.

@@ -71,6 +71,11 @@
     scrollbar-color: var(--color-line-strong) transparent;
   }
 
+  /* Al portal, el 112 i les pestanyes queden fixos: el que rep el focus no hi pot quedar a sota. */
+  html:has([data-portal]) {
+    scroll-padding-block: 4.5rem 5.5rem;
+  }
+
   body {
     @apply bg-surface font-sans text-body text-ink antialiased;
   }
