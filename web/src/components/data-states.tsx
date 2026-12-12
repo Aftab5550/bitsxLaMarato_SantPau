@@ -47,6 +47,16 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => 
   )
 }
 
+/** Error d'una acció, al costat del botó que l'ha provocat. */
+export function ActionError({ error }: { error: unknown }) {
+  if (!error) return null
+  return (
+    <p role="alert" className="text-small text-critical">
+      {errorMessage(error)}
+    </p>
+  )
+}
+
 interface QueryViewProps<T> {
   query: UseQueryResult<T>
   children: (data: T) => ReactNode

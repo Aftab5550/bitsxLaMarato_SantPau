@@ -1,3 +1,7 @@
+import { formatList, lowerFirst } from '@/lib/text'
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
 /** Tots els textos de la interfície. Els textos lliures (motius, títols, causes) venen de l'API. */
 export const ca = {
   app: { name: 'La Meva Ruta', unit: 'Unitat de Memòria', skipToContent: 'Ves al contingut' },
@@ -91,21 +95,224 @@ export const ca = {
     request: 'Petició',
   },
 
+  control: {
+    title: (n: number, decides: boolean) =>
+      n === 0
+        ? 'No hi ha res pendent de decidir'
+        : decides
+          ? `Tens ${count(n, 'decisió pendent', 'decisions pendents')}`
+          : `Hi ha ${count(n, 'decisió pendent', 'decisions pendents')}`,
+    urgentToday: (time: string) => `La més urgent afecta les cites d’avui a partir de les ${time}.`,
+    urgentTomorrow: (time: string) => `La més urgent afecta les cites de demà a partir de les ${time}.`,
+    urgentLater: (day: string, time: string) => `La més urgent afecta les cites de ${day} a partir de les ${time}.`,
+    nextAppointment: (text: string) => `La propera cita és ${text}.`,
+    noIncidents: 'No hi ha cap imprevist obert',
+    incidents: 'Imprevistos oberts',
+    participants: 'Participants',
+    participantsSummary: (screening: number, reviewed: number) =>
+      `${screening} en selecció, ${count(reviewed, 'revisat', 'revisats')} avui`,
+    noParticipants: 'Aquest estudi encara no té participants',
+    sideLabel: 'Avui i capacitat',
+    today: 'Avui a l’hospital',
+    todaySummary: (n: number, people: string) => `${count(n, 'cita', 'cites')} de ${people}.`,
+    todayEmpty: 'Avui no hi ha cap cita.',
+    petFull: (month: string) => `PET plena tot ${/^[aeiou]/.test(month) ? 'l’' : 'el '}${month}`,
+    petTitle: 'Ocupació de la PET',
+    petNextFree: (day: string) => `Una cancel·lació no es pot recol·locar abans del ${day}.`,
+    slots: (used: number, total: number) => `${used} de ${total}`,
+    openCapacity: 'Obrir capacitat',
+  },
+
+  participants: {
+    columns: {
+      code: 'Codi', progress: 'Recorregut', study: 'Estudi', next: 'Propera cita', situation: 'Situació', reviewed: 'Revisat',
+    },
+    progress: (closed: number, total: number, current: string) =>
+      `${closed} de ${total} visites tancades, ara a ${current}`,
+    noNext: 'Sense cites',
+    situation: { ok: 'Programada', affected: 'Cita afectada', change_requested: 'Demana anul·lar' },
+    markReviewed: (id: string) => `Marcar ${id} com a revisat`,
+    reviewedBy: (id: string, by: string, when: string) => `${id}, revisat per ${by}, ${when}`,
+  },
+
+  appointment: {
+    proposed: 'Proposada', scheduled: 'Programada', confirmed: 'Confirmada', in_progress: 'En curs',
+    done: 'Fet', cancelled: 'Cancel·lada', conflict: 'En conflicte',
+  },
+
+  incidents: {
+    title: 'Imprevistos',
+    detail: 'Ordenats per urgència. L’agenda no canvia fins que una persona ho aprova.',
+    action: {
+      choose_alternative: 'Triar alternativa',
+      find_options: 'Buscar opcions',
+      send_reminder: 'Enviar recordatori',
+      review_cause: 'Revisar la causa',
+    },
+    see: 'Veure el detall',
+    reminded: (time: string) => `Enviat a les ${time}`,
+  },
+
+  incident: {
+    moveCount: (n: number) => `Cal tornar a programar ${count(n, 'cita', 'cites')}.`,
+    unchanged: (decides: boolean) =>
+      decides
+        ? 'L’agenda no canvia fins que aprovis una alternativa.'
+        : 'L’agenda no canvia fins que coordinació aprovi una alternativa.',
+    compareLabel: 'Alternatives',
+    compareHint: 'Compara només el que canvia entre alternatives',
+    singleHint: 'Només hi ha una alternativa vàlida',
+    sameInAll: (parts: string[]) => `Igual en totes: ${formatList(parts)}.`,
+    priority: {
+      fewer_changes: 'Menys canvis',
+      earliest: 'Primera data possible',
+      more_notice: 'Més marge d’avís',
+      fewer_days: 'Menys dies presencials',
+    },
+    metric: {
+      dayChanges: 'Cites que canvien de dia',
+      /** Les proves d'imatge són femenines; amb proves barrejades, text genèric. */
+      lastActivity: (name: string | null) =>
+        name && /^(Ressonància|PET)/.test(name) ? `Última ${lowerFirst(name)} feta` : 'Última prova feta',
+      addedWait: 'Espera afegida',
+      minNotice: 'Temps d’avís mínim',
+      moved: 'Cites mogudes',
+      confirmedMoved: 'Cites confirmades mogudes',
+      extraDays: 'Dies presencials de més',
+      others: 'Altres participants afectats',
+    },
+    none: 'Cap',
+    minutes: (n: number) => `${n} min`,
+    hours: (n: number) => count(n, 'hora', 'hores'),
+    same: {
+      dayChanges: (people: string[]) =>
+        people.length === 0 ? 'cap cita canvia de dia' : `canvia de dia ${formatList(people)}`,
+      lastActivity: (day: string) => `última prova el ${day}`,
+      addedWait: (n: number) => `${n} min d’espera afegida`,
+      minNotice: (n: number) => `${count(n, 'hora', 'hores')} d’avís mínim`,
+      moved: (n: number) => count(n, 'cita moguda', 'cites mogudes'),
+      confirmedMoved: (n: number) => (n === 0 ? 'cap de confirmada' : `${n} de ${n === 1 ? 'confirmada' : 'confirmades'}`),
+      extraDays: (n: number) => (n === 0 ? 'cap dia presencial més' : `${count(n, 'dia presencial', 'dies presencials')} més`),
+      others: (people: string[]) =>
+        people.length === 0 ? 'cap altre participant afectat' : `també afecta ${formatList(people)}`,
+    },
+    changesWith: (name: string) => `Què canvia amb «${name}»`,
+    columns: { participant: 'Participant', activity: 'Prova', before: 'Abans', after: 'Després', effect: 'Efecte' },
+    checksOk: (first: string, last: string) => `${first} a ${last} comprovades, cap incompliment`,
+    checksFailed: (rules: string) => `No compleix ${rules}`,
+    checksPending: 'Encara no s’ha validat',
+    exampleChecks: 'Dades d’exemple: aquestes comprovacions no venen del validador real.',
+    reason: 'Motiu del canvi, obligatori',
+    reasonMissing: 'Escriu el motiu per poder aprovar o rebutjar.',
+    approve: (n: number) => `Aprovar i avisar ${count(n, 'participant', 'participants')}`,
+    rejectAll: 'Rebutjar totes',
+    rejectRequest: 'Rebutjar la petició',
+    rejectReason: 'Motiu del rebuig, obligatori',
+    calculating: 'S’estan calculant les alternatives',
+    calculatingDetail: 'Trigarà uns segons. Pots continuar amb una altra feina.',
+    expired: 'L’agenda ha canviat des que es van calcular les alternatives',
+    expiredDetail: 'Ja no es poden aprovar. Cal tornar-les a calcular amb l’agenda actual.',
+    recalculate: 'Tornar a calcular',
+    approved: 'Alternativa aprovada',
+    rejected: 'Proposta rebutjada',
+    rejectedDetail: 'L’agenda no ha canviat. Les cites afectades segueixen pendents de resoldre.',
+    rejectedRequestDetail: 'Les cites es mantenen com estaven.',
+    decision: { by: 'Qui ho ha decidit', at: 'Quan', chosen: 'Alternativa', reason: 'Motiu' },
+    openAudit: 'Veure-ho al registre',
+    backToControl: 'Tornar al Centre de control',
+    noAlternatives: 'No hi ha cap alternativa calculada',
+    noAlternativesDetail: 'Es pot moure cada cita a mà des de l’agenda.',
+    openAgenda: 'Obrir l’agenda',
+    noFit: 'Cap de les alternatives hi cap amb l’agenda actual',
+    whatToDo: 'Què pots fer',
+    actionButton: (kind: string, participant: string) =>
+      ({
+        ask_participant: `Contactar amb ${participant}`,
+        refer_to_team: 'Derivar el cas',
+        extraordinary_slot: 'Proposar franja extra',
+        swap: 'Buscar un intercanvi',
+      })[kind] ?? kind,
+    actionDialog: 'Quedarà registrat que te n’encarregues. La web no avisa ningú i l’agenda no canvia.',
+    actionNote: 'Nota, opcional',
+    actionConfirm: 'Registrar que me n’encarrego',
+    actionTaken: (by: string, time: string) => `${by}, ${time}`,
+    remindSection: 'Recordar a la secció que actualitzi el calendari',
+    cancel: 'Tornar',
+  },
+
+  cause: {
+    visit: (name: string) =>
+      /^Basal/.test(name)
+        ? 'visita basal'
+        : /^Setmana/.test(name)
+          ? `visita de la ${lowerFirst(name)}`
+          : `visita de ${lowerFirst(name)}`,
+    daysTitle: (n: number, visit: string) =>
+      n === 0
+        ? `No hi ha cap dia possible per a la ${visit}`
+        : n === 1
+          ? `Només hi ha un dia possible per a la ${visit}`
+          : `Hi ha ${n} dies possibles per a la ${visit}`,
+    window: (range: string) => `La finestra de la visita va ${range}.`,
+    onlyDay: (participant: string, day: string) => `L’únic dia que ${participant} pot venir és ${day}.`,
+    canCome: 'Pot venir',
+    cannotCome: 'No pot',
+    timeTitleOneDay: 'Les proves no caben en un sol dia',
+    timeTitle: 'Falta temps per a les proves',
+    timeDetail: (visit: string, needed: number, participant: string, max: number) =>
+      `La ${visit} suma ${needed} minuts de proves obligatòries. ${participant} en pot fer ${max} al dia com a màxim.`,
+    dailyMax: (participant: string) => `Màxim diari de ${participant}`,
+    available: 'Temps disponible',
+    needed: 'Proves obligatòries',
+    resource: (id: string) => `Recurs que limita: ${id}.`,
+    rules: (list: string[]) =>
+      `Regles implicades: ${formatList(list)}. El sistema no les relaxa mai automàticament.`,
+    ruleName: {
+      R01: 'consentiment', R02: 'finestra', R03: 'ordre de les proves', R04: 'tancament de la selecció',
+      R05: 'autorització', R06: 'PET tau', R07: 'recursos', R08: 'màxim diari', R09: 'disponibilitat',
+      R10: 'reprogramació', R11: 'sense solució', R12: 'ordre de les visites',
+    } as Record<string, string>,
+  },
+
+  audit: {
+    title: 'Registre',
+    export: 'Exportar en CSV',
+    tabs: { changes: 'Canvis', accesses: 'Accessos', load: 'Càrrega de recursos' },
+    pendingTab: 'Encara sense dades',
+    accessesDetail: 'Aquí hi haurà qui ha entrat, quan i amb quin rol.',
+    loadDetail: 'Aquí hi haurà les hores ocupades de cada recurs.',
+    filters: {
+      date: 'Període', today: 'Avui', week: 'Aquesta setmana', all: 'Tot el registre',
+      participant: 'Participant', allParticipants: 'Tots els participants',
+      actor: 'Qui', everyone: 'Tothom',
+    },
+    columns: { at: 'Hora', actor: 'Qui', what: 'Què ha passat', affects: 'Afecta' },
+    appointments: (n: number) => count(n, 'cita', 'cites'),
+    footer: 'Els registres no es poden editar ni esborrar.',
+    empty: 'No hi ha cap registre amb aquests filtres',
+    clear: 'Treure els filtres',
+    detailLabel: 'Detall del registre',
+    detail: {
+      at: 'Quan', actor: 'Qui', reason: 'Motiu', before: 'Abans', after: 'Després', impact: 'Impacte', validation: 'Validació humana',
+    },
+    validation: {
+      not_needed: 'No en necessita', pending: 'Falta una decisió', approved: 'Validat', rejected: 'Rebutjat',
+    },
+    openIncident: 'Obrir l’imprevist',
+    csv: ['Data', 'Hora', 'Qui', 'Què ha passat', 'Detall', 'Afecta', 'Abans', 'Després', 'Motiu', 'Impacte', 'Validació'],
+  },
+
   capacity: { free: 'Lliure', atRisk: 'en risc' },
 
   pending: {
     title: 'Pantalla per construir',
-    control: 'Aquí hi haurà les decisions per urgència, els participants, les cites d’avui i l’ocupació de la PET.',
     agenda: 'Aquí hi haurà l’agenda per recurs, de dia i de setmana, amb el detall de cada cita.',
-    incidents: 'Aquí hi haurà la llista d’imprevistos oberts.',
-    incident: 'Aquí es compararan les alternatives i s’aprovarà o es rebutjarà el canvi amb un motiu.',
     participants: 'Aquí hi haurà la llista de participants amb filtres.',
     participant: 'Aquí hi haurà la línia temporal i les visites del participant.',
     capacity: 'Aquí hi haurà els forats lliures per setmana i la disponibilitat de cada secció.',
     my_day: 'Aquí hi haurà les cites del dia i la plantilla de la visita.',
     studies: 'Aquí hi haurà els estudis i les proves de cada visita.',
     importStudy: 'Aquí s’importarà un estudi en tres passos: pujar, revisar i activar.',
-    audit: 'Aquí hi haurà el registre de canvis, només de lectura.',
   },
   titles: { incident: 'Resoldre imprevist', participant: 'Fitxa del participant', importStudy: 'Importar estudi' },
 }

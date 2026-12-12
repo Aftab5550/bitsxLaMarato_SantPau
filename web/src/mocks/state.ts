@@ -3,7 +3,7 @@
  * Només el coneixen els handlers de MSW. Quan hi hagi backend, aquesta carpeta sobra.
  */
 import type {
-  AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
+  ActionRequest, AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
   CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, MyDay, Participant,
   ParticipantSummary, RejectRequest, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
   Urgency, VisitForm,
@@ -331,6 +331,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     affected_participants: incident.affected_participants,
     affected_appointments: incident.affected_appointments,
     action: incident.action,
+    reminder: incident.reminder,
   })
 
   const incidents = (): IncidentSummary[] => {
@@ -381,6 +382,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     target.decision = { by: userName(), at: now(), alternative_id: alternative.id, reason }
     refreshParticipants()
 
+    settleAudit(target.id, 'pending', 'approved')
     const participants = alternative.changes.map((change) => change.participant_id)
     const describe = (moment: 'before' | 'after') =>
       alternative.changes.map((change) => `${change.participant_id}: ${formatDayTime(change[moment].start)}`).join('\n')
@@ -406,6 +408,16 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     const reason = requireReason(body.reason)
     target.status = 'rejected'
     target.decision = { by: userName(), at: now(), alternative_id: null, reason }
+    settleAudit(target.id, 'pending', 'rejected')
+    if (target.type === 'participant_request') {
+      // La petició queda contestada: les cites segueixen on eren.
+      for (const appointmentId of target.affected_appointments) {
+        updateAppointment(appointmentId, (appointment) => {
+          appointment.change_requested = false
+        })
+      }
+      refreshParticipants()
+    }
     log({
       action: 'alternatives_rejected',
       title: `Proposta rebutjada: ${target.title}`,
@@ -432,8 +444,37 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     const target = findIncident(id)
     assertOpen(target)
     if (target.action !== 'send_reminder') throw invalid('Aquest imprevist no admet recordatoris.')
+    target.reminder = { by: userName(), at: now() }
     log({ action: 'reminder_sent', title: 'Recordatori enviat', detail: target.title, incident_id: target.id })
     return structuredClone(incidentSummary(target))
+  }
+
+  /** Deixa constància que algú ha començat una acció. La web no contacta amb ningú. */
+  const takeAction = (id: string, body: ActionRequest): Incident => {
+    authorize('incident:decide')
+    const target = findIncident(id)
+    assertOpen(target)
+    const suggestion = target.suggested_actions.find((item) => item.kind === body.kind)
+    if (!suggestion?.applicable) throw invalid('Aquesta acció no serveix per a aquest imprevist.')
+    const note = body.note?.trim() || null
+    const taken = { kind: body.kind, by: userName(), at: now(), note }
+    target.taken_actions = [...target.taken_actions.filter((item) => item.kind !== body.kind), taken]
+    log({
+      action: 'action_taken',
+      title: suggestion.title,
+      detail: target.title,
+      affects: [...target.affected_participants],
+      reason: note,
+      incident_id: target.id,
+    })
+    return structuredClone(target)
+  }
+
+  /** Les entrades que esperaven aquesta decisió deixen d'estar pendents. El contingut no canvia. */
+  const settleAudit = (incidentId: string, from: AuditEntry['validation'], to: AuditEntry['validation']) => {
+    for (const entry of data.audit) {
+      if (entry.incident_id === incidentId && entry.validation === from) entry.validation = to
+    }
   }
 
   // ---------- Agenda ----------
@@ -631,6 +672,8 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
         alternatives: [],
         cause: null,
         suggested_actions: [],
+        taken_actions: [],
+        reminder: null,
         decision: null,
       })
       refreshParticipants()
@@ -816,6 +859,8 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
         updateAppointment(appointmentId, (appointment) => Object.assign(appointment, structuredClone(initial)))
       }
       if (changed) data.agenda.agenda_version += 1
+      const waiting = original.audit.filter((entry) => entry.incident_id === target.id).map((entry) => entry.id)
+      for (const entry of data.audit) if (waiting.includes(entry.id)) entry.validation = 'pending'
       return open(target)
     }
 
@@ -841,7 +886,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
 
   return {
     login, session,
-    incidents, incident, approve, reject, recalculate, remind,
+    incidents, incident, approve, reject, recalculate, remind, takeAction,
     agenda, checkMove, move,
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,

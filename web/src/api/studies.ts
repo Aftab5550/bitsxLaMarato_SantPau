@@ -20,3 +20,13 @@ export function useActivityNames({ enabled = true } = {}) {
   const names = useQueries({ queries: (studies.data ?? []).map((study) => studyQuery(study.id)), combine: toNames })
   return (studyId: string, activityId: ActivityId) => names.get(`${studyId}/${activityId}`) ?? activityId
 }
+
+/** Nom visible de cada estudi a partir del seu identificador. */
+export function useStudyNames() {
+  const names = new Map(useStudies().data?.map((study) => [study.id, study.name]))
+  return (studyId: string) => names.get(studyId) ?? studyId
+}
+
+export function useStudy(id: string | undefined) {
+  return useQuery({ ...studyQuery(id ?? ''), enabled: id !== undefined })
+}

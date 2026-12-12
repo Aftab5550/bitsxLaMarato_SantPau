@@ -147,6 +147,8 @@ export interface IncidentSummary {
   affected_appointments: string[]
   /** Acció principal que ofereix el Centre de control */
   action: 'choose_alternative' | 'find_options' | 'send_reminder' | 'review_cause'
+  /** Últim recordatori enviat. Només té sentit amb action = send_reminder. */
+  reminder: { by: string; at: ISODateTime } | null
 }
 
 export interface AppointmentChange {
@@ -197,17 +199,27 @@ export interface SuggestedAction {
   detail: string
 }
 
+/** Una persona ha començat una de les accions suggerides. No canvia l'agenda ni tanca l'imprevist. */
+export interface TakenAction {
+  kind: SuggestedAction['kind']
+  by: string
+  at: ISODateTime
+  note: string | null
+}
+
 export interface Incident extends IncidentSummary {
   /** Versió de l'agenda sobre la qual s'han calculat les alternatives */
   base_agenda_version: number
   alternatives: Alternative[] // màxim 3, totes vàlides
   cause: InfeasibilityCause | null // només si status = no_solution
   suggested_actions: SuggestedAction[]
+  taken_actions: TakenAction[]
   decision: { by: string; at: ISODateTime; alternative_id: string | null; reason: string } | null
 }
 
 export interface DecisionRequest { alternative_id: string; reason: string; agenda_version: number }
 export interface RejectRequest { reason: string }
+export interface ActionRequest { kind: SuggestedAction['kind']; note: string | null }
 
 // ---------- Participants ----------
 export interface ParticipantSummary {
@@ -340,6 +352,7 @@ export interface Endpoints {
   'POST /api/incidents/:id/reject': { body: RejectRequest; res: Incident }
   'POST /api/incidents/:id/recalculate': { res: Incident } // torna status = calculating
   'POST /api/incidents/:id/remind': { res: IncidentSummary }
+  'POST /api/incidents/:id/actions': { body: ActionRequest; res: Incident } // 422 si no és una acció suggerida i aplicable
 
   'GET /api/agenda?from&to&study_id': { res: AgendaResponse }
   'POST /api/appointments/check-move': { body: MoveRequest; res: MoveCheck }

@@ -478,7 +478,9 @@
    "P003-S-A05",
    "P004-S-A05"
   ],
-  "action": "choose_alternative"
+  "action": "choose_alternative",
+  "reminder": null,
+  "taken_actions": []
  },
  {
   "base_agenda_version": 1,
@@ -516,7 +518,9 @@
    "P002-S-A02",
    "P002-S-A06"
   ],
-  "action": "find_options"
+  "action": "find_options",
+  "reminder": null,
+  "taken_actions": []
  },
  {
   "base_agenda_version": 1,
@@ -534,6 +538,8 @@
   "created_at": "2027-02-01T07:00",
   "affected_participants": [],
   "affected_appointments": [],
-  "action": "send_reminder"
+  "action": "send_reminder",
+  "reminder": null,
+  "taken_actions": []
  }
 ]

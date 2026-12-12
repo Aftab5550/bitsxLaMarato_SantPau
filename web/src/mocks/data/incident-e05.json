@@ -80,5 +80,7 @@
   "P003-S-A04",
   "P003-S-A06"
  ],
- "action": "review_cause"
+ "action": "review_cause",
+ "reminder": null,
+ "taken_actions": []
 }

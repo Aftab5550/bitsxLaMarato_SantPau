@@ -99,6 +99,24 @@ export function formatDayMonthShort(iso: ISODate | ISODateTime): string {
   return `${date.getUTCDate()} ${MONTHS_SHORT[date.getUTCMonth()]}`
 }
 
+/** febrer */
+export function formatMonth(iso: ISODate | ISODateTime): string {
+  return MONTHS[toUTC(iso).getUTCMonth()]!
+}
+
+/** Dt. */
+export function formatWeekday(iso: ISODate | ISODateTime): string {
+  return WEEKDAYS_SHORT[toUTC(iso).getUTCDay()]!
+}
+
+/** del 21 al 25 de febrer, de l’1 al 5 de febrer, del 28 de febrer al 3 de març */
+export function formatDayRange(from: ISODate, to: ISODate): string {
+  // "u" i "onze" comencen per vocal: porten apòstrof.
+  const elides = (iso: ISODate) => [1, 11].includes(toUTC(iso).getUTCDate())
+  const start = from.slice(0, 7) === to.slice(0, 7) ? String(toUTC(from).getUTCDate()) : formatDayMonth(from)
+  return `${elides(from) ? 'de l’' : 'del '}${start} ${elides(to) ? 'a l’' : 'al '}${formatDayMonth(to)}`
+}
+
 /** Dt. 2, 9.00 */
 export function formatDayTime(at: ISODateTime): string {
   return `${formatDayShort(at)}, ${formatTime(at)}`

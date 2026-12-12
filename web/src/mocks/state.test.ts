@@ -62,6 +62,7 @@ describe('aprovar una alternativa', () => {
 
   it('queda registrat amb el motiu', () => {
     approve()
+    expect(mock.audit().some((item) => item.incident_id === 'INC-E01' && item.validation === 'pending')).toBe(false)
     expect(mock.audit()[0]).toMatchObject({
       actor: 'Coordinació',
       action: 'alternative_approved',
@@ -113,8 +114,38 @@ describe('rebutjar', () => {
     expect(mock.audit()[0]).toMatchObject({ action: 'alternatives_rejected', reason: REASON, validation: 'rejected' })
   })
 
+  it('una petició rebutjada deixa la cita on era i el participant sense petició', () => {
+    mock.reject('INC-P002', { reason: 'Parlat amb P002: pot venir' })
+    expect(appointment('P002-S-A06')).toMatchObject({ start: '2027-02-03T11:30', change_requested: false })
+    expect(mock.participant('P002').situation).toBe('ok')
+  })
+
   it('sense motiu respon 422', () => {
     expect(failure(() => mock.reject('INC-E01', { reason: '' }))).toEqual({ status: 422, code: 'invalid' })
+  })
+})
+
+describe('accions sense alternativa', () => {
+  it('registra qui ha començat l’acció sense tocar l’agenda ni tancar l’imprevist', () => {
+    const before = mock.agenda()
+    const incident = mock.takeAction('INC-P002', { kind: 'swap', note: ' Parlat amb P005 ' })
+    expect(incident.status).toBe('pending_decision')
+    expect(incident.taken_actions).toEqual([
+      { kind: 'swap', by: 'Coordinació', at: '2027-02-01T12:10', note: 'Parlat amb P005' },
+    ])
+    expect(mock.agenda()).toEqual(before)
+    expect(mock.audit()[0]).toMatchObject({ action: 'action_taken', incident_id: 'INC-P002' })
+  })
+
+  it('rebutja les que no s’han suggerit o no serveixen', () => {
+    mock.runScenario('E05')
+    for (const kind of ['extraordinary_slot', 'swap'] as const) {
+      expect(failure(() => mock.takeAction('INC-E05', { kind, note: null }))).toEqual({ status: 422, code: 'invalid' })
+    }
+  })
+
+  it('el recordatori guarda qui i quan', () => {
+    expect(mock.remind('INC-E08').reminder).toEqual({ by: 'Coordinació', at: '2027-02-01T12:10' })
   })
 })
 
