@@ -1,0 +1,84 @@
+{
+ "base_agenda_version": 1,
+ "alternatives": [],
+ "cause": {
+  "participant_id": "P003",
+  "visit_id": "B",
+  "rules": [
+   "R02",
+   "R08",
+   "R09"
+  ],
+  "window": {
+   "from": "2027-02-21",
+   "to": "2027-02-25"
+  },
+  "days": [
+   {
+    "date": "2027-02-21",
+    "available": false
+   },
+   {
+    "date": "2027-02-22",
+    "available": false
+   },
+   {
+    "date": "2027-02-23",
+    "available": true
+   },
+   {
+    "date": "2027-02-24",
+    "available": false
+   },
+   {
+    "date": "2027-02-25",
+    "available": false
+   }
+  ],
+  "needed_min": 310,
+  "available_min": 240,
+  "daily_max_min": 240,
+  "resource_id": null
+ },
+ "suggested_actions": [
+  {
+   "kind": "ask_participant",
+   "applicable": true,
+   "title": "Demanar a P003 un dia més",
+   "detail": "Un altre dia laborable entre el 22 i el 25 de febrer podria ser suficient. Després cal tornar a calcular l’agenda."
+  },
+  {
+   "kind": "refer_to_team",
+   "applicable": true,
+   "title": "Derivar el cas a l’equip investigador",
+   "detail": "Rebrà la causa i les dades d’aquesta pantalla per decidir com continuar."
+  },
+  {
+   "kind": "extraordinary_slot",
+   "applicable": false,
+   "title": "Obrir una franja extraordinària",
+   "detail": "No resoldria aquest cas: el límit és la disponibilitat de P003, no la de l’hospital."
+  }
+ ],
+ "decision": null,
+ "scenario": "E05",
+ "id": "INC-E05",
+ "type": "participant_availability",
+ "status": "no_solution",
+ "urgency": "critical",
+ "title": "P003 no té cap agenda vàlida",
+ "detail": "Ara només pot venir dimarts i divendres de 8.00 a 12.00. No s’ha canviat ni confirmat cap cita.",
+ "created_at": "2027-02-01T08:00",
+ "affected_participants": [
+  "P003"
+ ],
+ "affected_appointments": [
+  "P003-S-A01",
+  "P003-S-A03",
+  "P003-S-A02",
+  "P003-S-A05",
+  "P003-S-A04",
+  "P003-S-A06"
+ ],
+ "action": "review_cause"
+}

@@ -1,0 +1,855 @@
+/**
+ * API simulada: estat en memòria i regles de la demo. No és el motor ni el validador real.
+ * Només el coneixen els handlers de MSW. Quan hi hagi backend, aquesta carpeta sobra.
+ */
+import type {
+  AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
+  CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, MyDay, Participant,
+  ParticipantSummary, RejectRequest, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
+  Urgency, VisitForm,
+} from '@/api/contract'
+import { can, type Action, type Target } from '@/app/permissions'
+import {
+  addDays, addMinutes, dayOf, daysBetween, formatDayLong, formatDayTime, formatTimeRange, minutesBetween, startOfWeek,
+} from '@/lib/dates'
+import { formatList } from '@/lib/text'
+import agendaJson from './data/agenda.json'
+import auditJson from './data/audit.json'
+import capacityJson from './data/capacity.json'
+import incidentE05Json from './data/incident-e05.json'
+import incidentsJson from './data/incidents.json'
+import myDayJson from './data/my-day.json'
+import participantsJson from './data/participants.json'
+import sectionsJson from './data/sections.json'
+import sessionsJson from './data/sessions.json'
+import studiesJson from './data/studies.json'
+import importPreviewJson from './data/study-import-preview.json'
+
+export const CALCULATING_MS = 2000
+
+const URGENCY_ORDER: Urgency[] = ['critical', 'conflict', 'pending_validation', 'operational', 'preventive', 'info']
+
+export class MockApiError extends Error {
+  readonly status: number
+  readonly body: ApiError
+
+  constructor(status: number, code: ApiError['code'], message: string, agenda_version?: number) {
+    super(message)
+    this.status = status
+    this.body = agenda_version === undefined ? { code, message } : { code, message, agenda_version }
+  }
+}
+
+const invalid = (message: string) => new MockApiError(422, 'invalid', message)
+const notFound = (message: string) => new MockApiError(404, 'not_found', message)
+
+interface Data {
+  agenda: AgendaResponse
+  audit: AuditEntry[]
+  capacity: CapacityResponse
+  incidents: Incident[]
+  myDay: MyDay
+  participants: Participant[]
+  sections: SectionAvailability[]
+  studies: Study[]
+}
+
+// TypeScript infereix `string` on el contracte té unions: el tipus es fixa aquí, un sol cop.
+const seed = <T>(json: unknown): T => structuredClone(json) as T
+
+const initialData = (): Data => ({
+  agenda: seed(agendaJson),
+  audit: seed(auditJson),
+  capacity: seed(capacityJson),
+  incidents: seed(incidentsJson),
+  myDay: seed(myDayJson),
+  participants: seed(participantsJson),
+  sections: seed(sectionsJson),
+  studies: seed(studiesJson),
+})
+
+const sessions = seed<Session[]>(sessionsJson)
+const importPreview = seed<StudyImportPreview>(importPreviewJson)
+
+type Placement = Pick<Appointment, 'id' | 'participant_id' | 'start' | 'end' | 'resource_ids'>
+
+const overlaps = (aStart: string, aEnd: string, bStart: string, bEnd: string) => aStart < bEnd && bStart < aEnd
+const isClosed = (incident: Incident) => incident.status === 'resolved' || incident.status === 'rejected'
+const isLive = (appointment: Appointment) => appointment.status !== 'cancelled'
+const isFuture = (appointment: Appointment) => !['cancelled', 'done', 'in_progress'].includes(appointment.status)
+
+export interface MockApiOptions {
+  userId?: string | null
+  onUserChange?: (userId: string) => void
+  /** Rellotge real, només per a la durada de "calculating". */
+  clock?: () => number
+}
+
+export function createMockApi({ userId = null, onUserChange, clock = Date.now }: MockApiOptions = {}) {
+  let data = initialData()
+  let currentUserId = userId
+  let sequence = 0
+  const readyAt = new Map<string, number>()
+
+  // ---------- Sessió ----------
+
+  const baseSession = (): Session => {
+    const session = sessions.find((item) => item.user.id === currentUserId)
+    if (!session) throw new MockApiError(401, 'unauthorized', 'Cal entrar per continuar.')
+    return session
+  }
+
+  const session = (): Session => ({
+    ...structuredClone(baseSession()),
+    agenda_version: data.agenda.agenda_version,
+    open_incidents: data.incidents.filter(
+      (item) => !isClosed(item) && (item.urgency === 'critical' || item.urgency === 'pending_validation'),
+    ).length,
+  })
+
+  const now = (): ISODateTime => baseSession().now
+  const userName = () => baseSession().user.display_name
+
+  const authorize = (action: Action, target?: Target) => {
+    if (!can(baseSession().user, action, target)) {
+      throw new MockApiError(403, 'forbidden', 'El teu rol no permet aquesta acció.')
+    }
+  }
+
+  // ---------- Ajudes ----------
+
+  const log = (entry: Pick<AuditEntry, 'action' | 'title' | 'detail'> & Partial<AuditEntry>) => {
+    sequence += 1
+    data.audit.unshift({
+      id: `LOG-N${sequence}`,
+      at: now(),
+      actor: userName(),
+      actor_kind: 'person',
+      affects: [],
+      before: null,
+      after: null,
+      reason: null,
+      impact: null,
+      validation: 'not_needed',
+      incident_id: null,
+      ...entry,
+    })
+  }
+
+  const requireReason = (reason: unknown): string => {
+    if (typeof reason !== 'string' || reason.trim() === '') throw invalid('Cal escriure el motiu.')
+    return reason.trim()
+  }
+
+  const findAppointment = (id: string): Appointment => {
+    const found = data.agenda.appointments.find((item) => item.id === id)
+    if (!found) throw notFound(`No existeix la cita ${id}.`)
+    return found
+  }
+
+  const appointmentOf = (change: AppointmentChange): Appointment => {
+    const found = data.agenda.appointments.find(
+      (item) =>
+        item.participant_id === change.participant_id &&
+        item.visit_id === change.visit_id &&
+        item.activity_id === change.activity_id,
+    )
+    if (!found) throw notFound(`No existeix la cita de ${change.participant_id}.`)
+    return found
+  }
+
+  /** La mateixa cita surt a l'agenda, a la fitxa i a El meu dia: es canvia a tot arreu alhora. */
+  const updateAppointment = (id: string, change: (appointment: Appointment) => void) => {
+    const copies = [
+      ...data.agenda.appointments,
+      ...data.participants.flatMap((item) => item.appointments),
+      ...data.myDay.today,
+      ...data.myDay.upcoming,
+      ...data.myDay.circuit.map((item) => item.appointment),
+    ]
+    for (const copy of copies) if (copy.id === id) change(copy)
+  }
+
+  /** Recalcula el que depèn de les cites. Els participants sense cites a les dades no es toquen. */
+  const refreshParticipants = () => {
+    const demoStart = sessions[0]!.now
+    for (const participant of data.participants) {
+      if (participant.appointments.length === 0) continue
+      const next = participant.appointments
+        .filter((item) => isFuture(item) && item.start > demoStart)
+        .sort((a, b) => a.start.localeCompare(b.start))[0]
+      participant.next_appointment = next ? { start: next.start, activity_id: next.activity_id } : null
+      participant.situation = participant.appointments.some((item) => item.conflict)
+        ? 'affected'
+        : participant.appointments.some((item) => item.change_requested)
+          ? 'change_requested'
+          : 'ok'
+    }
+  }
+
+  /** Porta el forat de capacitat a la setmana nova si la cita canvia de setmana. */
+  const moveCapacity = (appointment: Appointment, toStart: ISODateTime) => {
+    for (const resource of data.capacity.resources) {
+      if (!appointment.resource_ids.includes(resource.resource_id)) continue
+      const from = resource.weeks.find((week) => week.week_start === startOfWeek(appointment.start))
+      const to = resource.weeks.find((week) => week.week_start === startOfWeek(toStart))
+      if (!from || !to || from === to) continue
+      const index = from.used.findIndex(
+        (item) => item.participant_id === appointment.participant_id && item.activity_id === appointment.activity_id,
+      )
+      if (index >= 0) to.used.push(...from.used.splice(index, 1))
+    }
+  }
+
+  const place = (id: string, start: ISODateTime, end: ISODateTime, resourceIds: string[]) => {
+    const current = findAppointment(id)
+    const shift = daysBetween(current.start, start)
+    // La reserva oficial de la cita (que inclou el marge) queda lliure.
+    for (const slot of data.agenda.slots) {
+      if (
+        slot.status === 'RESERVED' &&
+        current.resource_ids.includes(slot.resource_id) &&
+        overlaps(slot.start, slot.end, current.start, current.end)
+      ) {
+        slot.status = 'FREE'
+      }
+    }
+    moveCapacity(current, start)
+    updateAppointment(id, (appointment) => {
+      appointment.start = start
+      appointment.end = end
+      appointment.resource_ids = [...resourceIds]
+      appointment.conflict = null
+      const expected = appointment.result.expected_at
+      if (expected) appointment.result.expected_at = `${addDays(dayOf(expected), shift)}${expected.slice(10)}`
+    })
+  }
+
+  /**
+   * Comprovació simulada: franges lliures, bloquejos, solapaments i marge de 10 minuts.
+   * `moving` són les cites que es mouen alhora i, per tant, deixen lliure el seu lloc.
+   */
+  const placementProblems = (placement: Placement, moving: ReadonlySet<string>) => {
+    const margin = data.agenda.margin_after_min
+    const busyUntil = addMinutes(placement.end, margin)
+    const others = data.agenda.appointments.filter((item) => isLive(item) && !moving.has(item.id))
+    const messages: string[] = []
+    const affected = new Set<string>()
+
+    for (const resourceId of placement.resource_ids) {
+      const resource = data.agenda.resources.find((item) => item.id === resourceId)
+      if (!resource) throw invalid(`No existeix el recurs ${resourceId}.`)
+
+      // Una franja reservada compta com a lliure: si la té una altra cita, ja ho diu el solapament.
+      const slots = data.agenda.slots
+        .filter((slot) => slot.resource_id === resourceId && slot.status !== 'BUSY')
+        .sort((a, b) => a.start.localeCompare(b.start))
+      let covered = placement.start
+      for (const slot of slots) {
+        if (slot.start <= covered && slot.end > covered) covered = slot.end
+      }
+      const blocked = data.agenda.blocks.some(
+        (block) => block.resource_id === resourceId && overlaps(placement.start, busyUntil, block.start, block.end),
+      )
+      if (blocked || covered < busyUntil) messages.push(`${resource.name} no està disponible a l’hora prevista.`)
+
+      for (const other of others) {
+        if (!other.resource_ids.includes(resourceId)) continue
+        if (overlaps(placement.start, busyUntil, other.start, addMinutes(other.end, margin))) {
+          const when = formatTimeRange(other.start, other.end)
+          messages.push(`${resource.name} ja té una cita de ${other.participant_id}, de ${when}.`)
+          affected.add(other.participant_id)
+        }
+      }
+    }
+    for (const other of others) {
+      if (
+        other.participant_id === placement.participant_id &&
+        overlaps(placement.start, placement.end, other.start, other.end)
+      ) {
+        messages.push(`${placement.participant_id} ja té una altra cita de ${formatTimeRange(other.start, other.end)}.`)
+      }
+    }
+    return { messages, affected }
+  }
+
+  const fitsInAgenda = (alternative: Alternative): boolean => {
+    const moves = alternative.changes.map((change): Placement => ({ ...appointmentOf(change), ...change.after }))
+    const moving = new Set(moves.map((move) => move.id))
+    return moves.every((move) => placementProblems(move, moving).messages.length === 0)
+  }
+
+  // ---------- Imprevistos ----------
+
+  /**
+   * No hi ha motor: es recuperen les alternatives de les dades i es treuen les que ja no
+   * hi caben amb l'agenda actual, perquè mai se n'ofereixi una d'impossible.
+   */
+  const finishCalculation = (incident: Incident) => {
+    const original = seed<Incident[]>(incidentsJson).find((item) => item.id === incident.id)
+    const candidates = original?.alternatives ?? []
+    incident.base_agenda_version = data.agenda.agenda_version
+    incident.alternatives = candidates
+      .map((alternative) => ({
+        ...alternative,
+        changes: alternative.changes.map((change) => {
+          const { start, end, resource_ids } = appointmentOf(change)
+          return { ...change, before: { start, end, resource_ids: [...resource_ids] } }
+        }),
+      }))
+      .filter(fitsInAgenda)
+    const lostAll = candidates.length > 0 && incident.alternatives.length === 0
+    incident.status = incident.cause || lostAll ? 'no_solution' : 'pending_decision'
+  }
+
+  const findIncident = (id: string): Incident => {
+    const incident = data.incidents.find((item) => item.id === id)
+    if (!incident) throw notFound(`No existeix l’imprevist ${id}.`)
+    const ready = readyAt.get(id)
+    if (incident.status === 'calculating' && ready !== undefined && clock() >= ready) {
+      readyAt.delete(id)
+      finishCalculation(incident)
+    }
+    return incident
+  }
+
+  const assertOpen = (incident: Incident) => {
+    if (!isClosed(incident)) return
+    const who = incident.decision ? ` per ${incident.decision.by}` : ''
+    throw new MockApiError(409, 'already_decided', `Aquest imprevist ja està decidit${who}.`)
+  }
+
+  const incidentSummary = (incident: Incident): IncidentSummary => ({
+    id: incident.id,
+    type: incident.type,
+    status: incident.status,
+    urgency: incident.urgency,
+    title: incident.title,
+    detail: incident.detail,
+    created_at: incident.created_at,
+    scenario: incident.scenario,
+    affected_participants: incident.affected_participants,
+    affected_appointments: incident.affected_appointments,
+    action: incident.action,
+  })
+
+  const incidents = (): IncidentSummary[] => {
+    authorize('view:incidents')
+    return structuredClone(
+      data.incidents
+        .map((item) => findIncident(item.id))
+        .filter((item) => !isClosed(item))
+        .sort(
+          (a, b) =>
+            URGENCY_ORDER.indexOf(a.urgency) - URGENCY_ORDER.indexOf(b.urgency) ||
+            b.created_at.localeCompare(a.created_at),
+        )
+        .map(incidentSummary),
+    )
+  }
+
+  const incident = (id: string): Incident => {
+    authorize('view:incidents')
+    return structuredClone(findIncident(id))
+  }
+
+  const approve = (id: string, body: DecisionRequest): Incident => {
+    authorize('incident:decide')
+    const target = findIncident(id)
+    assertOpen(target)
+    const reason = requireReason(body.reason)
+    if (target.status === 'calculating') throw invalid('Encara s’estan calculant les alternatives.')
+
+    const version = data.agenda.agenda_version
+    if (target.status === 'expired' || body.agenda_version !== version || target.base_agenda_version !== version) {
+      target.status = 'expired'
+      throw new MockApiError(
+        409,
+        'agenda_changed',
+        'L’agenda ha canviat des que es van calcular les alternatives.',
+        version,
+      )
+    }
+    const alternative = target.alternatives.find((item) => item.id === body.alternative_id)
+    if (!alternative) throw invalid('Cal triar una de les alternatives.')
+
+    for (const change of alternative.changes) {
+      place(appointmentOf(change).id, change.after.start, change.after.end, change.after.resource_ids)
+    }
+    data.agenda.agenda_version += 1
+    target.status = 'resolved'
+    target.decision = { by: userName(), at: now(), alternative_id: alternative.id, reason }
+    refreshParticipants()
+
+    const participants = alternative.changes.map((change) => change.participant_id)
+    const describe = (moment: 'before' | 'after') =>
+      alternative.changes.map((change) => `${change.participant_id}: ${formatDayTime(change[moment].start)}`).join('\n')
+    log({
+      action: 'alternative_approved',
+      title: `Alternativa aprovada: ${target.title}`,
+      detail: alternative.summary,
+      affects: participants,
+      before: describe('before'),
+      after: describe('after'),
+      reason,
+      impact: `${alternative.changes.length} cites mogudes: ${formatList(participants)}.`,
+      validation: 'approved',
+      incident_id: target.id,
+    })
+    return structuredClone(target)
+  }
+
+  const reject = (id: string, body: RejectRequest): Incident => {
+    authorize('incident:decide')
+    const target = findIncident(id)
+    assertOpen(target)
+    const reason = requireReason(body.reason)
+    target.status = 'rejected'
+    target.decision = { by: userName(), at: now(), alternative_id: null, reason }
+    log({
+      action: 'alternatives_rejected',
+      title: `Proposta rebutjada: ${target.title}`,
+      detail: 'L’agenda no ha canviat',
+      affects: [...target.affected_participants],
+      reason,
+      validation: 'rejected',
+      incident_id: target.id,
+    })
+    return structuredClone(target)
+  }
+
+  const recalculate = (id: string): Incident => {
+    authorize('incident:decide')
+    const target = findIncident(id)
+    assertOpen(target)
+    target.status = 'calculating'
+    readyAt.set(id, clock() + CALCULATING_MS)
+    return structuredClone(target)
+  }
+
+  const remind = (id: string): IncidentSummary => {
+    authorize('incident:remind')
+    const target = findIncident(id)
+    assertOpen(target)
+    if (target.action !== 'send_reminder') throw invalid('Aquest imprevist no admet recordatoris.')
+    log({ action: 'reminder_sent', title: 'Recordatori enviat', detail: target.title, incident_id: target.id })
+    return structuredClone(incidentSummary(target))
+  }
+
+  // ---------- Agenda ----------
+
+  const agenda = (query: { from?: string; to?: string; study_id?: string } = {}): AgendaResponse => {
+    authorize('view:agenda')
+    const from = query.from ?? data.agenda.from
+    const to = query.to ?? data.agenda.to
+    const inRange = (item: { start: string; end: string }) => dayOf(item.start) <= to && dayOf(item.end) >= from
+    return structuredClone({
+      ...data.agenda,
+      from,
+      to,
+      slots: data.agenda.slots.filter(inRange),
+      blocks: data.agenda.blocks.filter(inRange),
+      appointments: data.agenda.appointments.filter(
+        (item) => inRange(item) && (!query.study_id || item.study_id === query.study_id),
+      ),
+    })
+  }
+
+  const checkMove = (body: MoveRequest): MoveCheck => {
+    authorize('appointment:move')
+    const version = data.agenda.agenda_version
+    if (body.agenda_version !== version) {
+      throw new MockApiError(409, 'agenda_changed', 'L’agenda ha canviat mentre preparaves el moviment.', version)
+    }
+    const appointment = findAppointment(body.appointment_id)
+    if (!isFuture(appointment)) throw invalid('Aquesta cita ja ha començat o està tancada i no es pot moure.')
+    if (!body.resource_ids?.length) throw invalid('Cal indicar almenys un recurs.')
+    const end = addMinutes(body.start, minutesBetween(appointment.start, appointment.end))
+    const { messages, affected } = placementProblems(
+      { ...appointment, start: body.start, end, resource_ids: body.resource_ids },
+      new Set([appointment.id]),
+    )
+    const checks: RuleCheck[] =
+      messages.length === 0
+        ? [{ rule: 'R07', ok: true, message: null }]
+        : messages.map((message) => ({ rule: 'R07', ok: false, message }))
+    return {
+      allowed: messages.length === 0,
+      checks,
+      affected_participants: [...new Set([appointment.participant_id, ...affected])],
+    }
+  }
+
+  const move = (body: MoveRequest & { reason: string }): AgendaResponse => {
+    const check = checkMove(body)
+    const reason = requireReason(body.reason)
+    if (!check.allowed) throw invalid(check.checks[0]?.message ?? 'La cita no hi cap.')
+    const before = structuredClone(findAppointment(body.appointment_id))
+    const end = addMinutes(body.start, minutesBetween(before.start, before.end))
+    place(before.id, body.start, end, body.resource_ids)
+    data.agenda.agenda_version += 1
+    refreshParticipants()
+    const describe = (start: ISODateTime, until: ISODateTime) =>
+      `${formatDayLong(start)}, de ${formatTimeRange(start, until)}`
+    log({
+      action: 'appointment_moved',
+      title: `Cita de ${before.participant_id} moguda a mà`,
+      detail: `Ara és ${describe(body.start, end)}`,
+      affects: [before.participant_id],
+      before: describe(before.start, before.end),
+      after: describe(body.start, end),
+      reason,
+      validation: 'approved',
+      incident_id: before.conflict?.incident_id ?? null,
+    })
+    return agenda()
+  }
+
+  // ---------- Participants ----------
+
+  const participantSummary = (participant: Participant): ParticipantSummary => ({
+    id: participant.id,
+    study_id: participant.study_id,
+    protocol_version: participant.protocol_version,
+    phase: participant.phase,
+    progress: participant.progress,
+    next_appointment: participant.next_appointment,
+    situation: participant.situation,
+    reviewed: participant.reviewed,
+  })
+
+  const findParticipant = (id: string): Participant => {
+    const found = data.participants.find((item) => item.id === id)
+    if (!found) throw notFound(`No existeix el participant ${id}.`)
+    return found
+  }
+
+  const participants = (query: { study_id?: string; phase?: string } = {}): ParticipantSummary[] => {
+    authorize('view:participants')
+    return structuredClone(
+      data.participants
+        .filter((item) => !query.study_id || item.study_id === query.study_id)
+        .filter((item) => !query.phase || item.phase === query.phase)
+        .map(participantSummary),
+    )
+  }
+
+  const participant = (id: string): Participant => {
+    authorize('view:participants')
+    return structuredClone(findParticipant(id))
+  }
+
+  const reviewParticipant = (id: string): ParticipantSummary => {
+    authorize('participant:review')
+    const target = findParticipant(id)
+    target.reviewed = { by: userName(), at: now() }
+    log({ action: 'participant_reviewed', title: 'Participant revisat', detail: 'Sense canvis', affects: [id] })
+    return structuredClone(participantSummary(target))
+  }
+
+  // ---------- Capacitat i disponibilitat ----------
+
+  const capacity = (query: { from?: string; weeks?: number } = {}): CapacityResponse => {
+    authorize('view:capacity')
+    const firstWeek = query.from ? startOfWeek(query.from) : ''
+    return structuredClone({
+      ...data.capacity,
+      resources: data.capacity.resources.map((resource) => ({
+        ...resource,
+        weeks: resource.weeks.filter((week) => week.week_start >= firstWeek).slice(0, query.weeks),
+      })),
+    })
+  }
+
+  const availabilitySections = (): SectionAvailability[] => {
+    authorize('view:capacity')
+    const { user } = baseSession()
+    return data.sections.map((section) => ({
+      ...section,
+      can_edit: can(user, 'availability:edit', { group: section.group }),
+    }))
+  }
+
+  const checkBlock = (body: BlockRequest) => {
+    const resource = data.agenda.resources.find((item) => item.id === body.resource_id)
+    if (!resource) throw notFound(`No existeix el recurs ${body.resource_id}.`)
+    authorize('availability:edit', { group: resource.group })
+    if (!(body.start < body.end)) throw invalid('L’hora final ha de ser posterior a la inicial.')
+    const affected = data.agenda.appointments.filter(
+      (item) =>
+        isFuture(item) &&
+        item.resource_ids.includes(resource.id) &&
+        overlaps(body.start, body.end, item.start, item.end),
+    )
+    return { resource, affected }
+  }
+
+  const previewBlock = (body: BlockRequest): BlockPreview => ({ affected: structuredClone(checkBlock(body).affected) })
+
+  /** Tancar una franja no mou cap cita: si n'hi ha d'afectades, obre un imprevist. */
+  const createBlock = (body: BlockRequest): Block => {
+    const { resource, affected } = checkBlock(body)
+    const reason = requireReason(body.reason)
+    sequence += 1
+    const when = `${formatDayLong(body.start)}, de ${formatTimeRange(body.start, body.end)}`
+    const people = [...new Set(affected.map((item) => item.participant_id))]
+    const incidentId = affected.length > 0 ? `INC-N${sequence}` : null
+    const block: Block = {
+      id: `BLK-N${sequence}`,
+      resource_id: resource.id,
+      start: body.start,
+      end: body.end,
+      reason,
+      incident_id: incidentId,
+    }
+    data.agenda.blocks.push(block)
+    data.agenda.agenda_version += 1
+
+    if (incidentId) {
+      for (const { id } of affected) {
+        updateAppointment(id, (appointment) => {
+          appointment.conflict = {
+            rule: 'R07',
+            message: `${resource.name} no està disponible a l’hora prevista.`,
+            incident_id: incidentId,
+          }
+        })
+      }
+      data.incidents.push({
+        id: incidentId,
+        type: 'resource_block',
+        status: 'pending_decision',
+        urgency: 'critical',
+        title: `${resource.name}: franja tancada ${when}`,
+        detail: `Participants afectats: ${formatList(people)}. La demo no pot calcular alternatives per a aquest cas.`,
+        created_at: now(),
+        scenario: null,
+        affected_participants: people,
+        affected_appointments: affected.map((item) => item.id),
+        action: 'find_options',
+        base_agenda_version: data.agenda.agenda_version,
+        alternatives: [],
+        cause: null,
+        suggested_actions: [],
+        decision: null,
+      })
+      refreshParticipants()
+    }
+    const section = data.sections.find((item) => item.group === resource.group)
+    if (section) section.updated_at = now()
+    log({
+      action: 'resource_blocked',
+      title: `${resource.name}: franja tancada ${when}`,
+      detail: `Motiu: ${reason}`,
+      affects: affected.map((item) => item.id),
+      reason,
+      impact: affected.length > 0 ? `Cites en conflicte de ${formatList(people)}.` : 'Cap cita afectada.',
+      validation: affected.length > 0 ? 'pending' : 'not_needed',
+      incident_id: incidentId,
+    })
+    return structuredClone(block)
+  }
+
+  // ---------- El meu dia ----------
+
+  const myDay = (date?: string): MyDay => {
+    authorize('view:my_day')
+    const day = date ?? dayOf(now())
+    if (day === data.myDay.date) return structuredClone(data.myDay)
+    const resourceId = baseSession().user.resource_id ?? data.myDay.resource_id
+    const mine = data.agenda.appointments.filter((item) => isLive(item) && item.resource_ids.includes(resourceId))
+    return structuredClone({
+      date: day,
+      resource_id: resourceId,
+      today: mine.filter((item) => dayOf(item.start) === day),
+      upcoming: mine.filter((item) => dayOf(item.start) === addDays(day, 1)),
+      circuit: [],
+      form: null,
+    })
+  }
+
+  const findForm = (id: string): VisitForm => {
+    authorize('visit:validate')
+    const form = data.myDay.form
+    if (!form || form.id !== id) throw notFound(`No existeix la plantilla ${id}.`)
+    if (form.status === 'validated') throw new MockApiError(409, 'already_decided', 'Aquesta visita ja està validada.')
+    return form
+  }
+
+  const missingIn = (form: VisitForm): string[] => [
+    ...form.fields
+      .filter((field) => field.kind === 'text' && field.required && !form.values[field.id]?.trim())
+      .map((field) => field.id),
+    ...form.adverse_events
+      .filter((event) => event.previous_status === 'active' && event.current_status === null)
+      .map((event) => event.record_id),
+  ]
+
+  const saveForm = (id: string, body: Partial<VisitForm>): VisitForm => {
+    const form = findForm(id)
+    // Només el contingut: ni l'estat ni `missing` els decideix la web.
+    if (body.values) form.values = { ...form.values, ...body.values }
+    if (body.adverse_events) form.adverse_events = body.adverse_events
+    if (body.medication) form.medication = body.medication
+    form.saved_at = now()
+    form.missing = missingIn(form)
+    return structuredClone(form)
+  }
+
+  const validateForm = (id: string): VisitForm => {
+    const form = findForm(id)
+    if (form.missing.length > 0) throw invalid(`Falta revisar: ${formatList(form.missing)}.`)
+    form.status = 'validated'
+    updateAppointment(form.appointment_id, (appointment) => {
+      appointment.status = 'done'
+      appointment.validated = { by: userName(), at: now() }
+    })
+    log({
+      action: 'activity_validated',
+      title: 'Visita validada',
+      detail: `Plantilla de ${form.participant_id}`,
+      affects: [form.participant_id],
+      validation: 'approved',
+    })
+    return structuredClone(form)
+  }
+
+  // ---------- Estudis ----------
+
+  const studySummary = (study: Study): StudySummary => ({
+    id: study.id,
+    name: study.name,
+    version: study.version,
+    status: study.status,
+    participants: study.participants,
+    period: study.period,
+    example: study.example,
+  })
+
+  const studies = (): StudySummary[] => {
+    baseSession()
+    return structuredClone(data.studies.map(studySummary))
+  }
+
+  const study = (id: string): Study => {
+    baseSession()
+    const found = data.studies.find((item) => item.id === id)
+    if (!found) throw notFound(`No existeix l’estudi ${id}.`)
+    return structuredClone(found)
+  }
+
+  const importStudy = (body: unknown): StudyImportPreview => {
+    authorize('study:import')
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+      throw invalid('El fitxer no té el format d’un estudi.')
+    }
+    return structuredClone(importPreview)
+  }
+
+  const activateStudy = (importId: string, body: { start: string }): StudySummary => {
+    authorize('study:import')
+    if (importId !== importPreview.import_id) throw notFound(`No existeix la importació ${importId}.`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.start ?? '')) throw invalid('Cal indicar la data d’inici.')
+    let target = data.studies.find((item) => item.id === importPreview.study.id)
+    if (target?.status === 'active') throw new MockApiError(409, 'already_decided', 'Aquest estudi ja està actiu.')
+    if (!target) {
+      target = structuredClone(importPreview.study)
+      data.studies.push(target)
+    }
+    const lastDay = Math.max(...target.visits.map((visit) => visit.day_max))
+    target.status = 'active'
+    target.period = { from: body.start, to: addDays(body.start, lastDay) }
+    log({
+      action: 'study_activated',
+      title: `Estudi ${target.name} activat`,
+      detail: `Versió ${target.version}, amb inici ${formatDayLong(body.start)}`,
+      affects: [target.id],
+      validation: 'approved',
+    })
+    return structuredClone(studySummary(target))
+  }
+
+  // ---------- Registre ----------
+
+  const audit = (
+    query: { from?: string; study_id?: string; participant_id?: string; actor?: string } = {},
+  ): AuditEntry[] => {
+    authorize('view:audit')
+    const participantOf = new Map(data.agenda.appointments.map((item) => [item.id, item.participant_id]))
+    const studyOf = new Map(data.participants.map((item) => [item.id, item.study_id]))
+    const subjects = (entry: AuditEntry) => entry.affects.map((id) => participantOf.get(id) ?? id)
+    return structuredClone(
+      data.audit
+        .filter((entry) => !query.from || dayOf(entry.at) >= query.from)
+        .filter((entry) => !query.actor || entry.actor === query.actor)
+        .filter((entry) => !query.participant_id || subjects(entry).includes(query.participant_id))
+        .filter((entry) => !query.study_id || subjects(entry).some((id) => (studyOf.get(id) ?? id) === query.study_id))
+        // sort és estable: a la mateixa hora, primer la darrera entrada.
+        .sort((a, b) => b.at.localeCompare(a.at)),
+    )
+  }
+
+  // ---------- Demo ----------
+
+  const runScenario = (id: string): Incident => {
+    baseSession()
+    const open = (target: Incident): Incident => {
+      target.base_agenda_version = data.agenda.agenda_version
+      readyAt.delete(target.id)
+      data.incidents = [...data.incidents.filter((item) => item.id !== target.id), target]
+      refreshParticipants()
+      return structuredClone(target)
+    }
+
+    if (id === 'E05') return open(seed<Incident>(incidentE05Json))
+
+    if (id === 'E01') {
+      const original = initialData()
+      const target = original.incidents.find((item) => item.scenario === 'E01')!
+      let changed = false
+      for (const appointmentId of target.affected_appointments) {
+        const initial = original.agenda.appointments.find((item) => item.id === appointmentId)!
+        const current = findAppointment(appointmentId)
+        if (current.start === initial.start && current.conflict?.incident_id === target.id) continue
+        changed = true
+        moveCapacity(current, initial.start)
+        updateAppointment(appointmentId, (appointment) => Object.assign(appointment, structuredClone(initial)))
+      }
+      if (changed) data.agenda.agenda_version += 1
+      return open(target)
+    }
+
+    throw invalid(`Encara no hi ha dades per simular ${id}. De moment només es poden simular E01 i E05.`)
+  }
+
+  const login = (id: string): Session => {
+    if (!sessions.some((item) => item.user.id === id)) {
+      throw new MockApiError(401, 'unauthorized', 'Aquest usuari no existeix a la demo.')
+    }
+    currentUserId = id
+    onUserChange?.(id)
+    return session()
+  }
+
+  const reset = (): Session => {
+    baseSession()
+    data = initialData()
+    readyAt.clear()
+    sequence = 0
+    return session()
+  }
+
+  return {
+    login, session,
+    incidents, incident, approve, reject, recalculate, remind,
+    agenda, checkMove, move,
+    participants, participant, reviewParticipant,
+    capacity, availabilitySections, previewBlock, createBlock,
+    myDay, saveForm, validateForm,
+    studies, study, importStudy, activateStudy,
+    audit,
+    runScenario, reset,
+  }
+}
+
+export type MockApi = ReturnType<typeof createMockApi>

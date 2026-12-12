@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+import {
+  addDays, addMinutes, daysBetween, formatDayFull, formatDayLong, formatDayMonth, formatDayMonthShort,
+  formatDayShort, formatDayTime, formatTime, formatTimeRange, isoWeekday, minutesBetween, startOfWeek,
+} from './dates'
+
+describe('format de dates', () => {
+  it('escriu les hores amb punt i sense zero inicial', () => {
+    expect(formatTime('2027-02-02T09:00')).toBe('9.00')
+    expect(formatTime('2027-02-02T13:05')).toBe('13.05')
+    expect(formatTimeRange('2027-02-02T09:00', '2027-02-02T09:50')).toBe('9.00 a 9.50')
+  })
+
+  it('escriu els dies curts, llargs i complets', () => {
+    expect(formatDayShort('2027-02-02')).toBe('Dt. 2')
+    expect(formatDayTime('2027-02-02T09:00')).toBe('Dt. 2, 9.00')
+    expect(formatDayLong('2027-02-02')).toBe('dimarts 2 de febrer')
+    expect(formatDayFull('2027-02-01T12:10')).toBe('dilluns 1 de febrer de 2027')
+    expect(formatDayMonthShort('2027-02-01')).toBe('1 febr.')
+    expect(formatDayMonthShort('2027-03-01')).toBe('1 març')
+  })
+
+  it('apostrofa els mesos que comencen per vocal', () => {
+    expect(formatDayMonth('2027-04-01')).toBe('1 d’abril')
+    expect(formatDayMonth('2027-08-03')).toBe('3 d’agost')
+    expect(formatDayMonth('2027-10-03')).toBe('3 d’octubre')
+  })
+
+  it('rebutja textos que no són dates', () => {
+    expect(() => formatTime('demà')).toThrow(RangeError)
+  })
+})
+
+describe('càlcul de dates', () => {
+  it('suma dies i minuts travessant mesos i canvis d’hora', () => {
+    expect(addDays('2027-02-28', 1)).toBe('2027-03-01')
+    expect(addMinutes('2027-02-02T23:50', 20)).toBe('2027-02-03T00:10')
+    // El 28 de març de 2027 canvia l'hora a Madrid
+    expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2)
+    expect(addMinutes('2027-03-28T01:30', 60)).toBe('2027-03-28T02:30')
+  })
+
+  it('calcula durades, dia i inici de la setmana', () => {
+    expect(minutesBetween('2027-02-02T09:00', '2027-02-02T09:50')).toBe(50)
+    expect(isoWeekday('2027-02-07')).toBe(7)
+    expect(startOfWeek('2027-02-07')).toBe('2027-02-01')
+    expect(startOfWeek('2027-02-01T12:10')).toBe('2027-02-01')
+  })
+})

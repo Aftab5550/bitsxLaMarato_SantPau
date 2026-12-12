@@ -1,0 +1,8848 @@
+{
+ "agenda_version": 1,
+ "from": "2027-01-31",
+ "to": "2027-07-31",
+ "resources": [
+  {
+   "id": "NEU01",
+   "group": "NEU",
+   "name": "Neurologia 1",
+   "building": "A",
+   "kind": "staff"
+  },
+  {
+   "id": "NEU02",
+   "group": "NEU",
+   "name": "Neurologia 2",
+   "building": "A",
+   "kind": "staff"
+  },
+  {
+   "id": "NPS01",
+   "group": "NPS",
+   "name": "Neuropsicologia 1",
+   "building": "A",
+   "kind": "staff"
+  },
+  {
+   "id": "NPS02",
+   "group": "NPS",
+   "name": "Neuropsicologia 2",
+   "building": "A",
+   "kind": "staff"
+  },
+  {
+   "id": "INF01",
+   "group": "ENF",
+   "name": "Infermeria 1",
+   "building": "A",
+   "kind": "staff"
+  },
+  {
+   "id": "INF02",
+   "group": "ENF",
+   "name": "Infermeria 2",
+   "building": "A",
+   "kind": "staff"
+  },
+  {
+   "id": "PET01",
+   "group": "PET",
+   "name": "PET 1",
+   "building": "B",
+   "kind": "equipment"
+  },
+  {
+   "id": "RM01",
+   "group": "RM",
+   "name": "RM 1",
+   "building": "B",
+   "kind": "equipment"
+  },
+  {
+   "id": "CON01",
+   "group": "CONS",
+   "name": "Consulta 1",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "CON02",
+   "group": "CONS",
+   "name": "Consulta 2",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "NPSALA01",
+   "group": "SALA_NPS",
+   "name": "Sala neuropsicologia 1",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "NPSALA02",
+   "group": "SALA_NPS",
+   "name": "Sala neuropsicologia 2",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "BOX01",
+   "group": "BOX",
+   "name": "Box infermeria 1",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "BOX02",
+   "group": "BOX",
+   "name": "Box infermeria 2",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "CAD01",
+   "group": "CADIRA",
+   "name": "Cadira infusió 1",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "CAD02",
+   "group": "CADIRA",
+   "name": "Cadira infusió 2",
+   "building": "A",
+   "kind": "space"
+  },
+  {
+   "id": "PET_SALA",
+   "group": "SALA_PET",
+   "name": "Sala PET",
+   "building": "B",
+   "kind": "space"
+  },
+  {
+   "id": "RM_SALA",
+   "group": "SALA_RM",
+   "name": "Sala RM",
+   "building": "B",
+   "kind": "space"
+  }
+ ],
+ "slots": [
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T09:40",
+   "status": "RESERVED"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-01T09:40",
+   "end": "2027-02-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-01T10:00",
+   "end": "2027-02-01T11:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-01T11:30",
+   "end": "2027-02-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-01T08:30",
+   "end": "2027-02-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-01T12:30",
+   "end": "2027-02-01T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-01T13:30",
+   "end": "2027-02-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T09:40",
+   "status": "RESERVED"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-01T09:40",
+   "end": "2027-02-01T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-01T14:30",
+   "end": "2027-02-01T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-01T15:30",
+   "end": "2027-02-01T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-01T13:30",
+   "end": "2027-02-01T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-01T14:30",
+   "end": "2027-02-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-01T13:30",
+   "end": "2027-02-01T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-01T14:30",
+   "end": "2027-02-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-01T13:30",
+   "end": "2027-02-01T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-01T10:30",
+   "end": "2027-02-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-01T08:00",
+   "end": "2027-02-01T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-02T12:30",
+   "end": "2027-02-02T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-02T13:00",
+   "end": "2027-02-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-02T09:30",
+   "end": "2027-02-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T11:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-02T11:30",
+   "end": "2027-02-02T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-02T09:30",
+   "end": "2027-02-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T10:00",
+   "status": "RESERVED"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-02T10:00",
+   "end": "2027-02-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-02T14:30",
+   "end": "2027-02-02T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-02T15:00",
+   "end": "2027-02-02T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-02T10:30",
+   "end": "2027-02-02T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-02T08:30",
+   "end": "2027-02-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-02T13:30",
+   "end": "2027-02-02T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-02T13:30",
+   "end": "2027-02-02T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-02T14:30",
+   "end": "2027-02-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-02T09:30",
+   "end": "2027-02-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T10:00",
+   "status": "RESERVED"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-02T10:00",
+   "end": "2027-02-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-03T09:00",
+   "end": "2027-02-03T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-03T10:30",
+   "end": "2027-02-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-03T09:00",
+   "end": "2027-02-03T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-03T10:30",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-03T09:00",
+   "end": "2027-02-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-03T09:00",
+   "end": "2027-02-03T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-03T10:30",
+   "end": "2027-02-03T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-03T09:00",
+   "end": "2027-02-03T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-03T09:30",
+   "end": "2027-02-03T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-03T14:30",
+   "end": "2027-02-03T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-03T15:30",
+   "end": "2027-02-03T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-03T08:30",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-03T09:00",
+   "end": "2027-02-03T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-03T10:00",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-04T09:00",
+   "end": "2027-02-04T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-04T10:00",
+   "end": "2027-02-04T11:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-04T11:00",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-04T12:30",
+   "end": "2027-02-04T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-04T13:30",
+   "end": "2027-02-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-04T09:00",
+   "end": "2027-02-04T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-04T09:30",
+   "end": "2027-02-04T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-04T14:30",
+   "end": "2027-02-04T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-04T13:30",
+   "end": "2027-02-04T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-04T14:00",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-04T09:30",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-04T09:30",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-04T09:00",
+   "end": "2027-02-04T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-04T10:00",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-05T09:00",
+   "end": "2027-02-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-05T09:00",
+   "end": "2027-02-05T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-05T12:30",
+   "end": "2027-02-05T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-05T13:30",
+   "end": "2027-02-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-05T12:30",
+   "end": "2027-02-05T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-05T13:30",
+   "end": "2027-02-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-05T09:30",
+   "end": "2027-02-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-05T09:00",
+   "end": "2027-02-05T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-05T09:30",
+   "end": "2027-02-05T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-05T14:30",
+   "end": "2027-02-05T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-05T08:30",
+   "end": "2027-02-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-05T08:30",
+   "end": "2027-02-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-05T09:00",
+   "end": "2027-02-05T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-05T10:00",
+   "end": "2027-02-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-05T13:30",
+   "end": "2027-02-05T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-08T09:00",
+   "end": "2027-02-08T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-08T10:00",
+   "end": "2027-02-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-08T09:00",
+   "end": "2027-02-08T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-08T10:30",
+   "end": "2027-02-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-08T09:00",
+   "end": "2027-02-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-08T08:30",
+   "end": "2027-02-08T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-08T09:00",
+   "end": "2027-02-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-08T13:30",
+   "end": "2027-02-08T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-08T09:00",
+   "end": "2027-02-08T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-08T09:30",
+   "end": "2027-02-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-08T09:30",
+   "end": "2027-02-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-08T08:00",
+   "end": "2027-02-08T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-08T09:00",
+   "end": "2027-02-08T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-08T10:00",
+   "end": "2027-02-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-09T09:30",
+   "end": "2027-02-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-09T09:00",
+   "end": "2027-02-09T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-09T12:30",
+   "end": "2027-02-09T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-09T13:00",
+   "end": "2027-02-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-09T09:00",
+   "end": "2027-02-09T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-09T10:30",
+   "end": "2027-02-09T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-09T09:30",
+   "end": "2027-02-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-09T12:00",
+   "end": "2027-02-09T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-09T14:30",
+   "end": "2027-02-09T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-09T15:30",
+   "end": "2027-02-09T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-09T13:30",
+   "end": "2027-02-09T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-09T14:30",
+   "end": "2027-02-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-09T13:30",
+   "end": "2027-02-09T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-09T14:00",
+   "end": "2027-02-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-09T09:00",
+   "end": "2027-02-09T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-09T10:00",
+   "end": "2027-02-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-09T09:30",
+   "end": "2027-02-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-09T08:00",
+   "end": "2027-02-09T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-09T12:00",
+   "end": "2027-02-09T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-10T12:30",
+   "end": "2027-02-10T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-10T13:30",
+   "end": "2027-02-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-10T10:00",
+   "end": "2027-02-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-10T12:30",
+   "end": "2027-02-10T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-10T13:30",
+   "end": "2027-02-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-10T10:00",
+   "end": "2027-02-10T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-10T10:00",
+   "end": "2027-02-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-10T12:00",
+   "end": "2027-02-10T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-10T14:30",
+   "end": "2027-02-10T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-10T15:00",
+   "end": "2027-02-10T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-10T10:30",
+   "end": "2027-02-10T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-10T09:00",
+   "end": "2027-02-10T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-10T09:30",
+   "end": "2027-02-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-10T08:30",
+   "end": "2027-02-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-10T09:30",
+   "end": "2027-02-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-10T13:30",
+   "end": "2027-02-10T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-10T08:00",
+   "end": "2027-02-10T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-10T12:00",
+   "end": "2027-02-10T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-11T09:00",
+   "end": "2027-02-11T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-11T09:30",
+   "end": "2027-02-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-11T09:00",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-11T09:00",
+   "end": "2027-02-11T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-11T10:30",
+   "end": "2027-02-11T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-11T12:30",
+   "end": "2027-02-11T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-11T13:00",
+   "end": "2027-02-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-11T09:00",
+   "end": "2027-02-11T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-11T10:00",
+   "end": "2027-02-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-11T12:00",
+   "end": "2027-02-11T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-11T14:30",
+   "end": "2027-02-11T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-11T15:00",
+   "end": "2027-02-11T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-11T14:30",
+   "end": "2027-02-11T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-11T15:30",
+   "end": "2027-02-11T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-11T13:30",
+   "end": "2027-02-11T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-11T14:30",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-11T09:00",
+   "end": "2027-02-11T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-11T10:30",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-11T09:30",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-11T09:00",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-11T08:00",
+   "end": "2027-02-11T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-11T12:00",
+   "end": "2027-02-11T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-12T09:00",
+   "end": "2027-02-12T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-12T10:00",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-12T09:00",
+   "end": "2027-02-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-12T08:30",
+   "end": "2027-02-12T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-12T09:00",
+   "end": "2027-02-12T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-12T10:30",
+   "end": "2027-02-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-12T12:00",
+   "end": "2027-02-12T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-12T09:30",
+   "end": "2027-02-12T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-12T14:30",
+   "end": "2027-02-12T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-12T13:30",
+   "end": "2027-02-12T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-12T14:30",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-12T13:30",
+   "end": "2027-02-12T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-12T14:00",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-12T09:00",
+   "end": "2027-02-12T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-12T09:30",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-12T13:30",
+   "end": "2027-02-12T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-12T14:30",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-12T13:30",
+   "end": "2027-02-12T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-12T14:30",
+   "end": "2027-02-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-12T08:00",
+   "end": "2027-02-12T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-12T12:00",
+   "end": "2027-02-12T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-15T09:00",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-15T09:00",
+   "end": "2027-02-15T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-15T10:00",
+   "end": "2027-02-15T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-15T10:30",
+   "end": "2027-02-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-15T12:30",
+   "end": "2027-02-15T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-15T13:00",
+   "end": "2027-02-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-15T09:00",
+   "end": "2027-02-15T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-15T10:00",
+   "end": "2027-02-15T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-15T14:30",
+   "end": "2027-02-15T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-15T13:30",
+   "end": "2027-02-15T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-15T14:30",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-15T09:30",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-15T09:00",
+   "end": "2027-02-15T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-15T10:00",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-15T09:00",
+   "end": "2027-02-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-16T10:00",
+   "end": "2027-02-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-16T09:30",
+   "end": "2027-02-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-16T09:30",
+   "end": "2027-02-16T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-16T08:30",
+   "end": "2027-02-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-16T10:00",
+   "end": "2027-02-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-16T10:00",
+   "end": "2027-02-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-16T13:30",
+   "end": "2027-02-16T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-16T14:30",
+   "end": "2027-02-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-16T09:00",
+   "end": "2027-02-16T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-16T10:30",
+   "end": "2027-02-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-16T08:00",
+   "end": "2027-02-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-17T08:30",
+   "end": "2027-02-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-17T09:00",
+   "end": "2027-02-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-17T09:00",
+   "end": "2027-02-17T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-17T12:30",
+   "end": "2027-02-17T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-17T13:00",
+   "end": "2027-02-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-17T09:30",
+   "end": "2027-02-17T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-17T09:00",
+   "end": "2027-02-17T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-17T09:30",
+   "end": "2027-02-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-17T09:00",
+   "end": "2027-02-17T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-17T10:00",
+   "end": "2027-02-17T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-17T13:30",
+   "end": "2027-02-17T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-17T14:30",
+   "end": "2027-02-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-17T13:30",
+   "end": "2027-02-17T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-17T09:00",
+   "end": "2027-02-17T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-17T10:30",
+   "end": "2027-02-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-17T08:00",
+   "end": "2027-02-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-18T12:30",
+   "end": "2027-02-18T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-18T09:30",
+   "end": "2027-02-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-18T09:30",
+   "end": "2027-02-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-18T09:30",
+   "end": "2027-02-18T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-18T10:30",
+   "end": "2027-02-18T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-18T09:30",
+   "end": "2027-02-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-18T10:30",
+   "end": "2027-02-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-18T10:30",
+   "end": "2027-02-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-18T13:30",
+   "end": "2027-02-18T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-18T09:00",
+   "end": "2027-02-18T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-18T10:00",
+   "end": "2027-02-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-18T08:00",
+   "end": "2027-02-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-19T09:00",
+   "end": "2027-02-19T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-19T10:00",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-19T09:00",
+   "end": "2027-02-19T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-19T09:30",
+   "end": "2027-02-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-19T12:30",
+   "end": "2027-02-19T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-19T13:30",
+   "end": "2027-02-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-19T09:00",
+   "end": "2027-02-19T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-19T10:30",
+   "end": "2027-02-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-19T14:30",
+   "end": "2027-02-19T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-19T15:30",
+   "end": "2027-02-19T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-19T09:00",
+   "end": "2027-02-19T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-19T10:00",
+   "end": "2027-02-19T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-19T13:30",
+   "end": "2027-02-19T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-19T14:00",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-19T13:30",
+   "end": "2027-02-19T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-19T14:00",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-19T09:00",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-19T09:30",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-19T08:30",
+   "end": "2027-02-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-19T08:00",
+   "end": "2027-02-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-22T08:30",
+   "end": "2027-02-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-22T09:00",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-22T09:00",
+   "end": "2027-02-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-22T09:00",
+   "end": "2027-02-22T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-22T09:30",
+   "end": "2027-02-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-22T12:30",
+   "end": "2027-02-22T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-22T13:00",
+   "end": "2027-02-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-22T09:30",
+   "end": "2027-02-22T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-22T14:30",
+   "end": "2027-02-22T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-22T15:00",
+   "end": "2027-02-22T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-22T09:00",
+   "end": "2027-02-22T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-22T09:30",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-22T09:00",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-22T09:00",
+   "end": "2027-02-22T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-22T09:30",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-22T08:00",
+   "end": "2027-02-22T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-22T13:30",
+   "end": "2027-02-22T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-22T14:30",
+   "end": "2027-02-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-23T12:30",
+   "end": "2027-02-23T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-23T13:00",
+   "end": "2027-02-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-23T09:00",
+   "end": "2027-02-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-23T12:30",
+   "end": "2027-02-23T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-23T14:30",
+   "end": "2027-02-23T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-23T15:00",
+   "end": "2027-02-23T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-23T14:30",
+   "end": "2027-02-23T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-23T15:30",
+   "end": "2027-02-23T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-23T09:00",
+   "end": "2027-02-23T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-23T10:00",
+   "end": "2027-02-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-23T09:30",
+   "end": "2027-02-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-23T13:30",
+   "end": "2027-02-23T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-23T14:30",
+   "end": "2027-02-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-23T09:30",
+   "end": "2027-02-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-23T08:00",
+   "end": "2027-02-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-24T09:00",
+   "end": "2027-02-24T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-24T13:30",
+   "end": "2027-02-24T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-24T09:00",
+   "end": "2027-02-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T11:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-24T11:30",
+   "end": "2027-02-24T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-24T09:00",
+   "end": "2027-02-24T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-24T09:30",
+   "end": "2027-02-24T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-24T14:30",
+   "end": "2027-02-24T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-24T15:00",
+   "end": "2027-02-24T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-24T09:30",
+   "end": "2027-02-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-24T13:30",
+   "end": "2027-02-24T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-24T09:00",
+   "end": "2027-02-24T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-24T10:30",
+   "end": "2027-02-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-24T09:00",
+   "end": "2027-02-24T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-24T10:00",
+   "end": "2027-02-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-24T08:00",
+   "end": "2027-02-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-02-25T09:00",
+   "end": "2027-02-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-25T09:00",
+   "end": "2027-02-25T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-25T13:30",
+   "end": "2027-02-25T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-25T14:30",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T11:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-25T11:30",
+   "end": "2027-02-25T12:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-25T12:30",
+   "end": "2027-02-25T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-25T09:00",
+   "end": "2027-02-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-25T09:00",
+   "end": "2027-02-25T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-25T08:30",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-25T13:30",
+   "end": "2027-02-25T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-25T14:00",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-25T08:30",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-25T09:00",
+   "end": "2027-02-25T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-25T10:00",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-02-25T08:00",
+   "end": "2027-02-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-02-26T09:00",
+   "end": "2027-02-26T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-26T09:00",
+   "end": "2027-02-26T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-26T12:30",
+   "end": "2027-02-26T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-02-26T13:30",
+   "end": "2027-02-26T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-02-26T08:30",
+   "end": "2027-02-26T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-26T12:30",
+   "end": "2027-02-26T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-02-26T13:00",
+   "end": "2027-02-26T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-02-26T09:30",
+   "end": "2027-02-26T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-02-26T08:30",
+   "end": "2027-02-26T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-26T13:30",
+   "end": "2027-02-26T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-02-26T14:00",
+   "end": "2027-02-26T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-26T13:30",
+   "end": "2027-02-26T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-02-26T14:30",
+   "end": "2027-02-26T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-02-26T09:30",
+   "end": "2027-02-26T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-26T09:00",
+   "end": "2027-02-26T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-02-26T10:30",
+   "end": "2027-02-26T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-02-26T13:30",
+   "end": "2027-02-26T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-02-26T08:00",
+   "end": "2027-02-26T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-01T09:00",
+   "end": "2027-03-01T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-01T10:00",
+   "end": "2027-03-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-01T09:00",
+   "end": "2027-03-01T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-01T13:30",
+   "end": "2027-03-01T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-01T14:30",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-01T09:00",
+   "end": "2027-03-01T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-01T10:00",
+   "end": "2027-03-01T11:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-01T11:00",
+   "end": "2027-03-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-01T08:30",
+   "end": "2027-03-01T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-01T09:00",
+   "end": "2027-03-01T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-01T10:00",
+   "end": "2027-03-01T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-01T09:00",
+   "end": "2027-03-01T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-01T09:30",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-01T09:00",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-01T08:00",
+   "end": "2027-03-01T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-02T09:00",
+   "end": "2027-03-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-02T09:00",
+   "end": "2027-03-02T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-02T10:00",
+   "end": "2027-03-02T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-02T10:30",
+   "end": "2027-03-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-02T09:00",
+   "end": "2027-03-02T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-02T12:30",
+   "end": "2027-03-02T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-02T13:30",
+   "end": "2027-03-02T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-02T12:00",
+   "end": "2027-03-02T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-02T14:30",
+   "end": "2027-03-02T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-02T14:30",
+   "end": "2027-03-02T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-02T15:00",
+   "end": "2027-03-02T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-02T09:00",
+   "end": "2027-03-02T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-02T10:30",
+   "end": "2027-03-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-02T09:00",
+   "end": "2027-03-02T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-02T09:30",
+   "end": "2027-03-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-02T13:30",
+   "end": "2027-03-02T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-02T14:00",
+   "end": "2027-03-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-02T09:00",
+   "end": "2027-03-02T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-02T09:30",
+   "end": "2027-03-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-02T08:00",
+   "end": "2027-03-02T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-02T12:00",
+   "end": "2027-03-02T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-03T10:30",
+   "end": "2027-03-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-03T10:00",
+   "end": "2027-03-03T11:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-03T11:00",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-03T08:30",
+   "end": "2027-03-03T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-03T12:00",
+   "end": "2027-03-03T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-03T09:30",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-03T09:30",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-03T09:00",
+   "end": "2027-03-03T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-03T09:30",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-03T08:00",
+   "end": "2027-03-03T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-03T12:00",
+   "end": "2027-03-03T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-04T09:00",
+   "end": "2027-03-04T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-04T13:30",
+   "end": "2027-03-04T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-04T14:00",
+   "end": "2027-03-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T11:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-04T11:30",
+   "end": "2027-03-04T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-04T09:30",
+   "end": "2027-03-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-04T12:00",
+   "end": "2027-03-04T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-04T14:30",
+   "end": "2027-03-04T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-04T13:30",
+   "end": "2027-03-04T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-04T14:00",
+   "end": "2027-03-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-04T13:30",
+   "end": "2027-03-04T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-04T13:30",
+   "end": "2027-03-04T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-04T14:30",
+   "end": "2027-03-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-04T13:30",
+   "end": "2027-03-04T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-04T14:00",
+   "end": "2027-03-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-04T08:00",
+   "end": "2027-03-04T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-04T12:00",
+   "end": "2027-03-04T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-05T10:30",
+   "end": "2027-03-05T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-05T08:30",
+   "end": "2027-03-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-05T12:00",
+   "end": "2027-03-05T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-05T14:30",
+   "end": "2027-03-05T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-05T09:30",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-05T08:30",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-05T08:30",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-05T10:00",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-05T09:00",
+   "end": "2027-03-05T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-05T08:00",
+   "end": "2027-03-05T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-05T12:00",
+   "end": "2027-03-05T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-08T09:00",
+   "end": "2027-03-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-08T09:00",
+   "end": "2027-03-08T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-08T10:30",
+   "end": "2027-03-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-08T12:30",
+   "end": "2027-03-08T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-08T09:00",
+   "end": "2027-03-08T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-08T10:00",
+   "end": "2027-03-08T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-08T14:30",
+   "end": "2027-03-08T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-08T15:30",
+   "end": "2027-03-08T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-08T13:30",
+   "end": "2027-03-08T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-08T13:30",
+   "end": "2027-03-08T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-08T14:00",
+   "end": "2027-03-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-08T09:00",
+   "end": "2027-03-08T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-08T09:30",
+   "end": "2027-03-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-08T09:00",
+   "end": "2027-03-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-08T09:00",
+   "end": "2027-03-08T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-08T10:30",
+   "end": "2027-03-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-08T08:00",
+   "end": "2027-03-08T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-08T09:30",
+   "end": "2027-03-08T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-09T09:00",
+   "end": "2027-03-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-09T08:30",
+   "end": "2027-03-09T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-09T12:30",
+   "end": "2027-03-09T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-09T13:30",
+   "end": "2027-03-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-09T09:30",
+   "end": "2027-03-09T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-09T09:30",
+   "end": "2027-03-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-09T09:00",
+   "end": "2027-03-09T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-09T09:30",
+   "end": "2027-03-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-09T09:00",
+   "end": "2027-03-09T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-09T10:30",
+   "end": "2027-03-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-09T09:00",
+   "end": "2027-03-09T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-09T10:30",
+   "end": "2027-03-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-09T09:00",
+   "end": "2027-03-09T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-09T10:30",
+   "end": "2027-03-09T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-09T08:00",
+   "end": "2027-03-09T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-10T09:00",
+   "end": "2027-03-10T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-10T10:00",
+   "end": "2027-03-10T11:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-10T11:30",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-10T09:00",
+   "end": "2027-03-10T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-10T10:30",
+   "end": "2027-03-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-10T09:30",
+   "end": "2027-03-10T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-10T12:30",
+   "end": "2027-03-10T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-10T09:00",
+   "end": "2027-03-10T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-10T09:00",
+   "end": "2027-03-10T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-10T08:30",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-10T13:30",
+   "end": "2027-03-10T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-10T14:30",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-10T09:00",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-10T09:00",
+   "end": "2027-03-10T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-10T10:30",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-10T08:00",
+   "end": "2027-03-10T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-11T09:00",
+   "end": "2027-03-11T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-11T13:30",
+   "end": "2027-03-11T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-11T14:30",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-11T09:00",
+   "end": "2027-03-11T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-11T10:30",
+   "end": "2027-03-11T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-11T09:00",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-11T09:00",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-11T09:00",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-11T13:30",
+   "end": "2027-03-11T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-11T14:00",
+   "end": "2027-03-11T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-12T09:00",
+   "end": "2027-03-12T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-12T10:00",
+   "end": "2027-03-12T11:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-12T11:30",
+   "end": "2027-03-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-12T09:00",
+   "end": "2027-03-12T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-12T12:30",
+   "end": "2027-03-12T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-12T13:30",
+   "end": "2027-03-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-12T12:30",
+   "end": "2027-03-12T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-12T08:30",
+   "end": "2027-03-12T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-12T13:30",
+   "end": "2027-03-12T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-12T09:30",
+   "end": "2027-03-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-12T13:30",
+   "end": "2027-03-12T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-12T14:00",
+   "end": "2027-03-12T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-12T08:00",
+   "end": "2027-03-12T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-15T09:00",
+   "end": "2027-03-15T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-15T10:00",
+   "end": "2027-03-15T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-15T10:30",
+   "end": "2027-03-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-15T09:00",
+   "end": "2027-03-15T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-15T10:00",
+   "end": "2027-03-15T11:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-15T11:00",
+   "end": "2027-03-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-15T12:30",
+   "end": "2027-03-15T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-15T13:00",
+   "end": "2027-03-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-15T09:00",
+   "end": "2027-03-15T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-15T10:30",
+   "end": "2027-03-15T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-15T08:30",
+   "end": "2027-03-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-15T08:30",
+   "end": "2027-03-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-15T13:30",
+   "end": "2027-03-15T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-15T14:30",
+   "end": "2027-03-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-15T13:30",
+   "end": "2027-03-15T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-15T08:00",
+   "end": "2027-03-15T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-15T09:30",
+   "end": "2027-03-15T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-16T09:00",
+   "end": "2027-03-16T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-16T10:30",
+   "end": "2027-03-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-16T09:00",
+   "end": "2027-03-16T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-16T10:00",
+   "end": "2027-03-16T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-16T08:30",
+   "end": "2027-03-16T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-16T14:30",
+   "end": "2027-03-16T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-16T08:30",
+   "end": "2027-03-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-16T08:30",
+   "end": "2027-03-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-16T09:00",
+   "end": "2027-03-16T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-16T09:30",
+   "end": "2027-03-16T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-16T08:00",
+   "end": "2027-03-16T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-17T12:30",
+   "end": "2027-03-17T13:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-17T13:30",
+   "end": "2027-03-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-17T09:00",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-17T09:00",
+   "end": "2027-03-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-17T09:00",
+   "end": "2027-03-17T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-17T10:00",
+   "end": "2027-03-17T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-17T08:30",
+   "end": "2027-03-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-17T09:00",
+   "end": "2027-03-17T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-17T09:30",
+   "end": "2027-03-17T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-17T08:30",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-17T09:00",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-17T13:30",
+   "end": "2027-03-17T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-17T14:30",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-17T13:30",
+   "end": "2027-03-17T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-17T14:30",
+   "end": "2027-03-17T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-17T08:00",
+   "end": "2027-03-17T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-18T10:30",
+   "end": "2027-03-18T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-18T09:30",
+   "end": "2027-03-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-18T09:30",
+   "end": "2027-03-18T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-18T09:30",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-18T09:00",
+   "end": "2027-03-18T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-18T08:00",
+   "end": "2027-03-18T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-19T10:30",
+   "end": "2027-03-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-19T09:30",
+   "end": "2027-03-19T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-19T09:30",
+   "end": "2027-03-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-19T14:30",
+   "end": "2027-03-19T15:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-19T15:30",
+   "end": "2027-03-19T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-19T13:30",
+   "end": "2027-03-19T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-19T14:30",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-19T10:30",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-19T10:30",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-19T09:30",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-19T09:00",
+   "end": "2027-03-19T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-19T10:00",
+   "end": "2027-03-19T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-19T08:00",
+   "end": "2027-03-19T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-22T09:00",
+   "end": "2027-03-22T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-22T10:00",
+   "end": "2027-03-22T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-22T10:30",
+   "end": "2027-03-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-22T09:00",
+   "end": "2027-03-22T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-22T10:00",
+   "end": "2027-03-22T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-22T10:30",
+   "end": "2027-03-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-22T12:30",
+   "end": "2027-03-22T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-22T13:00",
+   "end": "2027-03-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-22T09:00",
+   "end": "2027-03-22T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-22T10:00",
+   "end": "2027-03-22T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-22T09:00",
+   "end": "2027-03-22T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-22T09:30",
+   "end": "2027-03-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-22T13:30",
+   "end": "2027-03-22T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-22T08:30",
+   "end": "2027-03-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-22T13:30",
+   "end": "2027-03-22T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-22T14:00",
+   "end": "2027-03-22T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-22T08:00",
+   "end": "2027-03-22T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-22T13:30",
+   "end": "2027-03-22T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-23T09:00",
+   "end": "2027-03-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-23T09:00",
+   "end": "2027-03-23T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-23T09:00",
+   "end": "2027-03-23T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-23T09:30",
+   "end": "2027-03-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-23T09:00",
+   "end": "2027-03-23T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-23T12:00",
+   "end": "2027-03-23T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-23T08:30",
+   "end": "2027-03-23T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-23T08:30",
+   "end": "2027-03-23T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-23T09:00",
+   "end": "2027-03-23T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-23T10:00",
+   "end": "2027-03-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-23T09:00",
+   "end": "2027-03-23T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-23T09:30",
+   "end": "2027-03-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-23T09:30",
+   "end": "2027-03-23T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-23T13:30",
+   "end": "2027-03-23T15:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-23T08:00",
+   "end": "2027-03-23T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-23T12:00",
+   "end": "2027-03-23T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-24T09:00",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-24T09:00",
+   "end": "2027-03-24T10:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-24T10:00",
+   "end": "2027-03-24T11:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-24T11:30",
+   "end": "2027-03-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-24T09:00",
+   "end": "2027-03-24T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-24T10:30",
+   "end": "2027-03-24T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-24T12:00",
+   "end": "2027-03-24T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T14:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-24T14:30",
+   "end": "2027-03-24T16:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-24T09:00",
+   "end": "2027-03-24T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-24T09:30",
+   "end": "2027-03-24T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-24T09:30",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-24T13:30",
+   "end": "2027-03-24T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-24T14:00",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-24T09:00",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-24T09:00",
+   "end": "2027-03-24T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-24T09:30",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-24T08:30",
+   "end": "2027-03-24T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-24T08:00",
+   "end": "2027-03-24T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-24T12:00",
+   "end": "2027-03-24T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-25T12:30",
+   "end": "2027-03-25T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-25T09:00",
+   "end": "2027-03-25T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-25T13:30",
+   "end": "2027-03-25T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-25T14:30",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-25T09:30",
+   "end": "2027-03-25T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-25T09:00",
+   "end": "2027-03-25T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-25T10:30",
+   "end": "2027-03-25T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-25T12:00",
+   "end": "2027-03-25T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-25T08:30",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-25T09:30",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-25T08:00",
+   "end": "2027-03-25T12:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-25T12:00",
+   "end": "2027-03-25T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-30T08:30",
+   "end": "2027-03-30T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-30T09:00",
+   "end": "2027-03-30T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF02",
+   "start": "2027-03-30T12:30",
+   "end": "2027-03-30T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "RM01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-30T09:30",
+   "end": "2027-03-30T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-30T09:00",
+   "end": "2027-03-30T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-30T09:00",
+   "end": "2027-03-30T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-30T10:00",
+   "end": "2027-03-30T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-30T13:30",
+   "end": "2027-03-30T14:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-30T14:00",
+   "end": "2027-03-30T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T13:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-30T13:30",
+   "end": "2027-03-30T14:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-30T14:30",
+   "end": "2027-03-30T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-30T09:00",
+   "end": "2027-03-30T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-30T10:30",
+   "end": "2027-03-30T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "RM_SALA",
+   "start": "2027-03-30T08:00",
+   "end": "2027-03-30T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-31T09:00",
+   "end": "2027-03-31T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NEU01",
+   "start": "2027-03-31T10:30",
+   "end": "2027-03-31T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NEU02",
+   "start": "2027-03-31T09:00",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-31T09:00",
+   "end": "2027-03-31T12:30",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-31T12:30",
+   "end": "2027-03-31T13:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS01",
+   "start": "2027-03-31T13:00",
+   "end": "2027-03-31T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T09:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPS02",
+   "start": "2027-03-31T09:30",
+   "end": "2027-03-31T13:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-31T09:00",
+   "end": "2027-03-31T10:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "INF01",
+   "start": "2027-03-31T10:30",
+   "end": "2027-03-31T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T14:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CON01",
+   "start": "2027-03-31T08:30",
+   "end": "2027-03-31T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CON02",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T16:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T08:30",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "NPSALA01",
+   "start": "2027-03-31T08:30",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "NPSALA02",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "BOX02",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T09:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-31T09:00",
+   "end": "2027-03-31T10:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD01",
+   "start": "2027-03-31T10:00",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T09:00",
+   "status": "BUSY"
+  },
+  {
+   "resource_id": "CAD02",
+   "start": "2027-03-31T09:00",
+   "end": "2027-03-31T15:00",
+   "status": "FREE"
+  },
+  {
+   "resource_id": "PET_SALA",
+   "start": "2027-03-31T08:00",
+   "end": "2027-03-31T14:00",
+   "status": "FREE"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "BLK-1",
+   "resource_id": "RM01",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T13:00",
+   "reason": "Avaria de l’equip",
+   "incident_id": "INC-E01"
+  }
+ ],
+ "appointments": [
+  {
+   "id": "AP001",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A01",
+   "start": "2027-02-01T09:00",
+   "end": "2027-02-01T09:30",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "done",
+   "validated": {
+    "by": "Neurologia 1",
+    "at": "2027-02-01T09:32"
+   },
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-S-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A03",
+   "start": "2027-02-01T09:35",
+   "end": "2027-02-01T10:05",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "done",
+   "validated": {
+    "by": "Infermeria 2",
+    "at": "2027-02-01T10:06"
+   },
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-03T08:00"
+   }
+  },
+  {
+   "id": "P001-S-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A02",
+   "start": "2027-02-01T10:10",
+   "end": "2027-02-01T10:55",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "done",
+   "validated": {
+    "by": "Neurologia 2",
+    "at": "2027-02-01T10:57"
+   },
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-S-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A04",
+   "start": "2027-02-01T11:30",
+   "end": "2027-02-01T12:45",
+   "resource_ids": [
+    "NPS01",
+    "NPSALA02"
+   ],
+   "status": "in_progress",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P003-S-A01",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P003",
+   "visit_id": "S",
+   "activity_id": "A01",
+   "start": "2027-02-02T08:00",
+   "end": "2027-02-02T08:30",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P003-S-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P003",
+   "visit_id": "S",
+   "activity_id": "A03",
+   "start": "2027-02-02T08:35",
+   "end": "2027-02-02T09:05",
+   "resource_ids": [
+    "INF01",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-04T08:00"
+   }
+  },
+  {
+   "id": "AP002",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A05",
+   "start": "2027-02-02T09:00",
+   "end": "2027-02-02T09:50",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "confirmed",
+   "validated": {
+    "by": "Coordinació",
+    "at": "2027-01-31T10:00"
+   },
+   "conflict": {
+    "rule": "R07",
+    "message": "RM 1 no està disponible a l’hora prevista.",
+    "incident_id": "INC-E01"
+   },
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-03T08:00"
+   }
+  },
+  {
+   "id": "P003-S-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P003",
+   "visit_id": "S",
+   "activity_id": "A02",
+   "start": "2027-02-02T09:10",
+   "end": "2027-02-02T09:55",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P004-S-A01",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P004",
+   "visit_id": "S",
+   "activity_id": "A01",
+   "start": "2027-02-02T10:05",
+   "end": "2027-02-02T10:35",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P003-S-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P003",
+   "visit_id": "S",
+   "activity_id": "A05",
+   "start": "2027-02-02T10:10",
+   "end": "2027-02-02T11:00",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": {
+    "rule": "R07",
+    "message": "RM 1 no està disponible a l’hora prevista.",
+    "incident_id": "INC-E01"
+   },
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-03T08:00"
+   }
+  },
+  {
+   "id": "P004-S-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P004",
+   "visit_id": "S",
+   "activity_id": "A03",
+   "start": "2027-02-02T10:40",
+   "end": "2027-02-02T11:10",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-04T08:00"
+   }
+  },
+  {
+   "id": "P003-S-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P003",
+   "visit_id": "S",
+   "activity_id": "A04",
+   "start": "2027-02-02T11:15",
+   "end": "2027-02-02T12:30",
+   "resource_ids": [
+    "NPS01",
+    "NPSALA02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P004-S-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P004",
+   "visit_id": "S",
+   "activity_id": "A02",
+   "start": "2027-02-02T11:15",
+   "end": "2027-02-02T12:00",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P004-S-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P004",
+   "visit_id": "S",
+   "activity_id": "A05",
+   "start": "2027-02-02T12:15",
+   "end": "2027-02-02T13:05",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": {
+    "rule": "R07",
+    "message": "RM 1 no està disponible a l’hora prevista.",
+    "incident_id": "INC-E01"
+   },
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-03T08:00"
+   }
+  },
+  {
+   "id": "P001-S-A06",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A06",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T10:00",
+   "resource_ids": [
+    "PET01",
+    "PET_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-04T08:00"
+   }
+  },
+  {
+   "id": "P002-S-A01",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A01",
+   "start": "2027-02-03T08:00",
+   "end": "2027-02-03T08:30",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": true,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P002-S-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A03",
+   "start": "2027-02-03T08:35",
+   "end": "2027-02-03T09:05",
+   "resource_ids": [
+    "INF01",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": true,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-05T08:00"
+   }
+  },
+  {
+   "id": "P002-S-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A02",
+   "start": "2027-02-03T10:30",
+   "end": "2027-02-03T11:15",
+   "resource_ids": [
+    "NEU02",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": true,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P002-S-A06",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A06",
+   "start": "2027-02-03T11:30",
+   "end": "2027-02-03T13:30",
+   "resource_ids": [
+    "PET01",
+    "PET_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": true,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-04T08:00"
+   }
+  },
+  {
+   "id": "P002-S-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A05",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T08:50",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-05T08:00"
+   }
+  },
+  {
+   "id": "P005-S-A01",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P005",
+   "visit_id": "S",
+   "activity_id": "A01",
+   "start": "2027-02-04T08:00",
+   "end": "2027-02-04T08:30",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P006-S-A01",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P006",
+   "visit_id": "S",
+   "activity_id": "A01",
+   "start": "2027-02-04T08:40",
+   "end": "2027-02-04T09:10",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P005-S-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P005",
+   "visit_id": "S",
+   "activity_id": "A05",
+   "start": "2027-02-04T09:00",
+   "end": "2027-02-04T09:50",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-05T08:00"
+   }
+  },
+  {
+   "id": "P002-S-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A04",
+   "start": "2027-02-04T09:05",
+   "end": "2027-02-04T10:20",
+   "resource_ids": [
+    "NPS02",
+    "NPSALA01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P006-S-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P006",
+   "visit_id": "S",
+   "activity_id": "A03",
+   "start": "2027-02-04T09:30",
+   "end": "2027-02-04T10:00",
+   "resource_ids": [
+    "INF01",
+    "BOX01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-06T08:00"
+   }
+  },
+  {
+   "id": "P005-S-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P005",
+   "visit_id": "S",
+   "activity_id": "A03",
+   "start": "2027-02-04T10:05",
+   "end": "2027-02-04T10:35",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-06T08:00"
+   }
+  },
+  {
+   "id": "P006-S-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P006",
+   "visit_id": "S",
+   "activity_id": "A05",
+   "start": "2027-02-04T10:15",
+   "end": "2027-02-04T11:05",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-05T08:00"
+   }
+  },
+  {
+   "id": "P005-S-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P005",
+   "visit_id": "S",
+   "activity_id": "A02",
+   "start": "2027-02-04T10:40",
+   "end": "2027-02-04T11:25",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P006-S-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P006",
+   "visit_id": "S",
+   "activity_id": "A02",
+   "start": "2027-02-04T11:20",
+   "end": "2027-02-04T12:05",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P005-S-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P005",
+   "visit_id": "S",
+   "activity_id": "A04",
+   "start": "2027-02-04T11:30",
+   "end": "2027-02-04T12:45",
+   "resource_ids": [
+    "NPS02",
+    "NPSALA01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-S-A07",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A07",
+   "start": "2027-02-05T08:00",
+   "end": "2027-02-05T10:00",
+   "resource_ids": [
+    "PET01",
+    "PET_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-06T08:00"
+   }
+  },
+  {
+   "id": "P002-S-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A08",
+   "start": "2027-02-05T09:00",
+   "end": "2027-02-05T09:20",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P002-S-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P002",
+   "visit_id": "S",
+   "activity_id": "A10",
+   "start": "2027-02-05T09:30",
+   "end": "2027-02-05T09:50",
+   "resource_ids": [
+    "NEU02",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P003-S-A06",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P003",
+   "visit_id": "S",
+   "activity_id": "A06",
+   "start": "2027-02-05T10:10",
+   "end": "2027-02-05T12:10",
+   "resource_ids": [
+    "PET01",
+    "PET_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-06T08:00"
+   }
+  },
+  {
+   "id": "P001-S-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A08",
+   "start": "2027-02-05T10:15",
+   "end": "2027-02-05T10:35",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-S-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "S",
+   "activity_id": "A10",
+   "start": "2027-02-05T10:45",
+   "end": "2027-02-05T11:05",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-B-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "B",
+   "activity_id": "A03",
+   "start": "2027-02-15T08:00",
+   "end": "2027-02-15T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-02-17T08:00"
+   }
+  },
+  {
+   "id": "P001-B-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "B",
+   "activity_id": "A02",
+   "start": "2027-02-15T08:35",
+   "end": "2027-02-15T09:20",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-B-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "B",
+   "activity_id": "A08",
+   "start": "2027-02-15T09:30",
+   "end": "2027-02-15T09:50",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-B-A09",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "B",
+   "activity_id": "A09",
+   "start": "2027-02-15T09:55",
+   "end": "2027-02-15T11:55",
+   "resource_ids": [
+    "INF02",
+    "CAD02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-B-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "B",
+   "activity_id": "A04",
+   "start": "2027-02-16T08:30",
+   "end": "2027-02-16T09:45",
+   "resource_ids": [
+    "NPS02",
+    "NPSALA01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-B-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "B",
+   "activity_id": "A10",
+   "start": "2027-02-16T10:00",
+   "end": "2027-02-16T10:20",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W4-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W4",
+   "activity_id": "A03",
+   "start": "2027-03-11T08:00",
+   "end": "2027-03-11T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-03-13T08:00"
+   }
+  },
+  {
+   "id": "P001-W4-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W4",
+   "activity_id": "A02",
+   "start": "2027-03-11T08:35",
+   "end": "2027-03-11T09:20",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W4-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W4",
+   "activity_id": "A08",
+   "start": "2027-03-11T09:30",
+   "end": "2027-03-11T09:50",
+   "resource_ids": [
+    "NEU02",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W4-A09",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W4",
+   "activity_id": "A09",
+   "start": "2027-03-11T09:55",
+   "end": "2027-03-11T11:55",
+   "resource_ids": [
+    "INF02",
+    "CAD02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W4-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W4",
+   "activity_id": "A10",
+   "start": "2027-03-11T12:00",
+   "end": "2027-03-11T12:20",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W8-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W8",
+   "activity_id": "A03",
+   "start": "2027-04-08T08:00",
+   "end": "2027-04-08T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-04-10T08:00"
+   }
+  },
+  {
+   "id": "P001-W8-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W8",
+   "activity_id": "A02",
+   "start": "2027-04-08T08:35",
+   "end": "2027-04-08T09:20",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W8-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W8",
+   "activity_id": "A05",
+   "start": "2027-04-08T09:35",
+   "end": "2027-04-08T10:25",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-04-09T08:00"
+   }
+  },
+  {
+   "id": "P001-W8-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W8",
+   "activity_id": "A08",
+   "start": "2027-04-09T10:00",
+   "end": "2027-04-09T10:20",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W8-A09",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W8",
+   "activity_id": "A09",
+   "start": "2027-04-09T10:25",
+   "end": "2027-04-09T12:25",
+   "resource_ids": [
+    "INF02",
+    "CAD02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W8-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W8",
+   "activity_id": "A10",
+   "start": "2027-04-09T12:30",
+   "end": "2027-04-09T12:50",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W12-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W12",
+   "activity_id": "A03",
+   "start": "2027-05-03T08:00",
+   "end": "2027-05-03T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-05-05T08:00"
+   }
+  },
+  {
+   "id": "P001-W12-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W12",
+   "activity_id": "A02",
+   "start": "2027-05-03T09:30",
+   "end": "2027-05-03T10:15",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W12-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W12",
+   "activity_id": "A08",
+   "start": "2027-05-03T10:25",
+   "end": "2027-05-03T10:45",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W12-A09",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W12",
+   "activity_id": "A09",
+   "start": "2027-05-03T10:50",
+   "end": "2027-05-03T12:50",
+   "resource_ids": [
+    "INF02",
+    "CAD02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W12-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W12",
+   "activity_id": "A04",
+   "start": "2027-05-04T08:00",
+   "end": "2027-05-04T09:15",
+   "resource_ids": [
+    "NPS02",
+    "NPSALA02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W12-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W12",
+   "activity_id": "A10",
+   "start": "2027-05-04T09:30",
+   "end": "2027-05-04T09:50",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W16-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W16",
+   "activity_id": "A03",
+   "start": "2027-06-01T08:00",
+   "end": "2027-06-01T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-06-03T08:00"
+   }
+  },
+  {
+   "id": "P001-W16-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W16",
+   "activity_id": "A02",
+   "start": "2027-06-01T08:35",
+   "end": "2027-06-01T09:20",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W16-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W16",
+   "activity_id": "A05",
+   "start": "2027-06-01T09:35",
+   "end": "2027-06-01T10:25",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-06-02T08:00"
+   }
+  },
+  {
+   "id": "P001-W16-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W16",
+   "activity_id": "A08",
+   "start": "2027-06-02T08:30",
+   "end": "2027-06-02T08:50",
+   "resource_ids": [
+    "NEU01",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W16-A09",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W16",
+   "activity_id": "A09",
+   "start": "2027-06-02T09:30",
+   "end": "2027-06-02T11:30",
+   "resource_ids": [
+    "INF01",
+    "CAD02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W16-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W16",
+   "activity_id": "A10",
+   "start": "2027-06-02T11:35",
+   "end": "2027-06-02T11:55",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W20-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W20",
+   "activity_id": "A03",
+   "start": "2027-06-28T08:00",
+   "end": "2027-06-28T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-06-30T08:00"
+   }
+  },
+  {
+   "id": "P001-W20-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W20",
+   "activity_id": "A02",
+   "start": "2027-06-28T08:35",
+   "end": "2027-06-28T09:20",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W20-A08",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W20",
+   "activity_id": "A08",
+   "start": "2027-06-28T09:25",
+   "end": "2027-06-28T09:45",
+   "resource_ids": [
+    "NEU02",
+    "CON01"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W20-A09",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W20",
+   "activity_id": "A09",
+   "start": "2027-06-28T09:50",
+   "end": "2027-06-28T11:50",
+   "resource_ids": [
+    "INF02",
+    "CAD02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W20-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W20",
+   "activity_id": "A10",
+   "start": "2027-06-28T11:55",
+   "end": "2027-06-28T12:15",
+   "resource_ids": [
+    "NEU02",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W24-A03",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W24",
+   "activity_id": "A03",
+   "start": "2027-07-23T08:00",
+   "end": "2027-07-23T08:30",
+   "resource_ids": [
+    "INF02",
+    "BOX02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-07-25T08:00"
+   }
+  },
+  {
+   "id": "P001-W24-A04",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W24",
+   "activity_id": "A04",
+   "start": "2027-07-23T08:35",
+   "end": "2027-07-23T09:50",
+   "resource_ids": [
+    "NPS02",
+    "NPSALA02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W24-A07",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W24",
+   "activity_id": "A07",
+   "start": "2027-07-23T10:05",
+   "end": "2027-07-23T12:05",
+   "resource_ids": [
+    "PET01",
+    "PET_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-07-24T08:00"
+   }
+  },
+  {
+   "id": "P001-W24-A02",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W24",
+   "activity_id": "A02",
+   "start": "2027-07-27T08:00",
+   "end": "2027-07-27T08:45",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  },
+  {
+   "id": "P001-W24-A05",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W24",
+   "activity_id": "A05",
+   "start": "2027-07-27T09:00",
+   "end": "2027-07-27T09:50",
+   "resource_ids": [
+    "RM01",
+    "RM_SALA"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "pending",
+    "expected_at": "2027-07-28T08:00"
+   }
+  },
+  {
+   "id": "P001-W24-A10",
+   "study_id": "NEURO-RUTA-02",
+   "participant_id": "P001",
+   "visit_id": "W24",
+   "activity_id": "A10",
+   "start": "2027-07-27T10:05",
+   "end": "2027-07-27T10:25",
+   "resource_ids": [
+    "NEU01",
+    "CON02"
+   ],
+   "status": "scheduled",
+   "validated": null,
+   "conflict": null,
+   "change_requested": false,
+   "result": {
+    "status": "none",
+    "expected_at": null
+   }
+  }
+ ],
+ "margin_after_min": 10
+}

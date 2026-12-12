@@ -1,0 +1,75 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { setupServer } from 'msw/node'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { createQueryClient } from '@/api/query-client'
+import { createHandlers } from '@/mocks/handlers'
+import { createMockApi } from '@/mocks/state'
+import { routes } from './router'
+
+vi.mock('@/api/config', () => ({ API_MODE: 'mock', API_URL: 'http://api.test' }))
+
+const server = setupServer()
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+beforeEach(() => server.resetHandlers(...createHandlers(createMockApi(), () => 0)))
+afterEach(() => {
+  cleanup()
+  sessionStorage.clear()
+})
+afterAll(() => server.close())
+
+function open(path: string, userId?: string) {
+  if (userId) server.resetHandlers(...createHandlers(createMockApi({ userId }), () => 0))
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return router
+}
+const menu = async () =>
+  within(await screen.findByRole('navigation')).getAllByRole('link').map((link) => link.textContent)
+
+it('sense sessió porta a triar rol, i cada rol entra per la seva pantalla', async () => {
+  const router = open('/agenda')
+  await userEvent.click(await screen.findByRole('button', { name: /Neurologia 1/ }))
+  expect(await menu()).toEqual(['El meu dia', 'Agenda', 'Participants'])
+  expect(router.state.location.pathname).toBe('/el-meu-dia')
+  expect(screen.getByText('Data simulada: dilluns 15 de febrer de 2027, 9.10')).toBeDefined()
+})
+
+it('coordinació veu el menú complet i les decisions pendents', async () => {
+  open('/', 'coordinacio')
+  expect(await menu()).toEqual([
+    'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Participants', 'Capacitat', 'Estudis', 'Registre',
+  ])
+})
+
+it('una pantalla fora del rol no s’obre', async () => {
+  open('/estudis', 'resp-nps')
+  expect(await screen.findByText('El teu rol no té accés a aquesta pantalla')).toBeDefined()
+})
+
+it('la cerca troba participants, recursos i cites amb el teclat', async () => {
+  const router = open('/', 'coordinacio')
+  await userEvent.type(await screen.findByRole('combobox'), 'p001 resso')
+  expect((await screen.findAllByRole('option'))[0]!.textContent).toBe('P001, ressonànciaDt. 2, 9.00')
+  await userEvent.keyboard('{Enter}')
+  expect(router.state.location.search).toBe('?dia=2027-02-02')
+})
+
+it('el menú de la demo simula E05 i canvia de rol', async () => {
+  const router = open('/', 'coordinacio')
+  await userEvent.click(await screen.findByRole('button', { name: /Menú de l’usuari/ }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: /E05/ }))
+  expect(await screen.findByText(/3 decisions pendents/)).toBeDefined()
+  expect(router.state.location.pathname).toBe('/imprevistos/INC-E05')
+
+  await userEvent.click(screen.getByRole('button', { name: /Menú de l’usuari/ }))
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Direcció' }))
+  expect(await screen.findByRole('button', { name: /^Direcció/ })).toBeDefined()
+  expect(router.state.location.pathname).toBe('/')
+})

@@ -1,0 +1,502 @@
+[
+ {
+  "id": "NEURO-RUTA-02",
+  "name": "NEURO-RUTA 02",
+  "version": "2.1",
+  "status": "active",
+  "participants": 10,
+  "period": {
+   "from": "2027-02-01",
+   "to": "2027-09-14"
+  },
+  "example": false,
+  "visits": [
+   {
+    "id": "S",
+    "name": "Selecció",
+    "day_min": -28,
+    "day_max": -1,
+    "order": 0
+   },
+   {
+    "id": "B",
+    "name": "Basal",
+    "day_min": -2,
+    "day_max": 2,
+    "order": 1
+   },
+   {
+    "id": "W4",
+    "name": "Setmana 4",
+    "day_min": 24,
+    "day_max": 32,
+    "order": 2
+   },
+   {
+    "id": "W8",
+    "name": "Setmana 8",
+    "day_min": 52,
+    "day_max": 60,
+    "order": 3
+   },
+   {
+    "id": "W12",
+    "name": "Setmana 12",
+    "day_min": 77,
+    "day_max": 91,
+    "order": 4
+   },
+   {
+    "id": "W16",
+    "name": "Setmana 16",
+    "day_min": 105,
+    "day_max": 119,
+    "order": 5
+   },
+   {
+    "id": "W20",
+    "name": "Setmana 20",
+    "day_min": 133,
+    "day_max": 147,
+    "order": 6
+   },
+   {
+    "id": "W24",
+    "name": "Setmana 24",
+    "day_min": 158,
+    "day_max": 178,
+    "order": 7
+   }
+  ],
+  "activities": [
+   {
+    "id": "A01",
+    "name": "Consentiment informat",
+    "short_name": "Consentiment",
+    "duration_min": 30,
+    "groups": [
+     "NEU",
+     "CONS"
+    ],
+    "service": "Neurologia"
+   },
+   {
+    "id": "A02",
+    "name": "Visita neurològica i revisió clínica",
+    "short_name": "Visita neurològica",
+    "duration_min": 45,
+    "groups": [
+     "NEU",
+     "CONS"
+    ],
+    "service": "Neurologia"
+   },
+   {
+    "id": "A03",
+    "name": "Constants i extracció",
+    "short_name": "Constants i analítica",
+    "duration_min": 30,
+    "groups": [
+     "ENF",
+     "BOX"
+    ],
+    "service": "Infermeria"
+   },
+   {
+    "id": "A04",
+    "name": "Avaluació neuropsicològica",
+    "short_name": "Proves de memòria",
+    "duration_min": 75,
+    "groups": [
+     "NPS",
+     "SALA_NPS"
+    ],
+    "service": "Neuropsicologia"
+   },
+   {
+    "id": "A05",
+    "name": "RM cerebral",
+    "short_name": "Ressonància",
+    "duration_min": 50,
+    "groups": [
+     "RM",
+     "SALA_RM"
+    ],
+    "service": "Imatge"
+   },
+   {
+    "id": "A06",
+    "name": "PET amiloide",
+    "short_name": "PET amiloide",
+    "duration_min": 120,
+    "groups": [
+     "PET",
+     "SALA_PET"
+    ],
+    "service": "Imatge"
+   },
+   {
+    "id": "A07",
+    "name": "PET tau",
+    "short_name": "PET tau",
+    "duration_min": 120,
+    "groups": [
+     "PET",
+     "SALA_PET"
+    ],
+    "service": "Imatge"
+   },
+   {
+    "id": "A08",
+    "name": "Validació elegibilitat / autorització simulada",
+    "short_name": "Elegibilitat o autorització",
+    "duration_min": 20,
+    "groups": [
+     "NEU",
+     "CONS"
+    ],
+    "service": "Neurologia"
+   },
+   {
+    "id": "A09",
+    "name": "Administració i observació simulades",
+    "short_name": "Administració i observació",
+    "duration_min": 120,
+    "groups": [
+     "ENF",
+     "CADIRA"
+    ],
+    "service": "Infermeria"
+   },
+   {
+    "id": "A10",
+    "name": "Tancament de visita i revisió",
+    "short_name": "Tancament de la visita",
+    "duration_min": 20,
+    "groups": [
+     "NEU",
+     "CONS"
+    ],
+    "service": "Neurologia"
+   }
+  ],
+  "soa": {
+   "A01": {
+    "S": "X",
+    "B": "-",
+    "W4": "-",
+    "W8": "-",
+    "W12": "-",
+    "W16": "-",
+    "W20": "-",
+    "W24": "-"
+   },
+   "A02": {
+    "S": "X",
+    "B": "X",
+    "W4": "X",
+    "W8": "X",
+    "W12": "X",
+    "W16": "X",
+    "W20": "X",
+    "W24": "X"
+   },
+   "A03": {
+    "S": "X",
+    "B": "X",
+    "W4": "X",
+    "W8": "X",
+    "W12": "X",
+    "W16": "X",
+    "W20": "X",
+    "W24": "X"
+   },
+   "A04": {
+    "S": "X",
+    "B": "X",
+    "W4": "-",
+    "W8": "-",
+    "W12": "X",
+    "W16": "-",
+    "W20": "-",
+    "W24": "X"
+   },
+   "A05": {
+    "S": "X",
+    "B": "-",
+    "W4": "-",
+    "W8": "X",
+    "W12": "-",
+    "W16": "X",
+    "W20": "-",
+    "W24": "X"
+   },
+   "A06": {
+    "S": "X",
+    "B": "-",
+    "W4": "-",
+    "W8": "-",
+    "W12": "-",
+    "W16": "-",
+    "W20": "-",
+    "W24": "-"
+   },
+   "A07": {
+    "S": "O",
+    "B": "-",
+    "W4": "-",
+    "W8": "-",
+    "W12": "-",
+    "W16": "-",
+    "W20": "-",
+    "W24": "O"
+   },
+   "A08": {
+    "S": "X",
+    "B": "X",
+    "W4": "X",
+    "W8": "X",
+    "W12": "X",
+    "W16": "X",
+    "W20": "X",
+    "W24": "-"
+   },
+   "A09": {
+    "S": "-",
+    "B": "X",
+    "W4": "X",
+    "W8": "X",
+    "W12": "X",
+    "W16": "X",
+    "W20": "X",
+    "W24": "-"
+   },
+   "A10": {
+    "S": "X",
+    "B": "X",
+    "W4": "X",
+    "W8": "X",
+    "W12": "X",
+    "W16": "X",
+    "W20": "X",
+    "W24": "X"
+   }
+  },
+  "rules": [
+   {
+    "id": "R01",
+    "type": "HARD",
+    "description": "Consentiment A01 abans de la resta de proves de selecció; cap activitat de recerca abans."
+   },
+   {
+    "id": "R02",
+    "type": "HARD",
+    "description": "S dins D0-28..D0-1; B dins D0-2..D0+2, amb A09 exactament D0; altres finestres segons visites. D0 dins rang participant."
+   },
+   {
+    "id": "R03",
+    "type": "HARD",
+    "description": "A03 abans d A02 en cada visita; A08 després A02 i resultats requerits; A10 últim després de totes les activitats activades."
+   },
+   {
+    "id": "R04",
+    "type": "HARD",
+    "description": "S: A08 després informes A03 A05 A06; PET amiloide obligatori. A10 tanca S abans de la primera activitat de B."
+   },
+   {
+    "id": "R05",
+    "type": "HARD",
+    "description": "B W4 W8 W12 W16 W20: A08 després A02 i A03; A09 després A08; RM W8/W16 amb informe abans A08. A03 de la mateixa visita no necessita informe excepte S."
+   },
+   {
+    "id": "R06",
+    "type": "HARD",
+    "description": "A07 només si elegible i acceptat; si activat, es completa abans A10. PET amiloide i tau en dies diferents."
+   },
+   {
+    "id": "R07",
+    "type": "HARD",
+    "description": "Cap solapament participant ni recurs. Reserva completa en FREE; afegir 10 min postactivitat a cada recurs."
+   },
+   {
+    "id": "R08",
+    "type": "HARD",
+    "description": "A04 descans posterior 15 min; trasllat mínim 5 min entre sales A/A o B/B, 15 min A/B; prendre màxim descans/trasllat, no sumar. Màxim actiu diari segons participant."
+   },
+   {
+    "id": "R09",
+    "type": "HARD",
+    "description": "Respectar disponibilitat participant i acompanyant; totes les activitats són presencials. A03 informe 08:00 D+2; RM/PET amiloide informe 08:00 D+1."
+   },
+   {
+    "id": "R10",
+    "type": "HARD",
+    "description": "En reprogramació conservar completades, alliberar pendents cancel·lades, mantenir altres confirmades si és possible; canvis requereixen validació humana."
+   },
+   {
+    "id": "R11",
+    "type": "HARD",
+    "description": "Si no hi ha solució, informar causa, no ampliar finestres ni ometre obligatòries automàticament."
+   },
+   {
+    "id": "R12",
+    "type": "HARD",
+    "description": "Les visites segueixen l’ordre del SoA; no iniciar una visita fins al tancament de l’anterior."
+   },
+   {
+    "id": "P01",
+    "type": "SOFT",
+    "description": "Minimitzar dies presencials, esperes, desplaçaments, canvis confirmats, i desviació D0 preferit; permetre comparar prioritats."
+   }
+  ]
+ },
+ {
+  "id": "MEMO-PILOT-01",
+  "name": "MEMO-PILOT 01",
+  "version": "1.0",
+  "status": "to_review",
+  "participants": 6,
+  "period": null,
+  "example": true,
+  "visits": [
+   {
+    "id": "INI",
+    "name": "Inici",
+    "day_min": 0,
+    "day_max": 3,
+    "order": 0
+   },
+   {
+    "id": "M1",
+    "name": "Mes 1",
+    "day_min": 25,
+    "day_max": 35,
+    "order": 1
+   },
+   {
+    "id": "M3",
+    "name": "Mes 3",
+    "day_min": 80,
+    "day_max": 100,
+    "order": 2
+   }
+  ],
+  "activities": [
+   {
+    "id": "A01",
+    "name": "Consentiment informat",
+    "short_name": "Consentiment",
+    "duration_min": 30,
+    "groups": [
+     "NEU",
+     "CONS"
+    ],
+    "service": "Neurologia"
+   },
+   {
+    "id": "A02",
+    "name": "Visita neurològica i revisió clínica",
+    "short_name": "Visita neurològica",
+    "duration_min": 45,
+    "groups": [
+     "NEU",
+     "CONS"
+    ],
+    "service": "Neurologia"
+   },
+   {
+    "id": "A03",
+    "name": "Constants i extracció",
+    "short_name": "Constants i analítica",
+    "duration_min": 30,
+    "groups": [
+     "ENF",
+     "BOX"
+    ],
+    "service": "Infermeria"
+   },
+   {
+    "id": "A04",
+    "name": "Avaluació neuropsicològica",
+    "short_name": "Proves de memòria",
+    "duration_min": 75,
+    "groups": [
+     "NPS",
+     "SALA_NPS"
+    ],
+    "service": "Neuropsicologia"
+   },
+   {
+    "id": "A05",
+    "name": "RM cerebral",
+    "short_name": "Ressonància",
+    "duration_min": 50,
+    "groups": [
+     "RM",
+     "SALA_RM"
+    ],
+    "service": "Imatge"
+   },
+   {
+    "id": "A06",
+    "name": "PET amiloide",
+    "short_name": "PET amiloide",
+    "duration_min": 120,
+    "groups": [
+     "PET",
+     "SALA_PET"
+    ],
+    "service": "Imatge"
+   }
+  ],
+  "soa": {
+   "A01": {
+    "INI": "X",
+    "M1": "-",
+    "M3": "-"
+   },
+   "A02": {
+    "INI": "X",
+    "M1": "X",
+    "M3": "X"
+   },
+   "A03": {
+    "INI": "X",
+    "M1": "X",
+    "M3": "X"
+   },
+   "A04": {
+    "INI": "X",
+    "M1": "-",
+    "M3": "X"
+   },
+   "A05": {
+    "INI": "X",
+    "M1": "-",
+    "M3": "X"
+   },
+   "A06": {
+    "INI": "X",
+    "M1": "-",
+    "M3": "-"
+   }
+  },
+  "rules": [
+   {
+    "id": "M01",
+    "type": "HARD",
+    "description": "Consentiment abans de qualsevol altra prova."
+   },
+   {
+    "id": "M02",
+    "type": "HARD",
+    "description": "Màxim de 240 minuts de proves per dia i participant."
+   },
+   {
+    "id": "M03",
+    "type": "HARD",
+    "description": "La visita d’inici suma 350 minuts i es reparteix en dos dies o més."
+   }
+  ]
+ }
+]
