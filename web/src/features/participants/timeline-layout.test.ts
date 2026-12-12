@@ -4,7 +4,7 @@ import participants from '@/mocks/data/participants.json'
 import studies from '@/mocks/data/studies.json'
 import { timelineRows, timelineScale } from './timeline-layout'
 
-const [p001, p002] = participants as unknown as Participant[]
+const [p001] = participants as unknown as Participant[]
 const { activities } = studies[0] as unknown as Study
 
 it('una fila per servei i una per prova d’imatge, amb un punt per dia', () => {
@@ -24,5 +24,5 @@ it('l’escala va de la primera finestra a la darrera, i sense D0 no n’hi ha',
   expect(scale.position('2027-01-18')).toBe(0)
   expect(scale.position('2027-08-12', 1)).toBeLessThan(100)
   expect(scale.months).toHaveLength(7)
-  expect(timelineScale(p002!.visits)).toBeNull()
+  expect(timelineScale(p001!.visits.map((visit) => ({ ...visit, window: null })))).toBeNull()
 })

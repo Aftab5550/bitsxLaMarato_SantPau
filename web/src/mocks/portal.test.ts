@@ -5,6 +5,7 @@ import type { NewPortalRequest } from '@/api/portal-contract'
 import { addMinutes, daysBetween, isoWeekday, minutesBetween } from '@/lib/dates'
 import portalJson from './data/portal.json'
 import requestW4 from './data/request-w4.json'
+import { withPartialAgenda } from './partial-agenda'
 import { dispatch, type ApiCall } from './routes'
 import { CALCULATING_MS, createMockApi, MockApiError, type MockApi } from './state'
 
@@ -152,8 +153,8 @@ describe('visites', () => {
     expect(failure(() => portal.confirm('2027-03-12')).status).toBe(404)
   })
 
-  it('P009 no té cap visita', () => {
-    expect(portalAs('P009').visits()).toEqual({ stage: null, visits: [] })
+  it('un participant sense cites no té cap visita', () => {
+    expect(withPartialAgenda('P009', () => false, () => portalAs('P009')).visits()).toEqual({ stage: null, visits: [] })
   })
 
   it('el familiar sense permís veu la visita, però no la pot confirmar ni canviar', () => {

@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/api/query-client'
 import { routes } from '@/app/router'
 import { createHandlers } from '@/mocks/handlers'
+import { withPartialAgenda } from '@/mocks/partial-agenda'
 import { createMockApi } from '@/mocks/state'
 
 vi.mock('@/api/config', () => ({ API_MODE: 'mock', API_URL: 'http://api.test' }))
@@ -58,7 +59,7 @@ it('el dia ensenya recursos, conflicte i detall de la cita', async () => {
 })
 
 it('sense D0 calculat ho diu en lloc d’inventar la finestra', async () => {
-  open('/agenda?dia=2027-02-02&cita=P003-S-A05')
+  withPartialAgenda('P003', (item) => item.visit_id === 'S', () => open('/agenda?dia=2027-02-02&cita=P003-S-A05'))
   expect(await screen.findByText('Encara no està calculada: falta la data de D0.')).toBeDefined()
 })
 
@@ -112,7 +113,7 @@ it('moure a un altre dia porta la pantalla a aquell dia', async () => {
   await userEvent.click(dialog.getByRole('button', { name: /^Moure i avisar/ }))
   expect(await screen.findByText('Dt. 9 de febrer, de 8.00 a 8.50')).toBeDefined()
   expect(router.state.location.search).toBe('?dia=2027-02-09&cita=AP002')
-  expect(screen.getByText('Dades d’exemple: només hi ha cites de P001.')).toBeDefined()
+  expect(screen.queryByText(/només hi ha cites de P001/)).toBeNull()
 })
 
 it('cada rol veu el que li toca i no pot moure', async () => {
@@ -131,7 +132,7 @@ it('cada rol veu el que li toca i no pot moure', async () => {
 })
 
 it('una setmana sense calendari ho explica', async () => {
-  open('/agenda?dia=2027-05-03')
+  open('/agenda?dia=2027-11-03')
   expect(await screen.findByText(/Encara no hi ha calendari publicat/)).toBeDefined()
 })
 

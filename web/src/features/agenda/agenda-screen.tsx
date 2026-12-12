@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAgenda } from '@/api/agenda'
-import { IS_DEMO } from '@/api/demo'
 import type { AgendaResponse, ISODate } from '@/api/contract'
 import { useActivityNames, useStudyNames } from '@/api/studies'
 import { focusContent } from '@/app/focus'
@@ -26,8 +25,6 @@ import {
 import { WeekGrid } from './week-grid'
 
 const text = ca.agenda
-/** Única setmana amb les cites de tots els participants a les dades d'exemple. */
-const FULL_EXAMPLE_WEEK = '2027-02-01'
 const isDay = (value: string | null): value is ISODate => /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && !Number.isNaN(Date.parse(value!))
 
 /** Dia, vista, agrupació i cita triada viuen a l'adreça: es poden recarregar i enllaçar. */
@@ -92,9 +89,6 @@ export function AgendaScreen() {
           <ConflictBanner key={group.incidentId} group={group} names={names} />
         ))}
         {data.slots.length === 0 && <p className="mb-3 text-small text-ink-soft">{text.notPublished}</p>}
-        {IS_DEMO && monday !== FULL_EXAMPLE_WEEK && (
-          <p className="mb-3 text-small text-ink-soft">{text.onlyP001}</p>
-        )}
         {rows.length === 0 ? (
           <EmptyState title={text.empty} />
         ) : week ? (

@@ -9,6 +9,7 @@ import { createQueryClient } from '@/api/query-client'
 import { routes } from '@/app/router'
 import w4Json from '@/mocks/data/request-w4.json'
 import { createHandlers } from '@/mocks/handlers'
+import { withPartialAgenda } from '@/mocks/partial-agenda'
 import { createMockApi, type MockApi } from '@/mocks/state'
 
 vi.mock('@/api/config', () => ({ API_MODE: 'mock', API_URL: 'http://api.test' }))
@@ -115,7 +116,7 @@ it('si falla la xarxa, no surt confirmada i es pot reintentar', async () => {
 })
 
 it('P009 llegeix que encara no té cap visita programada', async () => {
-  open('/pacient', 'P009')
+  withPartialAgenda('P009', () => false, () => open('/pacient', 'P009'))
   expect(await screen.findByText('Encara no té cap visita programada. L’avisarem.')).toBeDefined()
 })
 

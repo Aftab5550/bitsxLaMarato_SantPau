@@ -158,7 +158,6 @@ export const ca = {
     noService: 'Sense servei',
     noServiceToday: 'Sense servei aquest dia',
     notPublished: 'Encara no hi ha calendari publicat per a aquesta setmana. No s’hi poden programar cites.',
-    onlyP001: 'Dades d’exemple: només hi ha cites de P001.',
     empty: 'No hi ha cites en aquestes dates',
     unavailable: 'No disponible',
     free: 'Lliure',

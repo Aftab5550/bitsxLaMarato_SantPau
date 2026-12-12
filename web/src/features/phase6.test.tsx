@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/api/query-client'
 import { routes } from '@/app/router'
 import { createHandlers } from '@/mocks/handlers'
+import { withPartialAgenda } from '@/mocks/partial-agenda'
 import { createMockApi } from '@/mocks/state'
 
 vi.mock('@/api/config', () => ({ API_MODE: 'mock', API_URL: 'http://api.test' }))
@@ -32,7 +33,9 @@ function open(path: string, userId = 'coordinacio') {
 }
 
 it('la llista de participants es filtra i porta a la fitxa', async () => {
-  const { router } = open('/participants?situacio=change_requested')
+  const { router } = withPartialAgenda('P002', (item) => item.visit_id === 'S', () =>
+    open('/participants?situacio=change_requested'),
+  )
   expect(await screen.findByText('1 de 10 participants')).toBeDefined()
   await userEvent.click(screen.getByRole('link', { name: 'P002' }))
   expect(router.state.location.pathname).toBe('/participants/P002')
@@ -58,7 +61,8 @@ it('la fitxa ensenya la visita actual, el que falta i les altres pestanyes', asy
 })
 
 it('sense totes les cites, la visita diu què falta per programar', async () => {
-  open('/participants/P005')
+  const done = ['A01', 'A02', 'A03', 'A04', 'A05']
+  withPartialAgenda('P005', (item) => item.visit_id === 'S' && done.includes(item.activity_id), () => open('/participants/P005'))
   expect(await screen.findByText('0 de 8 proves fetes. Finestra sense calcular.')).toBeDefined()
   expect(screen.getAllByText('Per programar')).toHaveLength(3)
 })
