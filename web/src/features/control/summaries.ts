@@ -1,4 +1,5 @@
 import type { Appointment, CapacityWeek, IncidentSummary, ISODateTime } from '@/api/contract'
+import { isFull } from '@/features/capacity/summary'
 import { ca } from '@/i18n/ca'
 import { dayOf, daysBetween, formatDayLong, formatMonth, formatTime } from '@/lib/dates'
 
@@ -16,8 +17,6 @@ export function urgentText(
   if (days === 1) return ca.control.urgentTomorrow(formatTime(first))
   return ca.control.urgentLater(formatDayLong(first), formatTime(first))
 }
-
-export const isFull = (week: CapacityWeek) => week.used.length >= week.total_slots
 
 /** Només diu "plena tot el mes" si ho són totes les setmanes que comencen aquest mes. */
 export function petTitle(weeks: readonly CapacityWeek[], now: ISODateTime): string {

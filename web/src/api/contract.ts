@@ -269,6 +269,8 @@ export interface CapacityRisk {
   deadline: ISODate
   detail: string
   actions: SuggestedAction[]
+  /** Imprevist on es registren les accions, o null si encara no n'hi ha */
+  incident_id: string | null
 }
 export interface CapacityResponse { resources: CapacityResource[]; risks: CapacityRisk[] }
 export interface SectionAvailability {
@@ -277,6 +279,8 @@ export interface SectionAvailability {
   updated_at: ISODateTime
   next_month: 'ok' | 'missing'
   can_edit: boolean
+  /** Imprevist obert perquè falta el calendari (E08), on s'envia el recordatori */
+  incident_id: string | null
 }
 export interface BlockRequest { resource_id: string; start: ISODateTime; end: ISODateTime; reason: string }
 export interface BlockPreview { affected: Appointment[] }

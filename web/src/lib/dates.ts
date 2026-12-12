@@ -104,6 +104,16 @@ export function formatMonth(iso: ISODate | ISODateTime): string {
   return MONTHS[toUTC(iso).getUTCMonth()]!
 }
 
+/** Dilluns = 1: "dimecres i divendres" es fa amb formatList. */
+export function weekdayName(weekday: number): string {
+  return WEEKDAYS[weekday % 7]!
+}
+
+/** Primer dia del mes següent */
+export function nextMonth(iso: ISODate | ISODateTime): ISODate {
+  return `${addDays(`${iso.slice(0, 7)}-01`, 31).slice(0, 7)}-01`
+}
+
 /** Dt. */
 export function formatWeekday(iso: ISODate | ISODateTime): string {
   return WEEKDAYS_SHORT[toUTC(iso).getUTCDay()]!

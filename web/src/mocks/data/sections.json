@@ -4,34 +4,39 @@
   "name": "Neurologia",
   "updated_at": "2027-01-28T10:00",
   "next_month": "ok",
-  "can_edit": true
+  "can_edit": true,
+  "incident_id": null
  },
  {
   "group": "NPS",
   "name": "Neuropsicologia",
   "updated_at": "2027-01-04T09:00",
   "next_month": "missing",
-  "can_edit": true
+  "can_edit": true,
+  "incident_id": "INC-E08"
  },
  {
   "group": "ENF",
   "name": "Infermeria",
   "updated_at": "2027-01-29T11:00",
   "next_month": "ok",
-  "can_edit": true
+  "can_edit": true,
+  "incident_id": null
  },
  {
   "group": "PET",
   "name": "PET",
   "updated_at": "2027-01-29T12:00",
   "next_month": "ok",
-  "can_edit": true
+  "can_edit": true,
+  "incident_id": null
  },
  {
   "group": "RM",
   "name": "Ressonància",
   "updated_at": "2027-02-01T12:00",
   "next_month": "ok",
-  "can_edit": true
+  "can_edit": true,
+  "incident_id": null
  }
 ]

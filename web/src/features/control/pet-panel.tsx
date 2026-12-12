@@ -3,10 +3,11 @@ import { useCapacity } from '@/api/capacity'
 import { useSession } from '@/app/session'
 import { QueryView } from '@/components/data-states'
 import { Button } from '@/components/ui/button'
+import { isFull } from '@/features/capacity/summary'
 import { ca } from '@/i18n/ca'
 import { dayOf, formatDayMonth, formatDayMonthShort } from '@/lib/dates'
 import { cn } from '@/lib/utils'
-import { isFull, petTitle } from './summaries'
+import { petTitle } from './summaries'
 
 const PET = 'PET01'
 const WEEKS = 5

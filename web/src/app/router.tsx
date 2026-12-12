@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AgendaScreen } from '@/features/agenda/agenda-screen'
 import { AuditScreen } from '@/features/audit/audit-screen'
+import { CapacityScreen } from '@/features/capacity/capacity-screen'
 import { ControlScreen } from '@/features/control/control-screen'
 import { IncidentListScreen } from '@/features/incidents/incident-list-screen'
 import { IncidentScreen } from '@/features/incidents/incident-screen'
@@ -44,7 +45,7 @@ export const routes: RouteObject[] = [
           screen('/imprevistos/:id', 'incidents', <IncidentScreen />),
           pending('/participants', 'participants', ca.nav.participants, ca.pending.participants),
           pending('/participants/:id', 'participants', ca.titles.participant, ca.pending.participant),
-          pending('/capacitat', 'capacity', ca.nav.capacity, ca.pending.capacity),
+          screen('/capacitat', 'capacity', <CapacityScreen />),
           pending('/el-meu-dia', 'my_day', ca.nav.my_day, ca.pending.my_day),
           pending('/estudis', 'studies', ca.nav.studies, ca.pending.studies),
           pending('/estudis/importar', 'studies', ca.titles.importStudy, ca.pending.importStudy),

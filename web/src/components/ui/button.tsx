@@ -22,6 +22,7 @@ export const buttonVariants = cva(
   },
 )
 
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>
 type ButtonProps = ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }
 
 export function Button({ className, variant, asChild = false, type = 'button', ...props }: ButtonProps) {

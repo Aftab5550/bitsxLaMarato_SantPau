@@ -257,6 +257,30 @@ describe('tancar una franja', () => {
     expect(mock.session()).toMatchObject({ agenda_version: 2, open_incidents: 3 })
   })
 
+  it('la capacitat compta forats sencers i baixa en tancar una franja', () => {
+    const totals = (id: string) =>
+      mock.capacity({ from: '2027-02-01' }).resources.find((item) => item.resource_id === id)!.weeks.map((week) => week.total_slots)
+    expect(totals('PET01')).toEqual([4, 2, 4, 4, 2, 4, 4, 1])
+    expect(totals('RM01')).toEqual([8, 8, 12, 12, 8, 12, 12, 8])
+
+    // Queden 120 minuts lliures: hi cap la PET, però no el marge.
+    mock.createBlock({ resource_id: 'PET01', start: '2027-03-03T08:00', end: '2027-03-03T10:00', reason: 'Calibratge' })
+    expect(totals('PET01')[4]).toBe(1)
+  })
+
+  it('no es pot tancar una franja passada', () => {
+    const past = { resource_id: 'NPS01', start: '2027-02-01T08:00', end: '2027-02-01T09:00', reason: 'Formació' }
+    expect(failure(() => mock.previewBlock(past))).toEqual({ status: 422, code: 'invalid' })
+  })
+
+  it('en rebutjar la petició, P002 deixa d’estar en risc', () => {
+    expect(mock.capacity().risks).toHaveLength(1)
+    mock.reject('INC-P002', { reason: 'Finalment pot venir' })
+    const { risks, resources } = mock.capacity()
+    expect(risks).toEqual([])
+    expect(resources.flatMap((item) => item.weeks).flatMap((week) => week.used).some((item) => item.at_risk)).toBe(false)
+  })
+
   it('direcció i professionals no en poden tancar cap', () => {
     for (const id of ['direccio', 'neu01']) {
       mock.login(id)

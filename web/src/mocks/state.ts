@@ -78,6 +78,9 @@ const isClosed = (incident: Incident) => incident.status === 'resolved' || incid
 const isLive = (appointment: Appointment) => appointment.status !== 'cancelled'
 const isFuture = (appointment: Appointment) => !['cancelled', 'done', 'in_progress'].includes(appointment.status)
 
+/** Durada de la prova més el marge: PET de 120 min i ressonància de 50. */
+const SLOT_MINUTES: Record<string, number> = { PET01: 130, RM01: 60 }
+
 export interface MockApiOptions {
   userId?: string | null
   onUserChange?: (userId: string) => void
@@ -401,6 +404,17 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     return structuredClone(target)
   }
 
+  /** Els forats que ocupen aquestes cites deixen d'estar en risc. */
+  const clearRisk = (appointmentIds: string[]) => {
+    const appointments = data.agenda.appointments.filter((item) => appointmentIds.includes(item.id))
+    for (const used of data.capacity.resources.flatMap((item) => item.weeks).flatMap((week) => week.used)) {
+      const match = appointments.some(
+        (item) => item.participant_id === used.participant_id && item.activity_id === used.activity_id,
+      )
+      if (match) used.at_risk = false
+    }
+  }
+
   const reject = (id: string, body: RejectRequest): Incident => {
     authorize('incident:decide')
     const target = findIncident(id)
@@ -417,6 +431,8 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
         })
       }
       refreshParticipants()
+      data.capacity.risks = data.capacity.risks.filter((risk) => risk.incident_id !== target.id)
+      clearRisk(target.affected_appointments)
     }
     log({
       action: 'alternatives_rejected',
@@ -479,6 +495,20 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
 
   // ---------- Agenda ----------
 
+  /** R04 i R05: la validació d'elegibilitat (A08) espera aquests informes de la mateixa visita. */
+  const neededBy = (appointment: Appointment): Appointment['needed_by'] => {
+    const reports = appointment.visit_id === 'S' ? ['A03', 'A05', 'A06'] : ['A05']
+    if (appointment.result.status !== 'pending' || !reports.includes(appointment.activity_id)) return null
+    const next = data.agenda.appointments.find(
+      (item) =>
+        isLive(item) &&
+        item.activity_id === 'A08' &&
+        item.participant_id === appointment.participant_id &&
+        item.visit_id === appointment.visit_id,
+    )
+    return next ? { activity_id: next.activity_id, start: next.start } : null
+  }
+
   const agenda = (query: { from?: string; to?: string; study_id?: string } = {}): AgendaResponse => {
     authorize('view:agenda')
     const from = query.from ?? data.agenda.from
@@ -495,20 +525,6 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
       ).map((item) => ({ ...item, needed_by: neededBy(item) })),
     })
   }
-  /** R04 i R05: la validació d'elegibilitat (A08) espera aquests informes de la mateixa visita. */
-  const neededBy = (appointment: Appointment): Appointment['needed_by'] => {
-    const reports = appointment.visit_id === 'S' ? ['A03', 'A05', 'A06'] : ['A05']
-    if (appointment.result.status !== 'pending' || !reports.includes(appointment.activity_id)) return null
-    const next = data.agenda.appointments.find(
-      (item) =>
-        isLive(item) &&
-        item.activity_id === 'A08' &&
-        item.participant_id === appointment.participant_id &&
-        item.visit_id === appointment.visit_id,
-    )
-    return next ? { activity_id: next.activity_id, start: next.start } : null
-  }
-
 
   const checkMove = (body: MoveRequest): MoveCheck => {
     authorize('appointment:move')
@@ -604,6 +620,32 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
 
   // ---------- Capacitat i disponibilitat ----------
 
+  /** Forats on hi cap una prova sencera amb el marge, descomptant les franges tancades. */
+  const countSlots = (resourceId: string, weekStart: string, needed: number): number => {
+    const weekEnd = addDays(weekStart, 7)
+    const ranges: { start: string; end: string }[] = []
+    for (const { start, end, status, resource_id } of data.agenda.slots) {
+      if (resource_id !== resourceId || status === 'BUSY' || start < weekStart || start >= weekEnd) continue
+      const last = ranges.at(-1)
+      if (last && start === last.end) last.end = end
+      else ranges.push({ start, end })
+    }
+    const open = data.agenda.blocks
+      .filter((block) => block.resource_id === resourceId)
+      .reduce(
+        (free, block) =>
+          free.flatMap((range) =>
+            overlaps(range.start, range.end, block.start, block.end)
+              ? [{ start: range.start, end: block.start }, { start: block.end, end: range.end }]
+              : [range],
+          ),
+        ranges,
+      )
+    return open
+      .filter((range) => range.start < range.end)
+      .reduce((total, range) => total + Math.floor(minutesBetween(range.start, range.end) / needed), 0)
+  }
+
   const capacity = (query: { from?: string; weeks?: number } = {}): CapacityResponse => {
     authorize('view:capacity')
     const firstWeek = query.from ? startOfWeek(query.from) : ''
@@ -611,7 +653,13 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
       ...data.capacity,
       resources: data.capacity.resources.map((resource) => ({
         ...resource,
-        weeks: resource.weeks.filter((week) => week.week_start >= firstWeek).slice(0, query.weeks),
+        weeks: resource.weeks
+          .filter((week) => week.week_start >= firstWeek)
+          .slice(0, query.weeks)
+          .map((week) => ({
+            ...week,
+            total_slots: countSlots(resource.resource_id, week.week_start, SLOT_MINUTES[resource.resource_id]!),
+          })),
       })),
     })
   }
@@ -630,6 +678,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     if (!resource) throw notFound(`No existeix el recurs ${body.resource_id}.`)
     authorize('availability:edit', { group: resource.group })
     if (!(body.start < body.end)) throw invalid('L’hora final ha de ser posterior a la inicial.')
+    if (body.end <= now()) throw invalid('Aquesta franja ja ha passat.')
     const affected = data.agenda.appointments.filter(
       (item) =>
         isFuture(item) &&

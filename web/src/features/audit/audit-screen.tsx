@@ -20,7 +20,7 @@ import { auditToCsv, downloadCsv } from './csv'
 
 const text = ca.audit
 const ALL = 'all'
-const FILTER = 'h-8 text-small'
+const FILTER = 'h-8 text-small font-semibold'
 const COLUMN_CLASS = { actor: 'w-42.5', affects: 'w-37.5' }
 const PERIODS = [
   { value: 'today', label: text.filters.today },

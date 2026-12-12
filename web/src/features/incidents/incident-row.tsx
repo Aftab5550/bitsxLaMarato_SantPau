@@ -4,18 +4,24 @@ import type { IncidentSummary } from '@/api/contract'
 import { useCan } from '@/app/session'
 import { ActionError } from '@/components/data-states'
 import { StatusTag, UrgencyTag } from '@/components/status-tag'
-import { Button } from '@/components/ui/button'
+import { Button, type ButtonVariant } from '@/components/ui/button'
 import { ca } from '@/i18n/ca'
 import { formatTime } from '@/lib/dates'
 
-export function ReminderAction({ incident, primary }: { incident: IncidentSummary; primary: boolean }) {
+interface ReminderActionProps {
+  incident: IncidentSummary
+  variant: ButtonVariant
+  className?: string
+}
+
+export function ReminderAction({ incident, variant, className }: ReminderActionProps) {
   const remind = useRemind(incident.id)
   if (incident.reminder) {
     return <StatusTag tone="confirmed">{ca.incidents.reminded(formatTime(incident.reminder.at))}</StatusTag>
   }
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button variant={primary ? 'primary' : 'secondary'} disabled={remind.isPending} onClick={() => remind.mutate()}>
+      <Button variant={variant} className={className} disabled={remind.isPending} onClick={() => remind.mutate()}>
         {ca.incidents.action.send_reminder}
       </Button>
       <ActionError error={remind.error} />
@@ -38,7 +44,7 @@ export function IncidentRow({ incident, primary }: { incident: IncidentSummary; 
       </div>
       <div className="shrink-0">
         {incident.action === 'send_reminder' && can('incident:remind') ? (
-          <ReminderAction incident={incident} primary={primary} />
+          <ReminderAction incident={incident} variant={primary ? 'primary' : 'secondary'} />
         ) : (
           <Button asChild variant={primary && decides ? 'primary' : 'secondary'}>
             <Link to={`/imprevistos/${incident.id}`}>

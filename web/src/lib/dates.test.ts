@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  formatDayRange, addDays, addMinutes, daysBetween, formatDayFull, formatDayLong, formatDayMonth, formatDayMonthShort,
+  formatDayRange, nextMonth, weekdayName, addDays, addMinutes, daysBetween, formatDayFull, formatDayLong, formatDayMonth, formatDayMonthShort,
   formatDayShort, formatDayTime, formatTime, formatTimeRange, isoWeekday, minutesBetween, startOfWeek,
 } from './dates'
 
@@ -30,6 +30,11 @@ describe('format de dates', () => {
     expect(formatDayRange('2027-02-21', '2027-02-25')).toBe('del 21 al 25 de febrer')
     expect(formatDayRange('2027-02-01', '2027-02-05')).toBe('de l’1 al 5 de febrer')
     expect(formatDayRange('2027-02-28', '2027-03-03')).toBe('del 28 de febrer al 3 de març')
+  })
+
+  it('sap el nom del dia i el mes següent', () => {
+    expect([1, 3, 7].map(weekdayName)).toEqual(['dilluns', 'dimecres', 'diumenge'])
+    expect([nextMonth('2027-01-31T10:00'), nextMonth('2027-12-01')]).toEqual(['2027-02-01', '2028-01-01'])
   })
 
   it('rebutja textos que no són dates', () => {

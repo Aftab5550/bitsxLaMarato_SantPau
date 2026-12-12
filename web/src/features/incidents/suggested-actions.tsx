@@ -58,16 +58,19 @@ function ActionDialog({ incident, action, primary }: { incident: Incident; actio
   )
 }
 
+/** Botó per encarregar-se d'una acció, o qui ja ho ha fet. */
+export function ActionControl({ incident, action }: { incident: Incident; action: SuggestedAction }) {
+  const can = useCan()
+  const taken = incident.taken_actions.find((item) => item.kind === action.kind)
+  if (taken) return <StatusTag tone="confirmed">{text.actionTaken(taken.by, formatTime(taken.at))}</StatusTag>
+  if (!action.applicable || !can('incident:decide')) return null
+  const first = incident.suggested_actions.find((item) => item.applicable)
+  return <ActionDialog incident={incident} action={action} primary={action.kind === first?.kind} />
+}
+
 /** Opcions perquè les valori una persona. Cap s'aplica sola. */
 export function SuggestedActions({ incident }: { incident: Incident }) {
   const can = useCan()
-  const firstApplicable = incident.suggested_actions.find((action) => action.applicable)
-  const control = (action: SuggestedAction) => {
-    const taken = incident.taken_actions.find((item) => item.kind === action.kind)
-    if (taken) return <StatusTag tone="confirmed">{text.actionTaken(taken.by, formatTime(taken.at))}</StatusTag>
-    if (!action.applicable || !can('incident:decide')) return null
-    return <ActionDialog incident={incident} action={action} primary={action === firstApplicable} />
-  }
   return (
     <section className="mt-6">
       <h2 className="text-section">{text.whatToDo}</h2>
@@ -78,13 +81,13 @@ export function SuggestedActions({ incident }: { incident: Incident }) {
               <h3 className={cn('text-item', !action.applicable && 'text-ink-soft')}>{action.title}</h3>
               <p className="mt-0.5 text-small text-ink-soft">{action.detail}</p>
             </div>
-            {control(action)}
+            <ActionControl incident={incident} action={action} />
           </li>
         ))}
         {incident.action === 'send_reminder' && (
           <li className={ROW}>
             <p className="text-item">{text.remindSection}</p>
-            {can('incident:remind') && <ReminderAction incident={incident} primary />}
+            {can('incident:remind') && <ReminderAction incident={incident} variant="primary" />}
           </li>
         )}
       </ul>
