@@ -9,12 +9,19 @@ Funciona con una API simulada: datos sintéticos y en memoria. Al parar el servi
 
 ## Arrancar
 
-Hace falta Node 24.
+Hace falta Node 24. Para que el motor de optimización (OR-Tools CP-SAT) calcule alternativas en directo, hace falta también Python 3.12 con las dependencias de `backend/requirements.txt`:
 
 ```bash
+# Desde la raíz del repositorio (una sola vez, para activar el motor)
+python -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt   # En Windows: .venv\Scripts\pip install -r backend\requirements.txt
+
+# Desde web/
 npm install
 npm run demo
 ```
+
+`npm run demo` levanta automáticamente el motor Python en `http://127.0.0.1:8001` si encuentra `.venv` (o usa `ENGINE_URL` si ya está en marcha) y muestra `Motor: en marxa`. Si no hay Python instalado o el motor se detiene, la demo sigue funcionando con las alternativas preparadas (`Motor: no disponible, es faran servir les alternatives preparades`).
 
 Al acabar escribe las direcciones para el ordenador y para el móvil. Para usar otro puerto: `PORT=5201 npm run demo`, o en PowerShell `$env:PORT=5201; npm run demo`.
 

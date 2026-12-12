@@ -2,7 +2,7 @@
 
 Recorre los 121 requisitos de «Checklist por usuario NEURO-RUTA» (111 del enunciado y 10 añadidos por el equipo) y dice en qué pantalla y en qué fichero de `web/` está cada uno. Estado a 12-12-2026.
 
-**La web funciona hoy con una API simulada.** Las alternativas, las comprobaciones de reglas y los avisos son datos de ejemplo hasta que se conecte al backend y al motor.
+**En `npm run demo` con entorno Python (`.venv`), el cálculo de alternativas y la validación de reglas `R01–R12` corren en directo sobre el motor CP-SAT (`backend/app/main.py`).** El estado de la sesión, el portal y los avisos siguen viviendo en memoria en el servidor Node; si no hay Python, se usan las alternativas preparadas como plan B.
 
 ## Cómo leerlo
 
@@ -27,7 +27,6 @@ Las rutas son relativas a la dirección de la web, por ejemplo `http://127.0.0.1
 **Lo que falta y más se nota**
 
 - **Avisos fuera de la web (2.25, 2.32):** no se envía ningún SMS ni correo, y el teléfono es de ejemplo (2.39).
-- **Alternativas a lo que pide un participante (2.35):** solo están calculadas para la semana 4 de P001.
 - **Importar Excel o CSV (4.2):** no está.
 - **Textos del portal:** preparación, preguntas y documentos son de ejemplo. Los tiene que validar el equipo clínico y, cuando toque, el promotor y el comité ético.
 - **Disponibilidad (1.4, 1.8, 1.23):** se puede cerrar una franja, pero no abrirla.
@@ -46,7 +45,7 @@ El recorrido E10 se probó con un móvil real el 12-12-2026, antes de añadir Di
 | 2.32 | Recordatorios de citas | Parcial | `/pacient`, «Recordatoris»: de 2 a 7 días antes y la víspera, dentro de la app. El SMS solo se enseña como ejemplo: no se envía nada fuera. | [notices.tsx](src/portal/notices.tsx) |
 | 2.33 | Confirmación de citas | Sí | «Confirmo que vindré», en Inici y en el detalle, para el día entero y se puede deshacer. El equipo ve en la cita quién lo ha confirmado. | [confirm-visit.tsx](src/portal/confirm-visit.tsx), [appointment-panel.tsx](src/features/agenda/appointment-panel.tsx) |
 | 2.34 | Cancelación de citas | Sí | «No puc venir», «Anul·lar la visita». La cita se mantiene hasta que coordinación confirma la anulación en `/imprevistos`. | [request-screen.tsx](src/portal/request-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
-| 2.35 | Solicitud de reprogramación por el participante | Sí | «No puc venir»: cambiar el día o la hora, con motivo y preferencias. Las alternativas calculadas solo están preparadas para la semana 4 de P001 (11 de marzo). Para el resto, coordinación mueve la cita a mano. | [request-screen.tsx](src/portal/request-screen.tsx), [request-status.tsx](src/portal/request-status.tsx) |
+| 2.35 | Solicitud de reprogramación por el participante | Sí | «No puc venir»: cambiar el día o la hora, con motivo y preferencias. Con `npm run demo` y el motor Python activo, calcula hasta 3 alternativas válidas en directo para cualquier visita de P001–P010. Sin motor, usa las preparadas para W4 de P001. | [request-screen.tsx](src/portal/request-screen.tsx), [request-status.tsx](src/portal/request-status.tsx) |
 | 2.36 | Instrucciones logísticas | Sí | Detalle de la visita: hora de llegada, edificio, plano, qué es cada prueba, qué llevar y acompañante. Son textos de ejemplo: los tiene que validar el equipo clínico. | [visit-screen.tsx](src/portal/visit-screen.tsx), [building-map.tsx](src/portal/building-map.tsx) |
 | 2.37 | Consultas / chatbot con información autorizada | Sí | `/pacient/ajuda`: buscador sobre un catálogo cerrado de 8 respuestas, cada una con quién la autorizó y cuándo. No hay IA que redacte. Textos de ejemplo. | [help-screen.tsx](src/portal/help-screen.tsx), [faq.ts](src/portal/faq.ts) |
 | 2.38 | Derivar dudas clínicas al equipo | Sí | Si la pregunta es clínica o no está en el catálogo, no responde y ofrece enviarla al equipo. La respuesta llega a «Les meves consultes». Se reconoce por palabras: puede no detectar alguna. | [faq.ts](src/portal/faq.ts), [help-screen.tsx](src/portal/help-screen.tsx), [messages-tab.tsx](src/features/participants/messages-tab.tsx) |
@@ -136,9 +135,9 @@ El recorrido E10 se probó con un móvil real el 12-12-2026, antes de añadir Di
 | 2.6 | Respetar descansos | Motor | R08 en las comprobaciones. `/agenda` dibuja el margen de 10 minutos tras cada cita. | [alternatives.tsx](src/features/incidents/alternatives.tsx), [day-grid.tsx](src/features/agenda/day-grid.tsx) |
 | 2.7 | Disponibilidad del participante | Motor | En E05 se ve qué días puede venir. La ficha aún no enseña su disponibilidad semanal, aunque el contrato la incluye. | [cause-panel.tsx](src/features/incidents/cause-panel.tsx) |
 | 2.8 | Disponibilidad del acompañante | Motor | La ficha solo indica si hace falta en las pruebas de memoria. | [participant-screen.tsx](src/features/participants/participant-screen.tsx) |
-| 2.9 | Cruzar profesionales, equipos y espacios | Motor | `/agenda` muestra los tres. «Moure a mà» comprueba R07 con la API simulada. | [move-dialog.tsx](src/features/agenda/move-dialog.tsx), [agenda-screen.tsx](src/features/agenda/agenda-screen.tsx) |
+| 2.9 | Cruzar profesionales, equipos y espacios | Sí | `/agenda` muestra los tres. «Moure a mà» comprueba las 12 reglas (`R01–R12`) contra el motor en `npm run demo` (o `R07` si el motor no está activo). | [move-dialog.tsx](src/features/agenda/move-dialog.tsx), [agenda-screen.tsx](src/features/agenda/agenda-screen.tsx) |
 | 2.10 | Estado y fase del participante | Motor | La ficha y la lista enseñan fase y recorrido. | [participant-screen.tsx](src/features/participants/participant-screen.tsx), [participants-table.tsx](src/features/participants/participants-table.tsx) |
-| 2.11 | Encontrar citas válidas sin supervisión constante | Motor | El resultado se ve en `/imprevistos/INC-E01`. La web no calcula; hoy las alternativas son de ejemplo. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx) |
+| 2.11 | Encontrar citas válidas sin supervisión constante | Sí | El motor CP-SAT calcula alternativas en directo en peticiones de cambio, cierres de franja y «Tornar a calcular» (y mantiene las preparadas como respaldo). | [incident-screen.tsx](src/features/incidents/incident-screen.tsx) |
 
 ### Comparación de alternativas
 
@@ -157,7 +156,7 @@ El recorrido E10 se probó con un móvil real el 12-12-2026, antes de añadir Di
 |---|---|---|---|---|
 | 2.18 | Gestionar cancelaciones | Sí | `/imprevistos`, petición de anulación: coordinación la confirma o la rechaza con un motivo (E10 con P002). Los huecos quedan libres y las pruebas, por programar. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
 | 2.19 | Gestionar averías de equipos | Sí | `/imprevistos/INC-E01`, de principio a fin. | [incident-screen.tsx](src/features/incidents/incident-screen.tsx), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
-| 2.20 | Gestionar ausencias | Parcial | Cerrar la franja de un profesional marca sus citas y abre un imprevisto. La demo no calcula alternativas para ese caso: se mueven a mano. | [block-dialog.tsx](src/features/capacity/block-dialog.tsx), [move-dialog.tsx](src/features/agenda/move-dialog.tsx) |
+| 2.20 | Gestionar ausencias | Sí | Cerrar la franja de un profesional en `/capacitat` marca sus citas, abre un imprevisto y calcula alternativas reales en directo con el motor. | [block-dialog.tsx](src/features/capacity/block-dialog.tsx), [move-dialog.tsx](src/features/agenda/move-dialog.tsx) |
 | 2.21 | Conservar las actividades completadas | Motor | «Moure a mà» no aparece en citas hechas. En las alternativas lo garantiza el motor (R10). | [appointment-panel.tsx](src/features/agenda/appointment-panel.tsx) |
 | 2.22 | Minimizar cambios en citas confirmadas | Motor | La alternativa «Menys canvis» y las confirmadas que se mueven se ven al comparar. | [metrics.ts](src/features/incidents/metrics.ts) |
 | 2.23 | Proponer alternativas | Sí | `/imprevistos/INC-E01`, hasta tres. | [alternatives.tsx](src/features/incidents/alternatives.tsx) |
@@ -221,7 +220,7 @@ El recorrido E10 se probó con un móvil real el 12-12-2026, antes de añadir Di
 | 4.6 | Usar solo datos sintéticos | Sí | Se avisa en `/entrar` y en `/pacient/entrar`, y la cabecera indica que la fecha es simulada. Participantes y familiares salen por código y relación, nunca por nombre. | [login.tsx](src/app/login.tsx), [header.tsx](src/app/header.tsx), [login-screen.tsx](src/portal/login-screen.tsx) |
 | 5.1 | Utilidad: reduce el trabajo manual | Parcial | Centre de control reúne lo que pide una decisión, y confirmaciones y peticiones llegan sin llamadas. No se ha medido el ahorro ni se ha probado con usuarios. | [control-screen.tsx](src/features/control/control-screen.tsx), [request-screen.tsx](src/portal/request-screen.tsx) |
 | 5.2 | Experiencia de uso clara | Sí | Toda la web: teclado, contraste AA y estados de carga, vacío y error. El portal, además: texto de 19 px, botones de 56 px y letra al 200 %. Falta probarlo con lector de pantalla y con participantes. | [data-states.tsx](src/components/data-states.tsx), [components.tsx](src/portal/components.tsx) |
-| 5.3 | Fiabilidad: respeta las restricciones | Motor | La web pinta R01 a R12 y no deja aprobar si alguna falla. Con la API simulada esas comprobaciones son de ejemplo. | [metrics.ts](src/features/incidents/metrics.ts), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
+| 5.3 | Fiabilidad: respeta las restricciones | Sí | La web pinta R01 a R12 y no deja aprobar si alguna falla. En `npm run demo` con el motor activo, tanto las alternativas como «Moure a mà» pasan por el validador independiente (`validate_schedule`). | [metrics.ts](src/features/incidents/metrics.ts), [decision-form.tsx](src/features/incidents/decision-form.tsx) |
 | 5.4 | Fiabilidad: detecta conflictos | Sí | Los muestra en agenda, Centre de control y ficha (1.17). Detectarlos es cosa de la API; la simulada solo mira R07. | [rows.ts](src/features/agenda/rows.ts) |
 | 5.5 | Una persona valida las decisiones | Sí | Ver 2.24. Lo que pide un participante tampoco cambia nada hasta que coordinación decide. | [decision-form.tsx](src/features/incidents/decision-form.tsx) |
 | 5.6 | Trazabilidad | Sí | Ver 1.18 a 1.21. También queda lo que hacen participantes y familiares, sin copiar el texto del diario ni de las consultas. | [audit-screen.tsx](src/features/audit/audit-screen.tsx), [audit-detail.tsx](src/features/audit/audit-detail.tsx) |
@@ -236,7 +235,7 @@ El recorrido E10 se probó con un móvil real el 12-12-2026, antes de añadir Di
 |---|---|---|---|
 | E01 | Avería de la RM | Sí | `/imprevistos/INC-E01`: comparar, aprobar y verlo en `/registre`. El portal de P001, P003 y P004 avisa de la nueva hora. |
 | E02 | Un participante cancela el consentimiento | No | No está preparado en la demo. |
-| E03 | PET fuera de servicio un día | Parcial | Se puede cerrar la franja en `/capacitat`. Abre un imprevisto, sin alternativas calculadas. |
+| E03 | PET fuera de servicio un día | Sí | Se puede cerrar la franja de `PET01` en `/capacitat`. Abre un imprevisto y calcula alternativas reales con el motor. |
 | E04 | Retraso del informe de RM | No | No está preparado en la demo. |
 | E05 | P003 solo puede dos mañanas | Sí | Menú del usuario, «Simular E05». |
 | E06 | PET bloqueada todo un periodo | No | No está preparado en la demo. |

@@ -1,5 +1,27 @@
 # Plan Better, Research Better — Reparto del Equipo, Contexto y Hoja de Ruta (BitsxLaMarató 2026)
 
+## Arranque rápido de la demo integrada (Web + Portal + Motor CP-SAT)
+
+Requisitos: **Node 24** y **Python 3.12+**.
+
+```bash
+# 1. Entorno Python del motor (una sola vez, desde la raíz del repo)
+python -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt   # Windows: .venv\Scripts\pip install -r backend\requirements.txt
+
+# 2. Dependencias web y arranque unificado (levanta Node en :5200 y el motor Python en 127.0.0.1:8001)
+cd web
+npm install
+npm run demo
+```
+
+- **Web profesional:** `http://127.0.0.1:5200/`
+- **Portal móvil:** `http://127.0.0.1:5200/pacient` (o `http://<IP_LOCAL>:5200/pacient` desde el móvil en la misma red)
+- **Plan B sin Python / si cae el motor:** la demo arranca igualmente con las alternativas preparadas y lo indica por consola (`Motor: no disponible, es faran servir les alternatives preparades`).
+- **Comprobación rápida:** `.venv/bin/pytest` en la raíz, y `npm test && npm run lint && npx tsc -b` dentro de `web/`. Más detalles de red y ensayo en [web/README.md](web/README.md).
+
+---
+
 ## 1. Reparto de Roles y Responsabilidades del Equipo
 
 | Miembro | Perfil y rol principal | Responsabilidades concretas y entregables | Escenarios asignados |
