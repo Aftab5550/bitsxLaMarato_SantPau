@@ -380,6 +380,8 @@ export interface Endpoints {
   'GET /api/studies': { res: StudySummary[] }
   'GET /api/studies/:id': { res: Study }
   'POST /api/studies/import': { body: unknown; res: StudyImportPreview } // el JSON de l'estudi; no activa res
+  'GET /api/studies/:id/import': { res: StudyImportPreview } // per continuar la revisió d'un estudi encara no actiu
+  'POST /api/studies/import/:import_id/draft': { res: StudySummary }
   'POST /api/studies/import/:import_id/activate': { body: { start: ISODate }; res: StudySummary }
 
   'GET /api/audit?from&study_id&participant_id&actor': { res: AuditEntry[] }

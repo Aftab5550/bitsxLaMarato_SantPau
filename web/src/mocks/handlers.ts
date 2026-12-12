@@ -45,6 +45,8 @@ const createRoutes = (mock: MockApi): Routes => ({
   'GET /api/studies': () => mock.studies(),
   'GET /api/studies/:id': ({ params }) => mock.study(params.id!),
   'POST /api/studies/import': ({ body }) => mock.importStudy(body),
+  'GET /api/studies/:id/import': ({ params }) => mock.studyImport(params.id!),
+  'POST /api/studies/import/:import_id/draft': ({ params }) => mock.saveStudyDraft(params.import_id!),
   'POST /api/studies/import/:import_id/activate': ({ params, body }) =>
     mock.activateStudy(params.import_id!, body as { start: string }),
 

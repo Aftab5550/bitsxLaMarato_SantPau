@@ -6,16 +6,22 @@ import { CapacityScreen } from '@/features/capacity/capacity-screen'
 import { ControlScreen } from '@/features/control/control-screen'
 import { IncidentListScreen } from '@/features/incidents/incident-list-screen'
 import { IncidentScreen } from '@/features/incidents/incident-screen'
+import { ImportScreen } from '@/features/studies/import-screen'
+import { StudiesScreen } from '@/features/studies/studies-screen'
 import { ca } from '@/i18n/ca'
 import { Crash, Home, NotFound, RequireView } from './guards'
 import { Layout } from './layout'
 import { Login } from './login'
 import { PendingScreen } from './pending-screen'
-import type { View } from './permissions'
+import type { Action, View } from './permissions'
 
-const screen = (path: string, view: View, element: ReactNode): RouteObject => ({
+const screen = (path: string, view: View, element: ReactNode, action?: Action): RouteObject => ({
   path,
-  element: <RequireView view={view}>{element}</RequireView>,
+  element: (
+    <RequireView view={view} action={action}>
+      {element}
+    </RequireView>
+  ),
 })
 
 /** Pantalles de les fases següents. Cada una se substitueix pel seu component de `features/`. */
@@ -47,8 +53,8 @@ export const routes: RouteObject[] = [
           pending('/participants/:id', 'participants', ca.titles.participant, ca.pending.participant),
           screen('/capacitat', 'capacity', <CapacityScreen />),
           pending('/el-meu-dia', 'my_day', ca.nav.my_day, ca.pending.my_day),
-          pending('/estudis', 'studies', ca.nav.studies, ca.pending.studies),
-          pending('/estudis/importar', 'studies', ca.titles.importStudy, ca.pending.importStudy),
+          screen('/estudis', 'studies', <StudiesScreen />),
+          screen('/estudis/importar', 'studies', <ImportScreen />, 'study:import'),
           screen('/registre', 'audit', <AuditScreen />),
           // Mostra de components, només en desenvolupament. No forma part del producte.
           ...(import.meta.env.DEV

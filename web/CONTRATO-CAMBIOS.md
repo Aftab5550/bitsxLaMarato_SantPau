@@ -38,3 +38,16 @@ La API simulada recalcula `total_slots` al cerrar una franja: suma, por cada tra
 
 - **Reabrir o añadir franjas.** El contrato solo permite cerrarlas (`POST /api/availability/blocks`). Faltan el endpoint para quitar un bloqueo y el de publicar el calendario del mes siguiente.
 - **Capacidad y estudios.** `CapacityWeek.used` no dice de qué estudio es cada prueba. Con dos estudios activos hará falta `study_id`.
+
+## Fase 5: estudios
+
+| Cambio | Para qué |
+|---|---|
+| `POST /api/studies/import/:import_id/draft` → `StudySummary` | El botón "Desar com a esborrany". Deja el estudio en `draft` |
+| `GET /api/studies/:id/import` → `StudyImportPreview` | Retomar la revisión de un estudio en `to_review` o `draft`. Sin esto, un borrador no se podría continuar |
+
+- Si `errors` no está vacío, activar y guardar responden 422. Un identificador que ya es de un estudio activo también sale en `errors`.
+- `POST /api/studies/import` solo recibe el JSON, así que el nombre del fichero lo pone la web.
+- **Formato del fichero.** El ejemplo está en `public/memo-pilot-01.json`: los campos de `Study` sin `status` ni `period`. La API simulada comprueba campos obligatorios, identificadores repetidos, ventanas y referencias. Falta acordarlo con backend.
+- **Huecos compartidos.** En la demo solo están preparados para el estudio de ejemplo sin modificar. Con otro fichero, los equipos salen "Per confirmar" y no se propone fecha.
+- **Por decidir: enmiendas.** Subir una versión nueva de un estudio activo no está soportado.

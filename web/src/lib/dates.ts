@@ -104,6 +104,22 @@ export function formatMonth(iso: ISODate | ISODateTime): string {
   return MONTHS[toUTC(iso).getUTCMonth()]!
 }
 
+/** al febrer, a l’abril */
+export function formatInMonth(iso: ISODate | ISODateTime): string {
+  const month = formatMonth(iso)
+  return `${/^[aeiou]/.test(month) ? 'a l’' : 'al '}${month}`
+}
+
+/** De febrer a setembre de 2027, D’octubre de 2027 a gener de 2028 */
+export function formatMonthSpan(from: ISODate, to: ISODate): string {
+  const first = formatMonth(from)
+  const start = `${/^[aeiou]/.test(first) ? 'D’' : 'De '}${first}`
+  const year = ` de ${to.slice(0, 4)}`
+  if (from.slice(0, 7) === to.slice(0, 7)) return `${start}${year}`
+  const startYear = from.slice(0, 4) === to.slice(0, 4) ? '' : ` de ${from.slice(0, 4)}`
+  return `${start}${startYear} a ${formatMonth(to)}${year}`
+}
+
 /** Dilluns = 1: "dimecres i divendres" es fa amb formatList. */
 export function weekdayName(weekday: number): string {
   return WEEKDAYS[weekday % 7]!

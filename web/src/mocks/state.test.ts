@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import studyFile from '../../public/memo-pilot-01.json'
+import importPreview from './data/study-import-preview.json'
 import { CALCULATING_MS, createMockApi, MockApiError, type MockApi } from './state'
 
 const REASON = 'Avaria de RM 1'
@@ -308,12 +310,39 @@ describe('el meu dia', () => {
 
 describe('estudis i participants', () => {
   it('activar un estudi el passa a actiu', () => {
-    const { import_id } = mock.importStudy({})
+    const { import_id } = mock.importStudy(studyFile)
     expect(mock.activateStudy(import_id, { start: '2027-03-01' })).toMatchObject({
       status: 'active',
       period: { from: '2027-03-01', to: '2027-06-09' },
     })
     expect(mock.studies().map((item) => item.status)).toEqual(['active', 'active'])
+    expect(() => mock.activateStudy(import_id, { start: '2027-03-01' })).toThrow('ja està actiu')
+  })
+
+  it('el fitxer d’exemple dona la mateixa revisió que les dades de la demo', () => {
+    expect({ ...mock.importStudy(studyFile), import_id: 'IMP-1' }).toEqual(importPreview)
+  })
+
+  it('un esborrany es pot continuar i no és actiu', () => {
+    const { import_id } = mock.importStudy({ ...studyFile, id: 'ALTRE-01', name: 'ALTRE 01', participants: 3 })
+    expect(mock.saveStudyDraft(import_id)).toMatchObject({ id: 'ALTRE-01', status: 'draft', period: null })
+    const preview = mock.studyImport('ALTRE-01')
+    expect(preview.suggested_start).toBeNull()
+    expect(preview.shared_resources.map((item) => item.fit)).toEqual(['unknown', 'unknown'])
+    expect(() => mock.activateStudy(import_id, { start: '2027-01-31' })).toThrow('ja ha passat')
+  })
+
+  it('un fitxer amb errors diu on són i no es pot activar', () => {
+    const broken = structuredClone(studyFile)
+    broken.visits[1]!.id = 'INI'
+    broken.visits[2]!.day_max = 10
+    const { errors, import_id } = mock.importStudy(broken)
+    expect(errors.map((item) => item.path)).toEqual(expect.arrayContaining(['visits[1].id', 'visits[2]', 'soa.A01.M1']))
+    expect(() => mock.activateStudy(import_id, { start: '2027-03-01' })).toThrow('té errors')
+    expect(mock.importStudy({ ...studyFile, id: 'NEURO-RUTA-02' }).errors).toEqual([
+      { path: 'id', message: 'NEURO-RUTA-02 ja és un estudi actiu.' },
+    ])
+    expect(() => mock.importStudy({})).toThrow('format d’un estudi')
   })
 
   it('marcar com a revisat guarda qui i l’hora simulada', () => {

@@ -5,7 +5,7 @@ import { Screen } from '@/components/screen'
 import { Button } from '@/components/ui/button'
 import { ca } from '@/i18n/ca'
 import { homeFor } from './navigation'
-import type { View } from './permissions'
+import type { Action, View } from './permissions'
 import { useCan, useSession } from './session'
 
 function GoHome() {
@@ -17,9 +17,16 @@ function GoHome() {
   )
 }
 
-export function RequireView({ view, children }: { view: View; children: ReactNode }) {
+interface RequireViewProps {
+  view: View
+  /** Permís de més, per a pantalles que no són només de lectura. */
+  action?: Action
+  children: ReactNode
+}
+
+export function RequireView({ view, action, children }: RequireViewProps) {
   const can = useCan()
-  if (can(`view:${view}`)) return children
+  if (can(`view:${view}`) && (!action || can(action))) return children
   return (
     <Screen name={ca.status.noAccessTitle}>
       <EmptyState title={ca.status.noAccessTitle} detail={ca.status.noAccessDetail} action={<GoHome />} />

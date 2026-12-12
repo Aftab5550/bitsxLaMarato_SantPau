@@ -5,7 +5,7 @@
 import type {
   ActionRequest, AgendaResponse, Alternative, ApiError, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
   CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, MyDay, Participant,
-  ParticipantSummary, RejectRequest, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
+  ParticipantSummary, RejectRequest, ResourceDemand, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
   Urgency, VisitForm,
 } from '@/api/contract'
 import { can, type Action, type Target } from '@/app/permissions'
@@ -24,6 +24,7 @@ import sectionsJson from './data/sections.json'
 import sessionsJson from './data/sessions.json'
 import studiesJson from './data/studies.json'
 import importPreviewJson from './data/study-import-preview.json'
+import { readStudyFile, sameProtocol } from './study-file'
 
 export const CALCULATING_MS = 2000
 
@@ -52,6 +53,7 @@ interface Data {
   participants: Participant[]
   sections: SectionAvailability[]
   studies: Study[]
+  imports: StudyImportPreview[]
 }
 
 // TypeScript infereix `string` on el contracte té unions: el tipus es fixa aquí, un sol cop.
@@ -66,6 +68,7 @@ const initialData = (): Data => ({
   participants: seed(participantsJson),
   sections: seed(sectionsJson),
   studies: seed(studiesJson),
+  imports: [seed(importPreviewJson)],
 })
 
 const sessions = seed<Session[]>(sessionsJson)
@@ -846,25 +849,73 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
 
   const importStudy = (body: unknown): StudyImportPreview => {
     authorize('study:import')
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-      throw invalid('El fitxer no té el format d’un estudi.')
+    const read = readStudyFile(body)
+    if (!read) throw invalid('El fitxer no té el format d’un estudi.')
+    if (data.studies.some((item) => item.id === read.study.id && item.status === 'active')) {
+      read.errors.push({ path: 'id', message: `${read.study.id} ja és un estudi actiu.` })
     }
-    return structuredClone(importPreview)
+    // Els forats només estan preparats per a l'estudi d'exemple, tal com és: si el fitxer canvia, ja no serveixen.
+    const known = sameProtocol(read.study, importPreview.study)
+    const groups = new Set(read.study.activities.flatMap((item) => item.groups))
+    const notCalculated = data.agenda.resources
+      .filter((item) => item.kind === 'equipment' && groups.has(item.group))
+      .map((item): ResourceDemand => ({
+        resource_id: item.id, name: item.name, fit: 'unknown', needed_slots: null, free: [],
+        note: 'La demo no calcula els forats d’aquest fitxer',
+      }))
+    const preview: StudyImportPreview = {
+      import_id: `IMP-${data.imports.length + 1}`,
+      file_name: `${read.study.id.toLowerCase()}.json`,
+      study: read.study,
+      errors: read.errors,
+      shared_resources: known ? importPreview.shared_resources : notCalculated,
+      suggested_start: known ? importPreview.suggested_start : null,
+    }
+    data.imports.push(preview)
+    return structuredClone(preview)
   }
 
-  const activateStudy = (importId: string, body: { start: string }): StudySummary => {
+  /** La darrera importació d'un estudi que encara no és actiu. */
+  const studyImport = (id: string): StudyImportPreview => {
     authorize('study:import')
-    if (importId !== importPreview.import_id) throw notFound(`No existeix la importació ${importId}.`)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.start ?? '')) throw invalid('Cal indicar la data d’inici.')
-    let target = data.studies.find((item) => item.id === importPreview.study.id)
-    if (target?.status === 'active') throw new MockApiError(409, 'already_decided', 'Aquest estudi ja està actiu.')
-    if (!target) {
-      target = structuredClone(importPreview.study)
-      data.studies.push(target)
+    const pending = data.studies.some((item) => item.id === id && item.status !== 'active')
+    const found = data.imports.findLast((item) => item.study.id === id && item.errors.length === 0)
+    if (!pending || !found) throw notFound(`No hi ha cap importació per revisar de ${id}.`)
+    return structuredClone(found)
+  }
+
+  const usableImport = (importId: string): StudyImportPreview => {
+    authorize('study:import')
+    const found = data.imports.find((item) => item.import_id === importId)
+    if (!found) throw notFound(`No existeix la importació ${importId}.`)
+    if (found.errors.length > 0) throw invalid('El fitxer té errors: s’ha de corregir i tornar a pujar.')
+    if (data.studies.some((item) => item.id === found.study.id && item.status === 'active')) {
+      throw new MockApiError(409, 'already_decided', 'Aquest estudi ja està actiu.')
     }
-    const lastDay = Math.max(...target.visits.map((visit) => visit.day_max))
-    target.status = 'active'
-    target.period = { from: body.start, to: addDays(body.start, lastDay) }
+    return found
+  }
+
+  /** Substitueix la versió anterior que encara no era activa. */
+  const saveStudy = (target: Study) => {
+    const index = data.studies.findIndex((item) => item.id === target.id)
+    if (index === -1) data.studies.push(target)
+    else data.studies[index] = target
+    return structuredClone(studySummary(target))
+  }
+
+  const saveStudyDraft = (importId: string): StudySummary =>
+    saveStudy({ ...structuredClone(usableImport(importId).study), status: 'draft', period: null })
+
+  const activateStudy = (importId: string, body: { start: string }): StudySummary => {
+    const { study: imported } = usableImport(importId)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.start ?? '')) throw invalid('Cal indicar la data d’inici.')
+    if (body.start < dayOf(now())) throw invalid('La data d’inici ja ha passat.')
+    const lastDay = Math.max(...imported.visits.map((visit) => visit.day_max))
+    const target: Study = {
+      ...structuredClone(imported),
+      status: 'active',
+      period: { from: body.start, to: addDays(body.start, lastDay) },
+    }
     log({
       action: 'study_activated',
       title: `Estudi ${target.name} activat`,
@@ -872,7 +923,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
       affects: [target.id],
       validation: 'approved',
     })
-    return structuredClone(studySummary(target))
+    return saveStudy(target)
   }
 
   // ---------- Registre ----------
@@ -954,7 +1005,7 @@ export function createMockApi({ userId = null, onUserChange, clock = Date.now }:
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,
     myDay, saveForm, validateForm,
-    studies, study, importStudy, activateStudy,
+    studies, study, importStudy, studyImport, saveStudyDraft, activateStudy,
     audit,
     runScenario, reset,
   }

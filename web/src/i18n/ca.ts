@@ -438,13 +438,94 @@ export const ca = {
     openIncident: 'Obrir l’imprevist',
   },
 
+  studies: {
+    title: 'Estudis',
+    import: 'Importar estudi',
+    empty: 'Encara no hi ha cap estudi',
+    columns: { name: 'Estudi', version: 'Versió', participants: 'Participants', period: 'Període de proves', status: 'Estat' },
+    example: (name: string) => `${name}, estudi d’exemple`,
+    participants: (n: number, phase: string | undefined) => (phase ? `${n}, ${phase}` : String(n)),
+    planned: (n: number) => count(n, 'previst', 'previstos'),
+    phase: { screening: 'en selecció', treatment: 'en tractament', completed: 'completats', withdrawn: 'retirats' },
+    noPeriod: 'Sense data d’inici',
+    status: { active: 'Actiu', to_review: 'Per revisar', draft: 'Esborrany', archived: 'Arxivat' },
+    continue: 'Continuar la revisió',
+    continueLabel: (name: string) => `Continuar la revisió de ${name}`,
+    activities: (name: string) => `Proves de ${name}`,
+    activity: 'Prova',
+    marks: { X: 'Obligatòria', O: 'Opcional', '-': 'No es fa' },
+    optional: 'Opcional, si el participant hi accedeix',
+    /** "dies" es diu un sol cop, a la primera visita. */
+    days: (from: string, to: string, first: boolean) => `${first ? 'dies ' : ''}${from} a ${to}`,
+    visit: (name: string) => name.replace(/^Setmana /, 'Setm. '),
+    footnote: 'Els dies es compten des del D0 de cada participant.',
+    rules: (n: number, first: string, last: string) =>
+      n === 1
+        ? `La regla obligatòria ${first} es comprova en cada canvi d’agenda.`
+        : `Les ${n} regles obligatòries (${first} a ${last}) es comproven en cada canvi d’agenda.`,
+    activated: (name: string, day: string) => `${name} activat, amb inici ${day}. Ha quedat al registre.`,
+    saved: (name: string) => `${name} desat com a esborrany.`,
+  },
+
+  studyImport: {
+    title: 'Importar un estudi',
+    titleOf: (name: string) => `Importar ${name}`,
+    steps: ['Pujar el fitxer', 'Revisar', 'Activar'],
+    stepsLabel: 'Passos de la importació',
+    done: 'fet',
+    uploadTitle: 'Puja el protocol de l’estudi en JSON',
+    uploadDetail:
+      'Ha de tenir les visites amb les seves finestres, les proves, les regles i els participants previstos. Pujar-lo no activa res: abans el podràs revisar.',
+    choose: 'Triar el fitxer',
+    reading: 'S’està llegint el fitxer…',
+    sample: 'Descarregar un fitxer d’exemple',
+    notJson: (file: string) => `${file} no és un JSON vàlid.`,
+    change: 'Canviar el fitxer',
+    file: (name: string, version: string) => (version ? `${name}, versió ${version}` : name),
+    correct: (visits: number, activities: number, participants: number) =>
+      `Format correcte. ${formatList([
+        count(visits, 'visita', 'visites'),
+        count(activities, 'prova', 'proves'),
+        count(participants, 'participant', 'participants'),
+      ])}, sense identificadors repetits.`,
+    errors: (n: number) => `${count(n, 'error', 'errors')} al fitxer`,
+    errorsDetail: 'Corregeix el fitxer i torna’l a pujar. No s’ha desat res.',
+    visits: 'Visites i proves que s’afegiran',
+    rules: 'Regles pròpies de l’estudi',
+    shared: 'Recursos compartits',
+    clash: (studies: string[], resources: string[]) =>
+      `Xoca amb ${formatList(studies)} ${formatList(resources.map((name) => `a la ${name}`))}`,
+    sharedDetail: (name: string, months: string[]) =>
+      `Els estudis fan servir els mateixos equips.${
+        months.length === 0 ? '' : ` Aquests són els forats que queden si ${name} comença ${months.join(' o ')}.`
+      }`,
+    fit: { ok: 'Hi cap', no_fit: 'No hi cap', unknown: 'Per confirmar' },
+    noFitIn: (month: string) => `No hi cap ${month}`,
+    needed: 'Necessita a l’inici',
+    slots: (n: number) => count(n, 'forat', 'forats'),
+    unchanged: (studies: string[]) =>
+      studies.length === 1
+        ? `${studies[0]} no canvia: les seves cites es mantenen com estan.`
+        : 'Els altres estudis no canvien: les seves cites es mantenen com estan.',
+    saveDraft: 'Desar com a esborrany',
+    activateIn: (month: string | null) => (month ? `Activar amb inici ${month}` : 'Activar l’estudi'),
+    activateTitle: (name: string) => `Activar ${name}`,
+    activateDetail: 'L’estudi passa a actiu i queda al registre. No es crea cap cita.',
+    start: 'Data d’inici',
+    startMissing: 'Tria la data d’inici.',
+    startPast: 'La data d’inici ja ha passat.',
+    beforeSuggested: (day: string) => `És abans de la data que proposa el sistema, ${day}.`,
+    noSuggestion: 'El sistema no ha proposat cap data: comprova els recursos abans d’activar-lo.',
+    unconfirmed: (names: string[]) => `Queda per confirmar: ${formatList(names)}.`,
+    cancel: 'No activar encara',
+    submit: 'Activar l’estudi',
+  },
+
   pending: {
     title: 'Pantalla per construir',
     participants: 'Aquí hi haurà la llista de participants amb filtres.',
     participant: 'Aquí hi haurà la línia temporal i les visites del participant.',
     my_day: 'Aquí hi haurà les cites del dia i la plantilla de la visita.',
-    studies: 'Aquí hi haurà els estudis i les proves de cada visita.',
-    importStudy: 'Aquí s’importarà un estudi en tres passos: pujar, revisar i activar.',
   },
-  titles: { incident: 'Resoldre imprevist', participant: 'Fitxa del participant', importStudy: 'Importar estudi' },
+  titles: { incident: 'Resoldre imprevist', participant: 'Fitxa del participant' },
 }
