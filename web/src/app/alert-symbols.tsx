@@ -19,7 +19,7 @@ export function AlertSymbols() {
   const { open_incidents, user } = useSession()
   const can = useCan()
   const onLeave = useStore(doctorsStore).filter((doctor) => doctor.leave !== null)
-  const audit = useAudit()
+  const audit = useAudit({}, { enabled: can('view:audit') })
   const ok = okOf(useStore(checksStore), user.display_name)
   const pendingChanges = (audit.data ?? []).filter((entry) => !ok.has(entry.id)).length
   return (

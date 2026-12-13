@@ -1097,10 +1097,20 @@ export function createMockApi({
     return found
   }
 
+  /** Un professional només veu els pacients amb qui té alguna cita per fer. */
+  const isOwnPatient = (item: Participant): boolean => {
+    const { role, resource_id } = baseSession().user
+    return role !== 'professional' || !resource_id ||
+      item.appointments.some(
+        (appointment) => isLive(appointment) && appointment.status !== 'done' && appointment.resource_ids.includes(resource_id),
+      )
+  }
+
   const participants = (query: { study_id?: string; phase?: string } = {}): ParticipantSummary[] => {
     authorize('view:participants')
     return structuredClone(
       data.participants
+        .filter(isOwnPatient)
         .filter((item) => !query.study_id || item.study_id === query.study_id)
         .filter((item) => !query.phase || item.phase === query.phase)
         .map(participantSummary),
@@ -1110,6 +1120,7 @@ export function createMockApi({
   const participant = (id: string): Participant => {
     authorize('view:participants')
     const found = findParticipant(id)
+    if (!isOwnPatient(found)) throw new MockApiError(403, 'forbidden', 'Aquest pacient no és del teu dia a dia.')
     return structuredClone({
       ...found,
       appointments: found.appointments.map((item) => ({ ...item, needed_by: neededBy(item) })),

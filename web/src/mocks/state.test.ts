@@ -395,3 +395,12 @@ describe('cites noves i anul·lades des de l’agenda', () => {
     expect(() => bookAgain(target, { start: busy.start, resource_ids: busy.resource_ids })).toThrow()
   })
 })
+
+it('un professional només veu els pacients amb qui té cites', () => {
+  mock.login('neu01')
+  const own = mock.participants().map((item) => item.id)
+  expect(own).toContain('P001')
+  expect(own).not.toContain('P013')
+  expect(failure(() => mock.participant('P013')).status).toBe(403)
+  expect(mock.participant('P001').id).toBe('P001')
+})
