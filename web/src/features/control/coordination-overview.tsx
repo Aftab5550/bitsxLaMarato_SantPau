@@ -1,13 +1,14 @@
 import { CalendarCheck, CalendarX2, MessageSquareWarning, TriangleAlert, UserRoundX, CircleHelp, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useAgenda } from '@/api/agenda'
+import { useIncidents } from '@/api/incidents'
 import { useParticipants } from '@/api/participants'
 import { useActivityNames } from '@/api/studies'
 import { useSession } from '@/app/session'
 import { cancelReviews } from '@/features/capacity/equipment-groups'
 import { addDays, dayOf, formatDayMonthShort, formatTimeRange, formatWeekday } from '@/lib/dates'
 import { useStore } from '@/lib/demo-store'
-import { patientLabel } from '@/lib/patients'
+import { patientLabel, withPatientNames } from '@/lib/patients'
 import { cn } from '@/lib/utils'
 
 type Tone = 'critical' | 'warning' | 'info' | 'ok'
@@ -24,6 +25,7 @@ export function CoordinationOverview() {
   const today = dayOf(now)
   const agenda = useAgenda({ from: today, to: addDays(today, 6) })
   const patients = useParticipants()
+  const incidents = useIncidents()
   const reviews = useStore(cancelReviews)
   const activity = useActivityNames()
   const items = agenda.data?.appointments ?? []
@@ -31,23 +33,32 @@ export function CoordinationOverview() {
   const todays = items.filter((item) => item.status !== 'cancelled' && dayOf(item.start) === today)
   const done = todays.filter((item) => item.status === 'done').length
   const conflicts = items.filter((item) => item.conflict && item.status !== 'cancelled')
-  const requests = items.filter((item) => item.change_requested && item.status !== 'cancelled')
+  // Cada petició compta un cop, encara que afecti més d'una cita o sigui d'un altre mes.
+  const requests = (incidents.data ?? []).filter(
+    (item) => item.type === 'participant_request' && !['resolved', 'rejected'].includes(item.status),
+  )
   const proposed = items.filter((item) => item.status === 'proposed')
   const cancelled = items.filter((item) => item.status === 'cancelled' && !reviews[item.id])
   const affected = (patients.data ?? []).filter((item) => item.situation !== 'ok')
   const unreviewed = (patients.data ?? []).filter((item) => !item.reviewed).length
 
+  const describe = (item: (typeof items)[number]) => ({
+    who: patientLabel(item.participant_id),
+    what: activity(item.study_id, item.activity_id),
+    when: `${formatWeekday(item.start)} ${formatDayMonthShort(item.start)}, ${formatTimeRange(item.start, item.end)}`,
+  })
   const priorities = [
     ...conflicts.map((item) => ({
-      key: `c-${item.id}`, tone: 'critical' as const, label: 'En conflicte', to: '/imprevistos', item,
+      key: `c-${item.id}`, tone: 'critical' as const, label: 'En conflicte', to: '/imprevistos', ...describe(item),
     })),
     ...cancelled.map((item) => ({
-      key: `x-${item.id}`, tone: 'warning' as const, label: 'Anul·lada: cal revisar-la', to: '/capacitat', item,
+      key: `x-${item.id}`, tone: 'warning' as const, label: 'Anul·lada: cal revisar-la', to: '/capacitat', ...describe(item),
     })),
     ...requests.map((item) => ({
-      key: `r-${item.id}`, tone: 'info' as const, label: 'El pacient demana un canvi', to: `/participants/${item.participant_id}`, item,
+      key: `r-${item.id}`, tone: 'info' as const, label: 'Petició del pacient', to: `/imprevistos/${item.id}`,
+      who: withPatientNames(item.title), what: '', when: item.detail,
     })),
-  ].slice(0, 6)
+  ].slice(0, 8)
 
   return (
     <section aria-labelledby="coord-resum" className="mb-4">
@@ -58,7 +69,7 @@ export function CoordinationOverview() {
         <Kpi to="/agenda" icon={CalendarCheck} tone="ok" value={`${done}/${todays.length}`} name="Cites d’avui fetes" />
         <Kpi to="/imprevistos" icon={TriangleAlert} tone={conflicts.length > 0 ? 'critical' : 'ok'} value={conflicts.length} name="Cites en conflicte" />
         <Kpi to="/capacitat" icon={CalendarX2} tone={cancelled.length > 0 ? 'warning' : 'ok'} value={cancelled.length} name="Anul·lacions per revisar" />
-        <Kpi to="/participants" icon={MessageSquareWarning} tone={requests.length > 0 ? 'info' : 'ok'} value={requests.length} name="Peticions de canvi" />
+        <Kpi to="/imprevistos" icon={MessageSquareWarning} tone={requests.length > 0 ? 'info' : 'ok'} value={requests.length} name="Peticions de canvi" />
         <Kpi to="/agenda" icon={CircleHelp} tone={proposed.length > 0 ? 'info' : 'ok'} value={proposed.length} name="Cites per confirmar" />
         <Kpi to="/participants" icon={UserRoundX} tone={affected.length > 0 ? 'warning' : 'ok'} value={affected.length} name="Pacients afectats" />
       </ul>
@@ -73,15 +84,13 @@ export function CoordinationOverview() {
           <p className="px-4 py-3 text-small text-ink-soft">Res urgent ara mateix.</p>
         ) : (
           <ul className="divide-y divide-line">
-            {priorities.map(({ key, tone, label, to, item }) => (
+            {priorities.map(({ key, tone, label, to, who, what, when }) => (
               <li key={key}>
                 <Link to={to} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2 text-small hover:bg-page">
                   <span className={cn('w-44 shrink-0 font-semibold', TONES[tone])}>{label}</span>
-                  <span className="font-semibold">{patientLabel(item.participant_id)}</span>
-                  <span>{activity(item.study_id, item.activity_id)}</span>
-                  <span className="text-ink-soft">
-                    {formatWeekday(item.start)} {formatDayMonthShort(item.start)}, {formatTimeRange(item.start, item.end)}
-                  </span>
+                  <span className="font-semibold">{who}</span>
+                  {what && <span>{what}</span>}
+                  <span className="text-ink-soft">{when}</span>
                 </Link>
               </li>
             ))}

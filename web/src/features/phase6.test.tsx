@@ -38,8 +38,20 @@ it('la llista de participants es filtra i porta a la fitxa', async () => {
   expect(await screen.findByText('1 de 16 pacients')).toBeDefined()
   await userEvent.click(screen.getByRole('link', { name: /^P002/ }))
   expect(router.state.location.pathname).toBe('/participants/P002')
-  expect(await screen.findByText('Demana anul·lar 4 cites')).toBeDefined()
+  expect(await screen.findByText('Petició pendent: 4 cites')).toBeDefined()
   expect(screen.getByText('Encara no hi ha línia temporal')).toBeDefined()
+})
+
+it('una petició nova del pacient surt al Centre de control, i porta a resoldre-la', async () => {
+  const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001' })
+  mock.portal.createRequest({
+    visit_date: '2027-03-11', kind: 'change_day', reason: 'other_appointment', note: '',
+    preferences: { weekdays: [1, 2], part: 'any' },
+  })
+  open('/', 'coordinacio', mock)
+  const row = await screen.findByRole('link', { name: /Petició del pacient.*P001 · Maria Puig/ })
+  expect(row.getAttribute('href')).toMatch(/^\/imprevistos\/INC-/)
+  expect(screen.getByRole('link', { name: /^2\s*Peticions de canvi/ })).toBeDefined()
 })
 
 it('la fitxa ensenya la visita actual, el que falta i la resta de seccions', async () => {

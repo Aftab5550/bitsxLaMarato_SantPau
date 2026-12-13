@@ -144,7 +144,7 @@ export const ca = {
     progress: (closed: number, total: number, current: string) =>
       `${closed} de ${total} visites tancades, ara a ${current}`,
     noNext: 'Sense cites',
-    situation: { ok: 'Programada', affected: 'Cita afectada', change_requested: 'Demana anul·lar' },
+    situation: { ok: 'Programada', affected: 'Cita afectada', change_requested: 'Demana un canvi' },
     markReviewed: (id: string) => `Marcar ${id} com a revisat`,
     reviewedBy: (id: string, by: string, when: string) => `${id}, revisat per ${by}, ${when}`,
   },
@@ -191,7 +191,7 @@ export const ca = {
       `${resource} no està disponible de ${range} (${lowerFirst(reason)}).`,
     tone: {
       scheduled: 'Programada', confirmed: 'Confirmada', conflict: 'En conflicte', proposed: 'Proposada',
-      done: 'Feta', request: 'Demana anul·lar', in_progress: 'En curs', cancelled: 'Cancel·lada',
+      done: 'Feta', request: 'Demana un canvi', in_progress: 'En curs', cancelled: 'Cancel·lada',
     },
     describe: (who: string, what: string, when: string, state: string) => `${who}, ${what}, ${when}, ${state}`,
     panel: {
@@ -620,7 +620,7 @@ export const ca = {
 
   participant: {
     conflicts: (n: number) => `${count(n, 'cita', 'cites')} en conflicte`,
-    requests: (n: number) => `Demana anul·lar ${count(n, 'cita', 'cites')}`,
+    requests: (n: number) => `Petició pendent: ${count(n, 'cita', 'cites')}`,
     facts: {
       study: 'Estudi', phase: 'Fase', d0: 'D0 previst', tau: 'PET tau', max: 'Màxim diari', companion: 'Acompanyant',
     },
@@ -634,7 +634,7 @@ export const ca = {
     noTimeline: 'Encara no hi ha línia temporal',
     noTimelineDetail: 'Les finestres de les visites es calculen a partir del D0, i encara no està confirmat.',
     window: (visit: string, range: string) => `${visit}, ${range}`,
-    legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana anul·lar', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
+    legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana un canvi', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
     tabs: {
       visits: 'Historial de visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', messages: 'Diari, consultes i material', records: 'Registre clínic', history: 'Historial de canvis',
     },
