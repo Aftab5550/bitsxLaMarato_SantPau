@@ -13,8 +13,8 @@ import { checksState, compareAlternatives } from './metrics'
 
 const text = ca.incident
 // Alçades fixes perquè les etiquetes de l'esquerra quedin a la mateixa línia que els valors.
-const HEAD = 'h-22 pt-4 short:h-17 short:pt-3'
-const ROW = 'flex h-9.5 items-center border-t short:h-7'
+const HEAD = 'h-19 pt-4 short:h-17 short:pt-3'
+const ROW = 'flex h-8 items-center border-t short:h-6.5'
 
 interface ComparisonProps {
   alternatives: readonly Alternative[]

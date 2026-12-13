@@ -52,7 +52,6 @@ async function enterAs(role: RegExp) {
 it('sense sessió porta a triar rol i demana correu, contrasenya i codi', async () => {
   const router = open('/agenda')
   await screen.findByRole('button', { name: /^Coordinació/ })
-  expect(screen.queryByRole('button', { name: /Neurologia 1/ })).toBeNull()
   await enterAs(/^Responsable Metge/)
   expect(await menu()).toEqual([
     'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Pacients', 'Capacitat', 'Registre',
@@ -91,6 +90,21 @@ it('des de l’entrada es restableixen les dades, amb confirmació', async () =>
   await userEvent.click(screen.getByRole('button', { name: /^Segur\?/ }))
   expect(await screen.findByText('Dades restablertes.')).toBeDefined()
   expect(mock.participant('P009').reviewed).toBeNull()
+})
+
+it('un professional entra i només té el seu dia, la seva agenda i els pacients', async () => {
+  const router = open('/entrar')
+  await enterAs(/^Neurologia 1/)
+  expect(await menu()).toEqual(['El meu dia', 'Agenda', 'Pacients'])
+  expect(router.state.location.pathname).toBe('/el-meu-dia')
+})
+
+it('des de l’entrada s’afegeix el cas sense solució', async () => {
+  const mock = createMockApi({ userId: 'coordinacio' })
+  open('/entrar', undefined, mock)
+  await userEvent.click(await screen.findByRole('button', { name: 'Afegir un cas sense solució' }))
+  expect(await screen.findByText(/Cas afegit/)).toBeDefined()
+  expect(mock.incident('INC-E05').status).toBe('no_solution')
 })
 
 it('el menú es plega, es recorda i els enllaços conserven el nom', async () => {

@@ -59,6 +59,9 @@ export const ca = {
   },
 
   demo: {
+    noSolution: 'Afegir un cas sense solució',
+    more: 'Altres opcions',
+    noSolutionDone: 'Cas afegit: és a Imprevistos.',
     reset: 'Restablir les dades de la demo',
     resetSure: 'Segur? Es perd tot el que s’ha fet',
     resetDone: 'Dades restablertes.',
@@ -289,6 +292,8 @@ export const ca = {
       confirmedMoved: 'Cites confirmades mogudes',
       extraDays: 'Dies presencials de més',
       others: 'Altres participants afectats',
+      buildings: 'Canvis d’edifici de més',
+      peakUse: 'Recurs més ple',
     },
     none: 'Cap',
     minutes: (n: number) => `${n} min`,
@@ -305,6 +310,8 @@ export const ca = {
       extraDays: (n: number) => (n === 0 ? 'cap dia presencial més' : `${count(n, 'dia presencial', 'dies presencials')} més`),
       others: (people: string[]) =>
         people.length === 0 ? 'cap altre participant afectat' : `també afecta ${formatList(people)}`,
+      buildings: (n: number) => (n === 0 ? 'cap canvi d’edifici més' : `${count(n, 'canvi', 'canvis')} d’edifici més`),
+      peakUse: (value: string) => `el recurs més ple és ${value}`,
     },
     changesWith: (name: string) => `Què canvia amb «${name}»`,
     columns: { participant: 'Participant', activity: 'Prova', before: 'Abans', after: 'Després', effect: 'Efecte' },

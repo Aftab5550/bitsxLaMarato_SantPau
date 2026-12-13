@@ -194,6 +194,10 @@ export interface AlternativeMetrics {
   min_notice_hours: number
   extra_presential_days: number
   other_participants_affected: string[]
+  /** Canvis d'edifici de més dins del mateix dia. Només amb el motor. */
+  extra_building_changes?: number
+  /** El recurs que queda més ple el dia de les cites noves. Només amb el motor. */
+  peak_use?: { resource: string; date: ISODate; percent: number } | null
 }
 export interface Alternative {
   id: string

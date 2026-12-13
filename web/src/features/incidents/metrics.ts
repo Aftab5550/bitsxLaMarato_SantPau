@@ -12,7 +12,12 @@ interface Metric {
   value: (metrics: AlternativeMetrics) => string
   /** El mateix valor, com a part de la frase "Igual en totes" */
   phrase: (metrics: AlternativeMetrics) => string
+  /** Les alternatives preparades no porten totes les mètriques del motor. */
+  known?: (metrics: AlternativeMetrics) => boolean
 }
+
+const peakUse = ({ peak_use }: AlternativeMetrics) =>
+  peak_use ? `${peak_use.resource}, ${peak_use.percent} % el ${formatDayMonth(peak_use.date)}` : none
 
 const metricsFor = (activity: string | null): Metric[] => [
   {
@@ -55,6 +60,18 @@ const metricsFor = (activity: string | null): Metric[] => [
     value: (m) => people(m.other_participants_affected),
     phrase: (m) => phrases.others(m.other_participants_affected),
   },
+  {
+    label: labels.buildings,
+    value: (m) => String(m.extra_building_changes),
+    phrase: (m) => phrases.buildings(m.extra_building_changes ?? 0),
+    known: (m) => m.extra_building_changes !== undefined,
+  },
+  {
+    label: labels.peakUse,
+    value: peakUse,
+    phrase: (m) => phrases.peakUse(peakUse(m)),
+    known: (m) => Boolean(m.peak_use),
+  },
 ]
 
 export interface Comparison {
@@ -69,6 +86,7 @@ export function compareAlternatives(alternatives: readonly Alternative[], activi
   const rows: Comparison['rows'] = []
   const same: string[] = []
   for (const metric of metricsFor(activity)) {
+    if (metric.known && !alternatives.every((item) => metric.known!(item.metrics))) continue
     const values = alternatives.map((item) => metric.value(item.metrics))
     if (alternatives.length === 1 || new Set(values).size > 1) rows.push({ label: metric.label, values })
     else if (alternatives[0]) same.push(metric.phrase(alternatives[0].metrics))

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { IS_DEMO } from '@/api/demo'
-import { useLogin, useResetDemo } from '@/api/session'
+import { useAddNoSolution, useLogin, useResetDemo } from '@/api/session'
 import { recordEntry } from '@/lib/access-log'
 import { resetStores } from '@/lib/demo-store'
 import { Field } from '@/components/field'
@@ -44,7 +44,7 @@ export function Login() {
           alt="Hospital de la Santa Creu i Sant Pau"
           className="w-72 max-w-full mix-blend-multiply"
         />
-        {IS_DEMO && <ResetDemo />}
+        {IS_DEMO && <DemoTools />}
       </div>
       <ul className="flex flex-col divide-y divide-line">
         {DEMO_USERS.map((user) => (
@@ -73,13 +73,31 @@ export function Login() {
   )
 }
 
-/** Torna les dades de la demo a com eren al principi, per a tots els aparells. */
-function ResetDemo() {
+/** Per preparar la demo: tornar les dades al principi, per a tots els aparells, i afegir el cas sense solució. */
+function DemoTools() {
   const reset = useResetDemo()
+  const noSolution = useAddNoSolution()
   const [sure, setSure] = useState(false)
-  if (reset.isSuccess) return <p role="status" className="mt-6 text-small text-ink-soft">{ca.demo.resetDone}</p>
+  if (reset.isSuccess || noSolution.isSuccess) {
+    return (
+      <p role="status" className="mt-6 text-small text-ink-soft">
+        {reset.isSuccess ? ca.demo.resetDone : ca.demo.noSolutionDone}{' '}
+        <button
+          type="button"
+          onClick={() => {
+            reset.reset()
+            noSolution.reset()
+            setSure(false)
+          }}
+          className="underline underline-offset-2 hover:text-ink"
+        >
+          {ca.demo.more}
+        </button>
+      </p>
+    )
+  }
   return (
-    <div className="mt-6 flex items-center gap-3 text-small text-ink-soft">
+    <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-small text-ink-soft">
       <button
         type="button"
         disabled={reset.isPending}
@@ -88,7 +106,15 @@ function ResetDemo() {
       >
         {sure ? ca.demo.resetSure : ca.demo.reset}
       </button>
-      {reset.isError && <span role="alert" className="text-critical">{ca.demo.failed}</span>}
+      <button
+        type="button"
+        disabled={noSolution.isPending}
+        onClick={() => noSolution.mutate()}
+        className="underline underline-offset-2 hover:text-ink"
+      >
+        {ca.demo.noSolution}
+      </button>
+      {(reset.isError || noSolution.isError) && <span role="alert" className="text-critical">{ca.demo.failed}</span>}
     </div>
   )
 }

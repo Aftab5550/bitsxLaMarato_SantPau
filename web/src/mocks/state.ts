@@ -447,7 +447,7 @@ export function createMockApi({
         const nonEmpty = response.options.filter((opt) => opt.changes.length > 0)
         const mapped =
           response.status === 'ok'
-            ? toAlternatives(nonEmpty, snapshotAppointments, sessions[0]!.now, initialParticipants)
+            ? toAlternatives(nonEmpty, snapshotAppointments, sessions[0]!.now, initialParticipants, data.agenda)
             : []
         if (keepPrepared && mapped.length === 0) return
         live.base_agenda_version = version
