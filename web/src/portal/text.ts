@@ -223,14 +223,14 @@ export const text = {
       const day = visit_date ? formatDayLong(visit_date) : ''
       switch (kind) {
         case 'moved':
-          if (tests) {
+          if (tests && visit_date !== previous_date) {
             return {
               title: `Nova data per a ${tests}: ${day}`,
               detail: `La resta de la visita ${formatOfDay(previous_date!)} es manté. ${detail}`,
             }
           }
           return visit_date === previous_date
-            ? { title: `Nova hora: ${day}`, detail }
+            ? { title: `Nova hora: ${day}`, detail: tests ? `Canvia: ${tests}. La resta es manté. ${detail}` : detail }
             : { title: `Nova data: ${day}`, detail: `Abans era ${formatDayLong(previous_date!)}. ${detail}` }
         case 'cancelled':
           if (detail) {

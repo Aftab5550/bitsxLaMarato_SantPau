@@ -133,7 +133,7 @@ describe('visites', () => {
     expect(visit).toMatchObject({ state: 'confirmed', can_confirm: false, confirmed: { by: 'P001', at: '2027-02-01T12:10' } })
     const day = mock.agenda().appointments.filter((item) => item.participant_id === 'P001' && item.start.startsWith('2027-03-11'))
     expect(day).toHaveLength(5)
-    expect(day.every((item) => item.participant_confirmed?.by === 'P001' && item.status === 'scheduled')).toBe(true)
+    expect(day.every((item) => item.participant_confirmed?.by === 'P001' && item.status === 'confirmed')).toBe(true)
     expect(mock.participant('P001').appointments.filter((item) => item.participant_confirmed)).toHaveLength(5)
     expect(mock.audit()[0]).toMatchObject({ action: 'visit_confirmed', actor: 'P001', actor_kind: 'participant', affects: ['P001'] })
     expect(mock.session().agenda_version).toBe(version)

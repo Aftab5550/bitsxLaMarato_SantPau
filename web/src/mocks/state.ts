@@ -286,6 +286,7 @@ export function createMockApi({
       // Moure-la respon la petició, i el participant ha de tornar a dir que vindrà.
       appointment.change_requested = false
       appointment.participant_confirmed = null
+      if (appointment.status === 'confirmed') appointment.status = 'scheduled'
       const expected = appointment.result.expected_at
       if (expected) appointment.result.expected_at = `${addDays(dayOf(expected), shift)}${expected.slice(10)}`
     })

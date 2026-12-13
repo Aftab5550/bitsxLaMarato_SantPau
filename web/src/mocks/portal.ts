@@ -370,6 +370,9 @@ export function createPortalApi(context: PortalContext) {
     for (const { id } of dayAppointments(who, date)) {
       context.updateAppointment(id, (appointment) => {
         appointment.participant_confirmed = confirmed
+        // L'agenda de l'equip també ho ensenya.
+        if (confirmed && appointment.status === 'scheduled') appointment.status = 'confirmed'
+        if (!confirmed && appointment.status === 'confirmed') appointment.status = 'scheduled'
       })
     }
     return visitOf(who, date)
@@ -492,17 +495,18 @@ export function createPortalApi(context: PortalContext) {
   const notices = (): PortalNotice[] => {
     const who = account()
     const read = state.read.get(who.id)
-    const isLiveDay = (date: ISODate) => dayAppointments(who, date).some((item) => item.status !== 'cancelled')
+    const liveOn = (date: ISODate) => dayAppointments(who, date).filter((item) => item.status !== 'cancelled').length
     const team = state.notices
       .filter((item) => item.participant_id === who.participant_id)
       .filter((item) => who.kind === 'participant' || !PRIVATE_NOTICES.includes(item.kind))
       // Si la visita s'ha tornat a moure, la data de l'avís antic ja no val.
-      .filter((item) => item.kind !== 'moved' || isLiveDay(item.visit_date!))
+      .filter((item) => item.kind !== 'moved' || liveOn(item.visit_date!) > 0)
       .map(({ id, at, kind, visit_date, previous_date, detail, moved_tests }) => ({
         id, at, kind, visit_date, previous_date,
         detail: kind === 'moved' ? arrivalText(who, visit_date!) : detail,
-        // Si el dia d'abans encara hi ha proves, només ha canviat una part de la visita.
-        tests: moved_tests && previous_date !== visit_date && isLiveDay(previous_date!) ? formatList(moved_tests) : null,
+        // Si el dia d'abans encara hi ha altres proves, només ha canviat una part de la visita.
+        tests: moved_tests && liveOn(previous_date!) > (previous_date === visit_date ? moved_tests.length : 0)
+          ? formatList(moved_tests) : null,
       }))
     return [
       ...(who.permissions.includes('view_agenda') ? team : []),
