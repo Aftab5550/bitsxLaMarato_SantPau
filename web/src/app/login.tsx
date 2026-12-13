@@ -1,16 +1,28 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useLogin } from '@/api/session'
+import { recordEntry } from '@/lib/access-log'
+import { Field } from '@/components/field'
 import { Logo } from '@/components/logo'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { ca } from '@/i18n/ca'
-import { DEMO_USERS } from './demo-users'
+import { DEMO_USERS, PERSON_OF } from './demo-users'
 import { homeFor } from './navigation'
 
 /** Ocupa tota la finestra: a l'esquerra, què és; a la dreta, els rols. */
 export function Login() {
   const navigate = useNavigate()
   const login = useLogin()
-  const enter = (id: string) =>
-    login.mutate(id, { onSuccess: (session) => void navigate(homeFor(session.user), { replace: true }) })
+  const [picked, setPicked] = useState<(typeof DEMO_USERS)[number]>()
+  const enter = (id: string, email: string) =>
+    login.mutate(id, {
+      onSuccess: (session) => {
+        recordEntry(PERSON_OF[session.user.id] ?? session.user.display_name, session.user.display_name, email, session.user.logged_in_at)
+        void navigate(homeFor(session.user), { replace: true })
+      },
+    })
   return (
     <main className="grid min-h-screen grid-cols-[2fr_3fr]">
       <title>{ca.app.name}</title>
@@ -25,6 +37,11 @@ export function Login() {
             </p>
           )}
         </div>
+        <img
+          src={`${import.meta.env.BASE_URL}logo-sant-pau.jpg`}
+          alt="Hospital de la Santa Creu i Sant Pau"
+          className="w-72 max-w-full mix-blend-multiply"
+        />
       </div>
       <ul className="flex flex-col divide-y divide-line">
         {DEMO_USERS.map((user) => (
@@ -32,7 +49,7 @@ export function Login() {
             <button
               type="button"
               disabled={login.isPending}
-              onClick={() => enter(user.id)}
+              onClick={() => setPicked(user)}
               className="w-full px-14 py-6 text-left -outline-offset-4 hover:bg-page disabled:text-ink-soft"
             >
               <span className="block text-screen">{user.name}</span>
@@ -41,6 +58,111 @@ export function Login() {
           </li>
         ))}
       </ul>
+      {picked && (
+        <AccessDialog
+          name={picked.name}
+          pending={login.isPending}
+          onClose={() => setPicked(undefined)}
+          onDone={(email) => enter(picked.id, email)}
+        />
+      )}
     </main>
+  )
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Accés simulat: correu, contrasenya i codi MFA. No es comprova res de veritat. */
+function AccessDialog({ name, pending, onClose, onDone }: {
+  name: string
+  pending: boolean
+  onClose: () => void
+  onDone: (email: string) => void
+}) {
+  const [step, setStep] = useState<'credentials' | 'mfa'>('credentials')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+
+  const credentials = () => {
+    if (!EMAIL.test(email)) return setError('Escriu un correu electrònic vàlid, per exemple nom@hospital.cat.')
+    if (password.length < 8) return setError('La contrasenya ha de tenir almenys 8 caràcters.')
+    setError('')
+    setStep('mfa')
+  }
+  const mfa = () => {
+    if (!/^\d{6}$/.test(code)) return setError('El codi ha de tenir 6 xifres.')
+    setError('')
+    onDone(email)
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogTitle>Accedir com a {name}</DialogTitle>
+        <DialogDescription>
+          {step === 'credentials'
+            ? 'Identifica’t amb el teu correu i la contrasenya.'
+            : 'Verificació en dos passos: escriu el codi de 6 xifres de la teva aplicació d’autenticació.'}
+        </DialogDescription>
+        <p className="mt-2 rounded-control bg-pending-bg px-3 py-2 text-small">
+          Accés simulat per a la demostració: no es comprova res de veritat. Serveix qualsevol correu amb format vàlid, una
+          contrasenya de 8 caràcters o més i qualsevol codi de 6 xifres.
+        </p>
+        <form
+          noValidate
+          className="mt-4 grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (step === 'credentials') credentials()
+            else mfa()
+          }}
+        >
+          {step === 'credentials' ? (
+            <>
+              <Field label="Correu electrònic">
+                {(props) => (
+                  <Input {...props} type="email" autoComplete="off" autoFocus placeholder="nom@hospital.cat" value={email} onChange={(event) => setEmail(event.target.value)} />
+                )}
+              </Field>
+              <Field label="Contrasenya">
+                {(props) => (
+                  <Input {...props} type="password" autoComplete="off" value={password} onChange={(event) => setPassword(event.target.value)} />
+                )}
+              </Field>
+            </>
+          ) : (
+            <Field label="Codi MFA (6 xifres)">
+              {(props) => (
+                <Input
+                  {...props}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  autoFocus
+                  maxLength={6}
+                  placeholder="000000"
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                />
+              )}
+            </Field>
+          )}
+          {error && (
+            <p role="alert" className="text-small text-critical">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button variant="secondary" onClick={step === 'mfa' ? () => { setStep('credentials'); setError('') } : onClose}>
+              {step === 'mfa' ? 'Enrere' : 'Cancel·lar'}
+            </Button>
+            <Button type="submit" disabled={pending}>
+              {step === 'credentials' ? 'Continuar' : 'Verificar i entrar'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   )
 }

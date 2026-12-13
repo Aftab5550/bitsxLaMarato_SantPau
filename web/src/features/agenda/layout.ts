@@ -87,3 +87,18 @@ export function assignLanes(appointments: readonly Appointment[]): { lanes: numb
   }
   return { lanes: Math.max(1, ends.length), laneOf }
 }
+
+/** Espais lliures d'un recurs un dia: franges disponibles menys cites (amb el marge) i bloquejos. */
+export function freeRanges(
+  slots: readonly CalendarSlot[],
+  busy: readonly Range[],
+  margin: number,
+  from: ISODateTime,
+  minMinutes = 20,
+): Range[] {
+  const taken = busy.map((item) => ({ start: item.start, end: addMinutes(item.end, margin) })).sort((a, b) => a.start.localeCompare(b.start))
+  return availableRanges(slots)
+    .flatMap((range) => gaps(taken, range))
+    .map((range) => (range.start < from ? { ...range, start: from } : range))
+    .filter((range) => range.start < range.end && minutesBetween(range.start, range.end) >= minMinutes)
+}

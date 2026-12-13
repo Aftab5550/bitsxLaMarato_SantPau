@@ -2,7 +2,7 @@
 import type {
   NewDevice, NewDiaryEntry, NewPatientDocument, NewPortalRequest, NewQuestion, NewRelative, PortalPermission,
 } from '@/api/portal-contract'
-import type { ActionRequest, BlockRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
+import type { ActionRequest, BlockRequest, CreateAppointmentRequest, DecisionRequest, Endpoints, MoveRequest, RejectRequest, VisitForm } from '@/api/contract'
 import { MockApiError, type MockApi } from './state'
 
 export interface ApiCall {
@@ -42,6 +42,8 @@ const routes: Routes = {
   'GET /api/agenda?from&to&study_id': (mock, { query }) => mock.agenda(query),
   'POST /api/appointments/check-move': (mock, { body }) => mock.checkMove(body as MoveRequest),
   'POST /api/appointments/move': (mock, { body }) => mock.move(body as MoveRequest & { reason: string }),
+  'POST /api/appointments/create': (mock, { body }) => mock.create(body as CreateAppointmentRequest),
+  'POST /api/appointments/cancel': (mock, { body }) => mock.cancel(body as { appointment_id: string; reason: string }),
 
   'GET /api/participants?study_id&phase': (mock, { query }) => mock.participants(query),
   'GET /api/participants/:id': (mock, { params }) => mock.participant(params.id!),

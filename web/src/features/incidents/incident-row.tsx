@@ -1,3 +1,4 @@
+import { withPatientNames } from '@/lib/patients'
 import { Link } from 'react-router'
 import { useRemind } from '@/api/incidents'
 import type { IncidentSummary } from '@/api/contract'
@@ -39,8 +40,8 @@ export function IncidentRow({ incident, primary }: { incident: IncidentSummary; 
         <UrgencyTag incident={incident} />
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-item">{incident.title}</h2>
-        <p className="mt-0.5 text-small text-ink-soft">{incident.detail}</p>
+        <h2 className="text-item">{withPatientNames(incident.title)}</h2>
+        <p className="mt-0.5 text-small text-ink-soft">{withPatientNames(incident.detail)}</p>
       </div>
       <div className="shrink-0">
         {incident.action === 'send_reminder' && can('incident:remind') ? (

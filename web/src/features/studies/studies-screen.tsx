@@ -4,6 +4,7 @@ import type { Study, StudyStatus, StudySummary } from '@/api/contract'
 import { useParticipants } from '@/api/participants'
 import { useStudies, useStudy } from '@/api/studies'
 import { useCan } from '@/app/session'
+import { useStudyFilter } from '@/app/study-filter'
 import { EmptyState, LoadingState, QueryView } from '@/components/data-states'
 import { DataTable, type Column } from '@/components/data-table'
 import { Screen, ScreenTitle } from '@/components/screen'
@@ -14,12 +15,13 @@ import { ca } from '@/i18n/ca'
 import { formatMonthSpan } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { SoaLegend, SoaTable } from './soa-table'
+import { ItRequestButton } from './it-request'
 
 const text = ca.studies
 const STATUS_TONE: Record<StudyStatus, Tone> = {
   active: 'confirmed', to_review: 'pending', draft: 'neutral', archived: 'neutral',
 }
-const COLUMN_CLASS = { version: 'w-27.5', participants: 'w-37.5', period: 'w-70', status: 'w-75' }
+const COLUMN_CLASS = { version: 'w-27.5', participants: 'w-37.5', period: 'w-70', status: 'w-105' }
 const isPending = (study: StudySummary) => study.status === 'to_review' || study.status === 'draft'
 
 export function StudiesScreen() {
@@ -34,13 +36,23 @@ export function StudiesScreen() {
   useEffect(() => {
     if (location.state) void navigate({ search: location.search }, { replace: true, state: null })
   }, [location, navigate])
-  const selected = studies.data?.find((study) => study.id === params.get('estudi')) ?? studies.data?.[0]
+  // El desplegable de la capçalera i la llista van units: triar un estudi en un lloc el tria a l'altre.
+  const { studyId, setStudyId } = useStudyFilter()
+  const selected =
+    studies.data?.find((study) => study.id === studyId) ??
+    studies.data?.find((study) => study.id === params.get('estudi')) ??
+    studies.data?.[0]
+  const select = (study: StudySummary) => {
+    setParams({ estudi: study.id }, { replace: true })
+    setStudyId(study.status === 'active' ? study.id : undefined)
+  }
 
   const participantsText = (study: StudySummary) => {
     const enrolled = participants.data?.filter((item) => item.study_id === study.id)
     if (isPending(study) || enrolled?.length === 0) return text.planned(study.participants)
     const phases = new Set(enrolled?.map((item) => item.phase))
     const [only] = phases
+    if (phases.size === 1 && only === 'screening') return text.selected(enrolled?.length ?? study.participants)
     return text.participants(study.participants, phases.size === 1 && only ? text.phase[only] : undefined)
   }
 
@@ -52,10 +64,10 @@ export function StudiesScreen() {
         <button
           type="button"
           aria-pressed={original.id === selected?.id}
-          onClick={() => setParams({ estudi: original.id }, { replace: true })}
+          onClick={() => select(original)}
           className={cn(
             'rounded-block text-left text-item hover:underline',
-            original.id === selected?.id && 'text-brand-action',
+            original.id === selected?.id && 'font-semibold text-brand-strong',
           )}
         >
           {original.example ? text.example(original.name) : original.name}
@@ -76,6 +88,7 @@ export function StudiesScreen() {
       cell: ({ row: { original } }) => (
         <div className="flex items-center justify-between gap-2">
           <StatusTag tone={STATUS_TONE[original.status]}>{text.status[original.status]}</StatusTag>
+          <ItRequestButton study={original} />
           {isPending(original) && can('study:import') && (
             <Button asChild variant="quiet" className="px-2 text-small font-semibold">
               <Link
@@ -126,6 +139,15 @@ export function StudiesScreen() {
                 data={list}
                 getRowId={(study) => study.id}
                 columnClass={COLUMN_CLASS}
+                rowProps={(study) => ({
+                  onClick: () => select(study),
+                  className: cn(
+                    'cursor-pointer [&>td:first-child]:pl-3',
+                    study.id === selected?.id
+                      ? 'bg-brand-soft shadow-[inset_4px_0_0_var(--color-brand)] hover:bg-brand-soft'
+                      : 'hover:bg-page',
+                  ),
+                })}
               />
             </ScrollTable>
             {selected && <StudyActivities summary={selected} />}
@@ -140,7 +162,8 @@ function StudyActivities({ summary }: { summary: StudySummary }) {
   const query = useStudy(summary.id)
   const title = text.activities(summary.name)
   return (
-    <section className="mt-7 flex min-h-60 flex-col short:mt-4">
+    <section className="mt-6 flex min-h-60 flex-col rounded-control border border-line border-t-4 border-t-brand bg-surface p-5 short:mt-4">
+      <p className="mb-1 text-small font-semibold text-brand-strong">{text.selectedDetail}</p>
       <div className="mb-2 flex shrink-0 short:mb-1 items-center justify-between gap-6">
         <h2 className="text-section">{title}</h2>
         {query.data && <SoaLegend study={query.data} />}

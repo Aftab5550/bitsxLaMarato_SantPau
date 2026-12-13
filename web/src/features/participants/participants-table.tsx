@@ -10,6 +10,7 @@ import { StatusTag, type Tone } from '@/components/status-tag'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ca } from '@/i18n/ca'
 import { dayOf, formatDayTime, formatTime } from '@/lib/dates'
+import { patientName } from '@/lib/patients'
 import { lowerFirst } from '@/lib/text'
 import { cn } from '@/lib/utils'
 
@@ -23,18 +24,37 @@ const SITUATION_ORDER: ParticipantSummary['situation'][] = ['affected', 'change_
 
 // Proporcions i no píxels: la taula ha de cabre també a 1280.
 const COLUMN_CLASS = {
-  code: 'w-[8%]', progress: 'w-[14%]', study: 'w-[17%]', next: 'w-[29%]', situation: 'w-[21%]', reviewed: 'w-[11%]',
+  code: 'w-[17%]', progress: 'w-[21%]', study: 'w-[12%]', next: 'w-[22%]', situation: 'w-[17%]', reviewed: 'w-[11%]',
+}
+
+/** Noms curts de les fases, en el mateix ordre que les caselles. */
+const PHASES = ['Selecció', 'Basal', 'Setm. 4', 'Setm. 8', 'Setm. 12', 'Setm. 16', 'Setm. 20', 'Setm. 24']
+
+function ProgressHeader() {
+  return (
+    <span className="block">
+      <span className="block">{text.columns.progress}</span>
+      <span className="mt-1 flex h-8 w-full max-w-56 gap-[3px] text-[10px] leading-none font-normal text-ink-soft">
+        {PHASES.map((phase) => (
+          <span key={phase} className="relative flex-1">
+            <span className="absolute bottom-0 left-1/2 origin-bottom-left -rotate-[38deg] whitespace-nowrap">{phase}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  )
 }
 
 /** Una casella per visita: les tancades i l'actual, plenes. */
 function Progress({ progress }: { progress: ParticipantSummary['progress'] }) {
   const { closed, total, current } = progress
   return (
-    <span role="img" aria-label={text.progress(closed, total, current)} className="flex max-w-31.5 items-center gap-[3px]">
+    <span role="img" aria-label={text.progress(closed, total, current)} className="flex w-full max-w-56 items-center gap-[3px]">
       {Array.from({ length: total }, (_, index) => (
         <span
           key={index}
-          className={cn('h-2 rounded-[2px]', index === closed ? 'flex-[5]' : 'flex-[3]', index <= closed ? 'bg-brand' : 'bg-line')}
+          title={PHASES[index]}
+          className={cn('h-2 flex-1 rounded-[2px]', index < closed ? 'bg-brand' : index === closed ? 'bg-brand-action ring-2 ring-brand/30' : 'bg-line')}
         />
       ))}
     </span>
@@ -81,11 +101,14 @@ export function ParticipantsTable({ participants }: { participants: ParticipantS
       header: text.columns.code,
       cell: ({ row }) => (
         <Link to={`/participants/${row.original.id}`} className="rounded-block text-item hover:text-brand-action">
-          {row.original.id}
+          <span className="font-semibold">{row.original.id}</span>
+          {patientName(row.original.id) && (
+            <span className="ml-1.5 text-ink-soft">{patientName(row.original.id)}</span>
+          )}
         </Link>
       ),
     },
-    { id: 'progress', header: text.columns.progress, cell: ({ row }) => <Progress progress={row.original.progress} /> },
+    { id: 'progress', header: () => <ProgressHeader />, cell: ({ row }) => <Progress progress={row.original.progress} /> },
     {
       id: 'study',
       header: text.columns.study,
