@@ -54,7 +54,7 @@ it('sense sessió porta a triar rol i demana correu, contrasenya i codi', async 
   await screen.findByRole('button', { name: /^Coordinació/ })
   await enterAs(/^Responsable Metge/)
   expect(await menu()).toEqual([
-    'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Pacients', 'Capacitat', 'Registre',
+    'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Pacients', 'Capacitat', 'Registre', 'Xat',
   ])
   expect(router.state.location.pathname).toBe('/')
   expect(screen.getByText('Dr. Jordi Casals')).toBeDefined()
@@ -64,7 +64,7 @@ it('coordinació veu el menú complet i les decisions pendents', async () => {
   open('/', 'coordinacio')
   expect(await menu()).toEqual([
     'Centre de control', 'Agenda', 'Imprevistos2, 2 decisions pendents', 'Pacients', 'Gestió de metges', 'Capacitat',
-    'Estudis', 'Registre',
+    'Estudis', 'Registre', 'Xat',
   ])
 })
 
@@ -120,7 +120,7 @@ it('el menú es plega, es recorda i els enllaços conserven el nom', async () =>
   expect(screen.getByRole('button', { name: 'Plegar el menú' })).toBeDefined()
 })
 
-it('la campana avisa del diari i les consultes, els greus primer, i en contestar es buida', async () => {
+it('el professional veu a la campana el diari i les consultes, els greus primer; coordinació, al Xat', async () => {
   const mock = createMockApi({ userId: 'neu01', portalId: 'P001' })
   const question = mock.portal.ask({ text: 'Puc venir en taxi?' })
   const entry = mock.portal.addDiaryEntry({ topics: ['sleep'], severity: 'mild', text: '' })
@@ -137,13 +137,16 @@ it('la campana avisa del diari i les consultes, els greus primer, i en contestar
   expect(router.state.location.pathname + router.state.location.search).toBe('/participants/P001?vista=missatges')
   cleanup()
 
-  // Coordinació també els veu, amb els imprevistos.
+  // Coordinació no té campana: els veu al Xat, i cada un porta a la fitxa.
   mock.login('coordinacio')
-  open('/', undefined, mock)
-  await userEvent.click(await screen.findByRole('button', { name: /^Avisos, \d+ oberts/ }))
-  const all = within(await screen.findByRole('dialog', { name: 'Avisos' })).getAllByRole('link')
-  expect(all[0]!.textContent).toBe('GreuP003: 1 anotació nova')
-  expect(all.some((row) => row.textContent?.includes('P001: 1 anotació i 1 consulta noves'))).toBe(true)
+  open('/chat', undefined, mock)
+  const fromApp = await screen.findAllByRole('link', { name: /Des de l’app del pacient/ })
+  expect(fromApp.map((row) => row.textContent)).toEqual([
+    'P003 · Montserrat VidalDes de l’app del pacient · GreuP003: 1 anotació nova',
+    'P001 · Maria PuigDes de l’app del pacientP001: 1 anotació i 1 consulta noves',
+  ])
+  expect(fromApp[1]!.getAttribute('href')).toBe('/participants/P001?vista=missatges')
+  expect(screen.queryByRole('button', { name: /^Avisos/ })).toBeNull()
   cleanup()
 
   mock.login('neu01')

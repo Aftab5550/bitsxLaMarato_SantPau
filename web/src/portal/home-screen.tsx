@@ -30,7 +30,9 @@ export function HomeScreen() {
           return (
             <>
               <SmsNotice time={formatTime(logged_in_at)} />
-              <TeamNotices />
+              <div className="mt-4 empty:hidden">
+                <TeamNotices />
+              </div>
               {cancelled && <CancelledVisit visit={cancelled} today={today} />}
               {next ? (
                 <NextVisit key={next.date} date={next.date} />
@@ -138,7 +140,7 @@ function NextVisit({ date }: { date: string }) {
                   <ConfirmVisit visit={data} checkbox />
                   {!data.confirmed && data.can_confirm && (
                     <p className="mt-3 flex items-start gap-2">
-                      <span className="mt-0.5 rounded-block bg-ink px-1.5 text-sm font-bold text-white">SMS</span>
+                      <span className="mt-0.5 shrink-0 rounded-block bg-ink px-1.5 text-sm font-bold whitespace-nowrap text-white">SMS</span>
                       <span>
                         {text.home.smsReminderBefore}
                         <button
