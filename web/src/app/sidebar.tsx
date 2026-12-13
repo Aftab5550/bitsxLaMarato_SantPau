@@ -1,8 +1,9 @@
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { LogOut, Palette, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { closeOpenEntries } from '@/lib/access-log'
 import { Logo } from '@/components/logo'
+import { PaletteMenu } from '@/components/palette-menu'
 import { ca } from '@/i18n/ca'
 import { cn } from '@/lib/utils'
 import { navigationFor } from './navigation'
@@ -68,6 +69,16 @@ export function Sidebar() {
         </ul>
       </nav>
       <div className="mt-auto flex flex-col gap-0.5">
+        <PaletteMenu side="top">
+          <button
+            type="button"
+            title="Colors de la pantalla, també per a daltonisme"
+            className={cn(item, 'shrink-0 text-ink-soft hover:bg-page')}
+          >
+            <Palette className="size-4.5 shrink-0" aria-hidden />
+            <span className={cn(collapsed && 'sr-only')}>Colors</span>
+          </button>
+        </PaletteMenu>
       <button
         type="button"
         aria-expanded={!collapsed}

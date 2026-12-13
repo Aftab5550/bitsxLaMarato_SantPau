@@ -12,6 +12,7 @@ import { Choice, Choices } from './choices'
 import { BigButton, PortalQuery, SendError } from './components'
 import { RequestStatus } from './request-status'
 import { HubScreen } from './hub'
+import { bringIntoView } from './scroll'
 import { text } from './text'
 
 const KINDS: RequestKind[] = ['change_day', 'change_time', 'cancel']
@@ -70,7 +71,7 @@ function Sent({ visit, focus }: { visit: PortalVisit; focus: boolean }) {
 function StepTitle({ focus, children }: { focus: boolean; children: ReactNode }) {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    if (focus) title.current?.focus()
+    if (focus) bringIntoView(title.current)
   }, [focus])
   return (
     <h2 ref={title} tabIndex={-1} className="text-portal-date font-semibold text-balance outline-none">

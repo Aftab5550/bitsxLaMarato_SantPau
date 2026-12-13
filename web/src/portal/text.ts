@@ -27,6 +27,7 @@ export const text = {
   app: APP,
   unit: 'Unitat de Memòria',
   skip: 'Ves al contingut',
+  colors: 'Colors',
   urgent: 'Si és urgent, truqui al 112.',
   watching: (participant: string) => `Està veient l’agenda de ${participant}`,
 
@@ -97,6 +98,7 @@ export const text = {
     noAgenda: (participant: string) => `${participant} encara no li ha donat permís per veure l’agenda.`,
     eyebrow: 'Les meves visites',
     menu: 'Què vol fer?',
+    backToMenu: 'Menú',
     tiles: {
       home: 'Inici',
       diaryChat: 'Diari i xat',

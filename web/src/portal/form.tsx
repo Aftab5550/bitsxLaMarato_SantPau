@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Input, Select } from '@/components/ui/input'
 import { BigButton, SendError } from './components'
+import { bringIntoView } from './scroll'
 import { text } from './text'
 
 export const Problem = ({ children }: { children: ReactNode }) => (
@@ -56,7 +57,7 @@ export function StepForm({ steps, send, pending, error, onSend, onCancel }: Step
   const [attempted, setAttempted] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    title.current?.focus()
+    bringIntoView(title.current)
   }, [position])
   const { title: name, content, problem } = steps[position]!
   const last = position === steps.length - 1

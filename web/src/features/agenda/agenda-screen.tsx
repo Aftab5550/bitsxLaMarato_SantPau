@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Phone, TriangleAlert } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Phone, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAgenda } from '@/api/agenda'
@@ -13,6 +13,7 @@ import { focusContent } from '@/app/focus'
 import { useCan, useSession } from '@/app/session'
 import { useStudyFilter } from '@/app/study-filter'
 import type { AppointmentTone } from '@/components/appointment-block'
+import { APPOINTMENT_ICONS } from '@/components/appointment-icons'
 import { EmptyState, LoadingState, QueryView } from '@/components/data-states'
 import { FilterSelect } from '@/components/filter-select'
 import { Screen, ScreenTitle } from '@/components/screen'
@@ -169,7 +170,7 @@ export function AgendaScreen() {
           <p className="mt-3 shrink-0 text-small font-semibold text-brand-strong">{text.focusHint(patientLabel((hovered ?? focus)!))}</p>
         )}
         <p className="mt-3 shrink-0 text-small text-ink-soft">
-          {text.dragHint} Els espais lliures surten en verd amb un “+”: feu-hi clic per afegir una cita nova, presencial o telefònica.
+          {text.dragHint} Els espais lliures porten un “+”: feu-hi clic per afegir una cita nova, presencial o telefònica.
         </p>
         <Legend
           tones={[...new Set(shown.map(appointmentTone))]}
@@ -315,7 +316,7 @@ const TONE_ORDER: AppointmentTone[] = ['done', 'scheduled', 'confirmed', 'propos
 
 /** Només els estats que surten a la graella. */
 function Legend({ tones, margin }: { tones: readonly AppointmentTone[]; margin: number | undefined }) {
-  const entries = [
+  const entries: { label: string; swatch: string; icon?: LucideIcon }[] = [
     ...(margin === undefined
       ? []
       : [
@@ -323,14 +324,15 @@ function Legend({ tones, margin }: { tones: readonly AppointmentTone[]; margin: 
           { label: text.unavailable, swatch: 'border-unavailable bg-unavailable' },
           { label: text.margin(margin), swatch: 'border-dashed border-line-strong bg-page' },
         ]),
-    ...TONE_ORDER.filter((tone) => tones.includes(tone)).map((tone) => ({ label: text.tone[tone], swatch: SWATCH[tone] })),
+    ...TONE_ORDER.filter((tone) => tones.includes(tone)).map((tone) => ({ label: text.tone[tone], swatch: SWATCH[tone], icon: APPOINTMENT_ICONS[tone] })),
     { label: 'Espai lliure: afegir cita', swatch: 'border-dashed border-brand bg-brand-soft' },
   ]
   return (
     <ul aria-label={text.legend} className="mt-4.5 flex shrink-0 flex-wrap short:mt-2.5 gap-x-5 gap-y-2 text-small text-ink-soft">
-      {entries.map(({ label, swatch }) => (
+      {entries.map(({ label, swatch, icon: Icon }) => (
         <li key={label} className="flex items-center gap-1.5">
           <span aria-hidden className={cn('h-3 w-4 rounded-[3px] border', swatch)} />
+          {Icon && <Icon className="size-3.5" strokeWidth={2.25} aria-hidden />}
           {label}
         </li>
       ))}

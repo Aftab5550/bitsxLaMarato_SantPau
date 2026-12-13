@@ -1,18 +1,21 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import {
-  ArrowLeft, ChevronDown, CircleCheck, Clock, LogOut, Phone, Siren, Users,
+  ArrowLeft, ChevronDown, CircleCheck, Clock, LogOut, Palette, Phone, Siren, Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Dialog as DialogPrimitive, DropdownMenu as Menu } from 'radix-ui'
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import type { PortalVisitState } from '@/api/portal-contract'
+import { PaletteMenu } from '@/components/palette-menu'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { IS_DEMO } from '@/api/demo'
 import { errorText, useFamily, usePortalLogout, usePortalSession } from './api'
+import { bringIntoView } from './scroll'
 import { STATES } from './states'
 import { text } from './text'
+import { useFirstLocation } from './first-location'
 
 /** Botó gros: 56 px d'alt com a mínim, i el text pot ocupar dues línies. */
 export function BigButton({ className, ...props }: ComponentProps<typeof Button>) {
@@ -38,7 +41,10 @@ interface PortalScreenProps {
   /** A Inici, "Tancar sessió" es veu sense obrir el menú, i el menú del compte no hi és. */
   showLogout?: boolean
   back?: { to: string; label: string }
-  /** Entre la capçalera i el contingut: el menú de dalt del participant. */
+  /**
+   * Entre la capçalera i el contingut: el menú de dalt del participant. Omple tota la pantalla d'un mòbil,
+   * i per això el títol es repeteix sota i, en tocar una casella, la pantalla baixa fins allà.
+   */
   top?: ReactNode
   children: ReactNode
 }
@@ -48,11 +54,17 @@ export function PortalScreen({
 }: PortalScreenProps) {
   const session = usePortalSession()
   const heading = useRef<HTMLHeadingElement>(null)
-  // En obrir la web el focus es queda on és. En canviar de pantalla, va al títol.
-  const opened = useLocation().key === 'default'
+  // En entrar, la pantalla es queda a dalt. Després, cada toc porta al títol, encara que sigui la mateixa pantalla.
+  const { key, pathname, search } = useLocation()
+  const opened = useFirstLocation() === key
+  const shown = useRef({ pathname, search })
   useEffect(() => {
-    if (!opened) heading.current?.focus()
-  }, [opened])
+    // Un altre pas del mateix formulari: ja s'encarrega del seu títol.
+    const onlyStep = shown.current.pathname === pathname && shown.current.search !== search
+    shown.current = { pathname, search }
+    if (!opened && !onlyStep) bringIntoView(heading.current)
+  }, [opened, key, pathname, search])
+  const titleClass = cn('font-semibold outline-none', eyebrow ? 'text-portal-date' : 'text-portal-lead')
 
   return (
     <div className="mx-auto w-full max-w-160 px-4 pb-8">
@@ -60,14 +72,13 @@ export function PortalScreen({
       <header className="flex min-h-18 flex-wrap items-center gap-2 py-2 print:hidden">
         <div className="min-w-0 flex-1 basis-24">
           {eyebrow && <p className="text-ink-soft">{eyebrow}</p>}
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className={cn('font-semibold outline-none', eyebrow ? 'text-portal-date' : 'text-portal-lead')}
-          >
-            {title}
-          </h1>
+          {top ? (
+            <p className={titleClass}>{title}</p>
+          ) : (
+            <h1 ref={heading} tabIndex={-1} className={titleClass}>{title}</h1>
+          )}
         </div>
+        <ColorsButton compact />
         {!hideCall && <CallButton />}
         {showLogout ? <LogoutButton /> : <AccountMenu />}
       </header>
@@ -75,6 +86,13 @@ export function PortalScreen({
         <p className="mb-4 rounded-control bg-info-bg px-4 py-2 text-info">{text.watching(session.participant_id)}</p>
       )}
       {top}
+      {/* Prou alt perquè el títol pugui arribar a dalt encara que el contingut sigui curt o s'estigui carregant. */}
+      <div className={cn(top && 'min-h-[calc(100dvh-3rem)] pb-20 print:min-h-0 print:pb-0')}>
+      {top && (
+        <h1 ref={heading} tabIndex={-1} className={cn(titleClass, '-scroll-mt-14 mb-3 border-t border-line pt-4 print:border-0')}>
+          {title}
+        </h1>
+      )}
       {back && (
         <Link
           to={back.to}
@@ -85,6 +103,7 @@ export function PortalScreen({
         </Link>
       )}
       <main>{children}</main>
+      </div>
     </div>
   )
 }
@@ -209,6 +228,21 @@ function initials(label: string): string {
 
 const menuItem =
   'flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-4 outline-none select-none data-highlighted:bg-brand-soft data-highlighted:text-brand-strong [&_svg]:size-6 [&_svg]:shrink-0'
+
+/** Les paletes per a daltonisme, sempre a mà: també abans d'entrar. */
+export function ColorsButton({ compact = false }: { compact?: boolean }) {
+  return (
+    <PaletteMenu large>
+      <BigButton
+        variant="secondary"
+        className={compact ? 'w-auto flex-col gap-0 rounded-panel px-2 py-1 text-sm' : 'w-auto rounded-full px-4'}
+      >
+        <Palette aria-hidden />
+        {text.colors}
+      </BigButton>
+    </PaletteMenu>
+  )
+}
 
 function LogoutButton() {
   const navigate = useNavigate()

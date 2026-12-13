@@ -117,3 +117,84 @@
   --color-input: var(--color-line-strong);
   --color-ring: var(--color-brand-action);
 }
+
+/*
+ * Paletes per a persones amb daltonisme. Només canvien els colors: les icones i els textos dels estats hi són sempre.
+ * Triades simulant cada tipus (Machado 2009) perquè els cinc estats no es confonguin. palette.test.ts en comprova el contrast.
+ */
+:root {
+  --study-1: #7c3aed;
+  --study-2: #db2777;
+  --study-3: #1f5fa8;
+  --study-4: #8a5200;
+}
+
+/* Protanopia i deuteranopia: el verd passa a blau i el vermell a taronja fosc. */
+:root[data-palette='vermell-verd'] {
+  --color-page: #f6f8fc;
+  --color-unavailable: #ebebe8;
+  --color-brand: #3f7be0;
+  --color-brand-action: #1a53c8;
+  --color-brand-strong: #12388a;
+  --color-brand-soft: #dbe6fc;
+  --color-critical: #7d2400;
+  --color-critical-bg: #fad0bb;
+  --color-warning: #735900;
+  --color-warning-bg: #fdf0c3;
+  --color-info: #257565;
+  --color-info-bg: #e0fbf4;
+  --color-pending: #43136f;
+  --color-pending-bg: #ddc9ef;
+  --study-1: #43136f;
+  --study-2: #e07b00;
+  --study-3: #1a53c8;
+  --study-4: #257565;
+}
+
+/* Tritanopia: el blau i el verd, i el groc i el rosa, se separen també per claredat. */
+:root[data-palette='blau-groc'] {
+  --color-unavailable: #ebebe8;
+  --color-brand: #2f9e68;
+  --color-brand-action: #14603a;
+  --color-brand-strong: #0c4529;
+  --color-brand-soft: #c5f5dc;
+  --color-critical: #86180f;
+  --color-critical-bg: #fcc6c1;
+  --color-warning: #4a3608;
+  --color-warning-bg: #fff6dd;
+  --color-info: #1b4be0;
+  --color-info-bg: #c6d5fe;
+  --color-pending: #aa1692;
+  --color-pending-bg: #fbdaf6;
+  --study-1: #14603a;
+  --study-2: #e0457b;
+  --study-3: #1b4be0;
+  --study-4: #4a3608;
+}
+
+/* Per a qui no distingeix els colors: gairebé blanc i negre, amb vores fosques. */
+:root[data-palette='contrast'] {
+  --color-page: #f4f4f4;
+  --color-unavailable: #dcdcdc;
+  --color-line: #8c8c8c;
+  --color-line-strong: #4a4a4a;
+  --color-field: #1a1a1a;
+  --color-ink: #000000;
+  --color-ink-soft: #333333;
+  --color-brand: #2b5c43;
+  --color-brand-action: #0b3d26;
+  --color-brand-strong: #06281a;
+  --color-brand-soft: #e6f2eb;
+  --color-critical: #7a0b05;
+  --color-critical-bg: #f7c5bf;
+  --color-warning: #4a2c00;
+  --color-warning-bg: #fbeccb;
+  --color-info: #0a2f66;
+  --color-info-bg: #dfe8f6;
+  --color-pending: #3b1467;
+  --color-pending-bg: #e0d0f0;
+  --study-1: #1f1f1f;
+  --study-2: #4d4d4d;
+  --study-3: #707070;
+  --study-4: #919191;
+}
