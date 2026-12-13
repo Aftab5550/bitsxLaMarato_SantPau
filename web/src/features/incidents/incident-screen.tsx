@@ -87,7 +87,7 @@ function LoadedIncident({ incident }: { incident: Incident }) {
             selectedId={selected.id}
             onSelect={setChosenId}
           />
-          <AlternativeChanges alternative={selected} activityName={activityName} />
+          <AlternativeChanges alternative={selected} calculated={incident.calculated} activityName={activityName} />
         </>
       )}
       {pending && !selected && <NoAlternatives incident={incident} />}
@@ -232,7 +232,7 @@ function Decided({ incident, activityName }: { incident: Incident; activityName:
           </Button>
         </div>
       </section>
-      {chosen && <AlternativeChanges alternative={chosen} activityName={activityName} />}
+      {chosen && <AlternativeChanges alternative={chosen} calculated={incident.calculated} activityName={activityName} />}
     </>
   )
 }

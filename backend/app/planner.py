@@ -321,6 +321,14 @@ def validate(request: ValidateRequest) -> ValidateResponse:
     return ValidateResponse(valid=result.is_valid, violations=violations)
 
 
+def _forbid_today(
+    forbidden: Dict[str, List[Tuple[int, int, int]]], tids: Set[str], today: int
+) -> None:
+    """Nadie recibe una cita nueva para el mismo día: no daría tiempo a avisarle."""
+    for tid in tids:
+        forbidden.setdefault(tid, []).append((today, *WHOLE_DAY))
+
+
 def _build_preference_forbidden(
     ds: Dataset,
     target_tids: Set[str],
@@ -557,6 +565,7 @@ def replan(request: ReplanRequest) -> ReplanResponse:
         part=request.part,
         anchor_movable_pids=anchor_movable_strict,
     )
+    _forbid_today(base_forbidden, strict_movable, now_day)
     untouched_acts = [a for a in active_acts if a.participant_id not in move_pids_filter]
 
     options, reasons = _solve_diverse_options(
@@ -574,11 +583,21 @@ def replan(request: ReplanRequest) -> ReplanResponse:
         limit=request.limit,
     )
 
-    if not options and len(strict_fixed) > len(locked_past):
+    # Lo que queda de hoy y no se ha pedido mover tampoco se toca al relajar.
+    relaxed_fixed = dict(locked_past)
+    for a in active_acts:
+        if (
+            a.participant_id in move_pids_filter
+            and a.day == now_day
+            and a.task_id not in strict_movable
+        ):
+            relaxed_fixed[a.task_id] = ap_by_tid[a.task_id]
+
+    if not options and len(strict_fixed) > len(relaxed_fixed):
         relaxed_movable = {
             a.task_id
             for a in active_acts
-            if a.participant_id in move_pids_filter and a.task_id not in locked_past
+            if a.participant_id in move_pids_filter and a.task_id not in relaxed_fixed
         }
         anchor_movable_relaxed = {
             pid
@@ -594,11 +613,12 @@ def replan(request: ReplanRequest) -> ReplanResponse:
             part=request.part,
             anchor_movable_pids=anchor_movable_relaxed,
         )
+        _forbid_today(relaxed_forbidden, relaxed_movable, now_day)
         options, relaxed_reasons = _solve_diverse_options(
             ds=ds,
             move_pids=move_pids,
             diversify_tids=strict_movable,
-            fixed_map=locked_past,
+            fixed_map=relaxed_fixed,
             all_past_map=all_past_map,
             base_forbidden=relaxed_forbidden,
             untouched_acts=untouched_acts,

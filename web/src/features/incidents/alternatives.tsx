@@ -1,3 +1,4 @@
+import { patientLabel } from '@/lib/patients'
 import { Info } from 'lucide-react'
 import { IS_DEMO } from '@/api/demo'
 import type { Alternative } from '@/api/contract'
@@ -12,8 +13,8 @@ import { checksState, compareAlternatives } from './metrics'
 
 const text = ca.incident
 // Alçades fixes perquè les etiquetes de l'esquerra quedin a la mateixa línia que els valors.
-const HEAD = 'h-22 pt-4 short:h-17 short:pt-3'
-const ROW = 'flex h-9.5 items-center border-t short:h-7'
+const HEAD = 'h-19 pt-4 short:h-17 short:pt-3'
+const ROW = 'flex h-8 items-center border-t short:h-6.5'
 
 interface ComparisonProps {
   alternatives: readonly Alternative[]
@@ -100,10 +101,11 @@ function ChecksTag({ alternative }: { alternative: Alternative }) {
 
 interface ChangesProps {
   alternative: Alternative
+  calculated?: { ms: number } | null
   activityName: (activityId: string) => string
 }
 
-export function AlternativeChanges({ alternative, activityName }: ChangesProps) {
+export function AlternativeChanges({ alternative, calculated, activityName }: ChangesProps) {
   const title = text.changesWith(text.priority[alternative.priority])
   const when = ({ start, end }: { start: string; end: string }) =>
     `${formatDayShort(start)}, ${formatTimeRange(start, end)}`
@@ -117,7 +119,7 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
         <Table aria-label={title} className="table-fixed [&_td]:h-10.75 short:[&_td]:h-8.5">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-27.5">{text.columns.participant}</TableHead>
+              <TableHead className="w-50">{text.columns.participant}</TableHead>
               <TableHead className="w-42.5">{text.columns.activity}</TableHead>
               <TableHead className="w-52.5">{text.columns.before}</TableHead>
               <TableHead className="w-52.5">{text.columns.after}</TableHead>
@@ -127,7 +129,7 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
           <TableBody>
             {alternative.changes.map((change) => (
               <TableRow key={`${change.participant_id}-${change.visit_id}-${change.activity_id}`}>
-                <TableCell className="text-item">{change.participant_id}</TableCell>
+                <TableCell className="text-item">{patientLabel(change.participant_id)}</TableCell>
                 <TableCell>{activityName(change.activity_id)}</TableCell>
                 <TableCell className="text-ink-soft">
                   <s>{when(change.before)}</s>
@@ -139,7 +141,11 @@ export function AlternativeChanges({ alternative, activityName }: ChangesProps) 
           </TableBody>
         </Table>
       </ScrollTable>
-      {IS_DEMO && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>}
+      {calculated ? (
+        <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.calculatedBy(calculated.ms)}</p>
+      ) : (
+        IS_DEMO && <p className="mt-2 shrink-0 text-small text-ink-soft short:mt-1">{text.exampleChecks}</p>
+      )}
     </section>
   )
 }

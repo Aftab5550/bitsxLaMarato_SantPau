@@ -3,6 +3,7 @@
  * amb les mètriques reals i textos en català.
  */
 import type {
+  AgendaResponse,
   Alternative,
   AlternativeMetrics,
   Appointment,
@@ -12,6 +13,7 @@ import type {
   RuleCheck,
 } from '@/api/contract'
 import {
+  addMinutes,
   dayOf,
   daysBetween,
   formatDayLong,
@@ -90,6 +92,53 @@ function totalWaitMinutes(items: readonly Pick<Appointment, 'start' | 'end'>[]):
   return wait
 }
 
+/** Franges obertes, bloquejos i recursos de l'agenda: amb això es compta l'ús i els canvis d'edifici. */
+export type World = Pick<AgendaResponse, 'resources' | 'slots' | 'blocks'>
+type Placed = Pick<Appointment, 'start' | 'end' | 'resource_ids'>
+
+/** Vegades que una persona canvia d'edifici dins del mateix dia. */
+function buildingChanges(items: readonly Placed[], world: World): number {
+  const buildingOf = (item: Placed) => world.resources.find(({ id }) => item.resource_ids.includes(id))?.building
+  const sorted = [...items].sort((a, b) => a.start.localeCompare(b.start))
+  return sorted.filter((item, index) => {
+    const previous = sorted[index - 1]
+    return previous && dayOf(previous.start) === dayOf(item.start) && buildingOf(previous) !== buildingOf(item)
+  }).length
+}
+
+const overlapMinutes = (a: { start: string; end: string }, b: { start: string; end: string }) => {
+  const [start, end] = [a.start > b.start ? a.start : b.start, a.end < b.end ? a.end : b.end]
+  return start < end ? minutesBetween(start, end) : 0
+}
+
+/** Dels professionals i equips de les cites noves, el que queda més ple aquell dia, comptant marges i bloquejos. */
+function peakUse(after: readonly Placed[], moved: readonly Placed[], world: World): AlternativeMetrics['peak_use'] {
+  const MARGIN_MIN = 10
+  let peak: AlternativeMetrics['peak_use'] = null
+  for (const { start, resource_ids } of moved) {
+    const date = dayOf(start)
+    for (const resource of world.resources) {
+      if (resource.kind === 'space' || !resource_ids.includes(resource.id)) continue
+      const open = world.slots.filter((slot) => slot.resource_id === resource.id && dayOf(slot.start) === date)
+      const closed = world.blocks.filter((block) => block.resource_id === resource.id)
+      const total = open.reduce(
+        (sum, slot) =>
+          sum + minutesBetween(slot.start, slot.end) - closed.reduce((lost, block) => lost + overlapMinutes(slot, block), 0),
+        0,
+      )
+      const own = after.filter((item) => item.resource_ids.includes(resource.id) && dayOf(item.start) === date)
+      const used = own.reduce(
+        (sum, item) =>
+          sum + open.reduce((part, slot) => part + overlapMinutes(slot, { start: item.start, end: addMinutes(item.end, MARGIN_MIN) }), 0),
+        0,
+      )
+      const percent = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 100
+      if (!peak || percent > peak.percent) peak = { resource: resource.name, date, percent }
+    }
+  }
+  return peak
+}
+
 function summarizeOption(changes: readonly AppointmentChange[], metrics: AlternativeMetrics): string {
   if (changes.length === 0) return 'Sense canvis a l’agenda'
 
@@ -119,6 +168,7 @@ export interface ToAlternativeOptions {
   id?: string
   priority?: Alternative['priority']
   initialParticipants?: readonly string[]
+  world?: World
 }
 
 export function toAlternative(
@@ -180,12 +230,14 @@ export function toAlternative(
   let waitBefore = 0
   let waitAfter = 0
   let extra_presential_days = 0
+  let extra_building_changes = 0
 
   for (const pid of affectedParticipants) {
     const liveBefore = appointments.filter((item) => item.participant_id === pid && item.status !== 'cancelled')
     const liveAfter = liveBefore.map((item) => {
       const replacement = plannedByKey.get(keyOf(item))
-      return replacement ? { start: replacement.start, end: replacement.end } : { start: item.start, end: item.end }
+      const { start, end, resource_ids } = replacement ?? item
+      return { start, end, resource_ids }
     })
 
     waitBefore += totalWaitMinutes(liveBefore)
@@ -194,6 +246,9 @@ export function toAlternative(
     const daysBefore = new Set(liveBefore.map((item) => dayOf(item.start)))
     const daysAfter = new Set(liveAfter.map((item) => dayOf(item.start)))
     extra_presential_days += Math.max(0, daysAfter.size - daysBefore.size)
+    if (extra.world) {
+      extra_building_changes += buildingChanges(liveAfter, extra.world) - buildingChanges(liveBefore, extra.world)
+    }
   }
 
   const initialSet = extra.initialParticipants ? new Set(extra.initialParticipants) : null
@@ -210,6 +265,13 @@ export function toAlternative(
     min_notice_hours,
     extra_presential_days,
     other_participants_affected,
+  }
+  if (extra.world) {
+    const after = appointments
+      .filter((item) => item.status !== 'cancelled')
+      .map((item) => plannedByKey.get(keyOf(item)) ?? item)
+    metrics.extra_building_changes = Math.max(0, extra_building_changes)
+    metrics.peak_use = peakUse(after, option.changes, extra.world)
   }
 
   const checks: RuleCheck[] = option.checks.map((item) => ({
@@ -235,11 +297,13 @@ export function toAlternatives(
   appointments: readonly Appointment[],
   now: ISODateTime,
   initialParticipants?: readonly string[],
+  world?: World,
 ): Alternative[] {
   const built = options.map((option, index) =>
     toAlternative(option, appointments, now, {
       id: `ALT-${String.fromCharCode(65 + index)}`,
       initialParticipants,
+      world,
     }),
   )
 

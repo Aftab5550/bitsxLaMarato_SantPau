@@ -354,8 +354,7 @@
     "name": "Consentiment informat",
     "what": "Li expliquem l’estudi amb calma i resolem els seus dubtes. Si hi està d’acord, signa el document.",
     "before": [
-     "Apunti les preguntes que vulgui fer.",
-     "Avisi’ns si té febre o es troba malament."
+     "Apunti les preguntes que vulgui fer."
     ],
     "bring": [
      "El document d’identitat"
@@ -363,14 +362,21 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "Es queda una còpia del document."
+    ],
+    "fasting": "No cal venir en dejú.",
+    "medication": "Prengui els seus medicaments com cada dia, si l’equip no li ha dit el contrari.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "No hi veu o no hi sent bé."
     ]
    },
    "A02": {
     "name": "Visita de neurologia",
     "what": "Parlem de com es troba i li fem una exploració.",
     "before": [
-     "Pensi si ha notat algun canvi des de l’última visita.",
-     "Avisi’ns si té febre o es troba malament."
+     "Pensi si ha notat algun canvi des de l’última visita."
     ],
     "bring": [
      "La llista dels medicaments que pren"
@@ -378,14 +384,21 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "L’equip li dirà quin és el pas següent."
+    ],
+    "fasting": "No cal venir en dejú.",
+    "medication": "Prengui els seus medicaments com cada dia, si l’equip no li ha dit el contrari.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Ha canviat algun medicament."
     ]
    },
    "A03": {
     "name": "Constants i anàlisi de sang",
     "what": "Li prenem la tensió, la temperatura i el pes, i li traiem una mostra de sang.",
     "before": [
-     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
-     "Avisi’ns si té febre o es troba malament."
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui."
     ],
     "bring": [
      "Roba amb mànigues fàcils d’apujar"
@@ -393,14 +406,23 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "Premi uns minuts on li hagin punxat."
+    ],
+    "fasting": "Pregunti a l’equip si ha de venir en dejú.",
+    "medication": "Segueixi les indicacions de l’equip. Si té dubtes, truqui abans.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Pren anticoagulants, com el Sintrom.",
+     "S’ha marejat altres vegades en treure-li sang.",
+     "Té al·lèrgia al làtex o a l’esparadrap."
     ]
    },
    "A04": {
     "name": "Proves de memòria",
     "what": "Li fem preguntes i exercicis de memòria i atenció. No s’aprova ni se suspèn.",
     "before": [
-     "Procuri descansar bé la nit abans.",
-     "Avisi’ns si té febre o es troba malament."
+     "Procuri descansar bé la nit abans."
     ],
     "bring": [
      "Les ulleres i els audiòfons, si en fa servir"
@@ -408,15 +430,22 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "És normal acabar amb cansament."
+    ],
+    "fasting": "No cal venir en dejú.",
+    "medication": "Prengui els seus medicaments com cada dia, si l’equip no li ha dit el contrari.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "No hi veu o no hi sent bé.",
+     "Ha dormit molt malament o està molt cansat o cansada."
     ]
    },
    "A05": {
     "name": "Ressonància del cervell",
     "what": "Una màquina fa imatges del cervell. Ha d’estar estirat i quiet. Fa soroll, però no fa mal.",
     "before": [
-     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
-     "Digui’ns si porta marcapassos, pròtesis o altres peces de metall al cos.",
-     "Avisi’ns si té febre o es troba malament."
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui."
     ],
     "bring": [
      "Roba còmoda, sense peces de metall"
@@ -424,14 +453,22 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "L’equip li explicarà el que calgui a la visita següent."
+    ],
+    "fasting": "Pregunti a l’equip si ha de venir en dejú.",
+    "medication": "Prengui els seus medicaments com cada dia, si l’equip no li ha dit el contrari.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Porta marcapassos, pròtesis o altres peces de metall al cos.",
+     "Li fan por els espais tancats."
     ]
    },
    "A06": {
     "name": "PET amiloide (prova d’imatge)",
     "what": "Li posem un líquid per la vena i una màquina fa imatges del cervell.",
     "before": [
-     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
-     "Avisi’ns si té febre o es troba malament."
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui."
     ],
     "bring": [
      "Roba còmoda i alguna cosa per distreure’s"
@@ -439,14 +476,22 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "L’equip li dirà quan pot marxar."
+    ],
+    "fasting": "Pregunti a l’equip si ha de venir en dejú.",
+    "medication": "Segueixi les indicacions de l’equip. Si té dubtes, truqui abans.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Té diabetis.",
+     "Li fan por els espais tancats."
     ]
    },
    "A07": {
     "name": "PET tau (prova d’imatge)",
     "what": "És semblant a l’altra prova PET. Li posem un líquid per la vena i una màquina fa imatges del cervell.",
     "before": [
-     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
-     "Avisi’ns si té febre o es troba malament."
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui."
     ],
     "bring": [
      "Roba còmoda i alguna cosa per distreure’s"
@@ -454,26 +499,40 @@
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "L’equip li dirà quan pot marxar."
+    ],
+    "fasting": "Pregunti a l’equip si ha de venir en dejú.",
+    "medication": "Segueixi les indicacions de l’equip. Si té dubtes, truqui abans.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Té diabetis.",
+     "Li fan por els espais tancats."
     ]
    },
    "A08": {
     "name": "Revisió amb neurologia",
     "what": "El neuròleg o la neuròloga revisa que tot estigui a punt per continuar.",
-    "before": [
-     "Avisi’ns si té febre o es troba malament."
-    ],
+    "before": [],
     "bring": [],
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "L’equip li dirà quin és el pas següent."
+    ],
+    "fasting": "No cal venir en dejú.",
+    "medication": "Prengui els seus medicaments com cada dia, si l’equip no li ha dit el contrari.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Ha tingut algun problema de salut des de l’última visita."
     ]
    },
    "A09": {
     "name": "Tractament de l’estudi i observació",
     "what": "Li donem el tractament de l’estudi i es queda una estona amb nosaltres per veure com es troba.",
     "before": [
-     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui.",
-     "Avisi’ns si té febre o es troba malament."
+     "Segueixi les indicacions que li hagi donat l’equip. Si té dubtes, truqui."
     ],
     "bring": [
      "Alguna cosa per distreure’s"
@@ -482,19 +541,34 @@
     "after": [
      "L’equip li dirà quan pot marxar.",
      "Si després es troba malament, truqui."
+    ],
+    "fasting": "Pregunti a l’equip si ha de venir en dejú.",
+    "medication": "No prengui cap medicament nou sense dir-ho a l’equip.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual.",
+     "Es va trobar malament després del tractament anterior.",
+     "Ha canviat algun medicament."
     ]
    },
    "A10": {
     "name": "Tancament de la visita",
     "what": "Repassem el que s’ha fet i li diem quan és la visita següent.",
     "before": [
-     "Apunti els dubtes que li quedin.",
-     "Avisi’ns si té febre o es troba malament."
+     "Apunti els dubtes que li quedin."
     ],
     "bring": [],
     "companion": "Pot venir amb algú, si vol.",
     "after": [
      "Ja pot marxar."
+    ],
+    "fasting": "No cal venir en dejú.",
+    "medication": "Prengui els seus medicaments com cada dia, si l’equip no li ha dit el contrari.",
+    "warn": [
+     "Té febre o es troba malament.",
+     "Té alguna al·lèrgia.",
+     "Ha notat algun canvi que no és habitual."
     ]
    }
   }

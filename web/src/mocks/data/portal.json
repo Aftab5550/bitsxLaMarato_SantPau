@@ -1,23 +1,79 @@
 {
   "password": "demo-2027",
   "accounts": [
-    { "id": "P001", "kind": "participant", "label": "P001", "participant_id": "P001" },
-    { "id": "P002", "kind": "participant", "label": "P002", "participant_id": "P002" },
-    { "id": "P003", "kind": "participant", "label": "P003", "participant_id": "P003" },
-    { "id": "P004", "kind": "participant", "label": "P004", "participant_id": "P004" },
-    { "id": "P005", "kind": "participant", "label": "P005", "participant_id": "P005" },
-    { "id": "P006", "kind": "participant", "label": "P006", "participant_id": "P006" },
-    { "id": "P007", "kind": "participant", "label": "P007", "participant_id": "P007" },
-    { "id": "P008", "kind": "participant", "label": "P008", "participant_id": "P008" },
-    { "id": "P009", "kind": "participant", "label": "P009", "participant_id": "P009" },
-    { "id": "P010", "kind": "participant", "label": "P010", "participant_id": "P010" },
+    {
+      "id": "P001",
+      "kind": "participant",
+      "label": "P001",
+      "participant_id": "P001"
+    },
+    {
+      "id": "P002",
+      "kind": "participant",
+      "label": "P002",
+      "participant_id": "P002"
+    },
+    {
+      "id": "P003",
+      "kind": "participant",
+      "label": "P003",
+      "participant_id": "P003"
+    },
+    {
+      "id": "P004",
+      "kind": "participant",
+      "label": "P004",
+      "participant_id": "P004"
+    },
+    {
+      "id": "P005",
+      "kind": "participant",
+      "label": "P005",
+      "participant_id": "P005"
+    },
+    {
+      "id": "P006",
+      "kind": "participant",
+      "label": "P006",
+      "participant_id": "P006"
+    },
+    {
+      "id": "P007",
+      "kind": "participant",
+      "label": "P007",
+      "participant_id": "P007"
+    },
+    {
+      "id": "P008",
+      "kind": "participant",
+      "label": "P008",
+      "participant_id": "P008"
+    },
+    {
+      "id": "P009",
+      "kind": "participant",
+      "label": "P009",
+      "participant_id": "P009"
+    },
+    {
+      "id": "P010",
+      "kind": "participant",
+      "label": "P010",
+      "participant_id": "P010"
+    },
     {
       "id": "FAM01",
       "kind": "relative",
       "relation": "daughter",
       "label": "Filla de P001",
       "participant_id": "P001",
-      "permissions": ["view_agenda", "receive_reminders"]
+      "permissions": [
+        "view_agenda",
+        "receive_reminders"
+      ],
+      "name": "Sandra",
+      "phone": "600 000 000",
+      "emergency": true
     }
   ],
   "faq": [
@@ -25,64 +81,236 @@
       "id": "FAQ-EDIFICIS",
       "question": "On és l’edifici B?",
       "answer": "Text d’exemple. L’edifici A i l’edifici B comparteixen l’entrada principal. Al detall de cada visita hi ha un plànol amb l’edifici on ha d’anar.",
-      "keywords": ["edificis", "planol", "mapa", "entrada", "lloc"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "edificis",
+        "planol",
+        "mapa",
+        "entrada",
+        "lloc"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-TRANSPORT",
       "question": "Com hi puc arribar amb transport públic?",
       "answer": "Text d’exemple. Hi ha metro i autobusos a prop de l’entrada principal. Si li costa arribar-hi, truqui i l’orientarem.",
-      "keywords": ["metro", "autobus", "bus", "taxi", "cotxe", "aparcar", "aparcament"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "metro",
+        "autobus",
+        "bus",
+        "taxi",
+        "cotxe",
+        "aparcar",
+        "aparcament"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-ARRIBAR",
       "question": "Amb quanta antelació he d’arribar?",
       "answer": "Text d’exemple. Vingui 15 minuts abans de la primera prova. L’hora que surt a l’app ja els té en compte.",
-      "keywords": ["abans", "minuts", "hora", "puntual"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "abans",
+        "minuts",
+        "hora",
+        "puntual"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-TARD",
       "question": "Què passa si faig tard?",
       "answer": "Text d’exemple. Truqui tan aviat com pugui. Mirarem si podem fer les proves el mateix dia.",
-      "keywords": ["retard", "tardar", "endarrerir"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "retard",
+        "tardar",
+        "endarrerir"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-DURADA",
       "question": "Quant dura una visita?",
       "answer": "Text d’exemple. Depèn de les proves del dia. Al detall de cada visita hi ha l’hora d’arribada i l’hora en què acabarà.",
-      "keywords": ["durada", "hores", "estona", "acabar", "llarg"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "durada",
+        "hores",
+        "estona",
+        "acabar",
+        "llarg"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-ACOMPANYANT",
       "question": "Pot venir algú amb mi?",
       "answer": "Text d’exemple. Sí, pot venir amb qui vulgui. Si en alguna prova cal acompanyant, ho trobarà al detall de la visita.",
-      "keywords": ["acompanyant", "filla", "fill", "familiar", "familia", "parella", "marit", "dona", "sol"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "acompanyant",
+        "filla",
+        "fill",
+        "familiar",
+        "familia",
+        "parella",
+        "marit",
+        "dona",
+        "sol"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-CANVI",
       "question": "Com puc canviar el dia de la visita?",
       "answer": "Text d’exemple. Obri la visita i premi «No puc venir». La cita es manté fins que l’equip li respongui.",
-      "keywords": ["canvi", "data", "anullar", "moure", "ajornar"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "canvi",
+        "data",
+        "anullar",
+        "moure",
+        "ajornar"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-ESPERA",
       "question": "Hi ha un lloc per esperar?",
       "answer": "Text d’exemple. Hi ha una sala d’espera i una cafeteria. Abans d’una prova, segueixi sempre les indicacions de l’equip.",
-      "keywords": ["cafeteria", "sala", "espera", "bar"],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "keywords": [
+        "cafeteria",
+        "sala",
+        "espera",
+        "bar"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      },
+      "group": "visits"
     },
     {
       "id": "FAQ-DESPESES",
       "question": "Em paguen el desplaçament?",
       "answer": "Pendent de revisar.",
-      "keywords": ["diners", "despeses", "pagar"],
-      "authorized": null
+      "keywords": [
+        "diners",
+        "despeses",
+        "pagar"
+      ],
+      "authorized": null,
+      "group": "visits"
+    },
+    {
+      "id": "FAQ-ALZHEIMER",
+      "group": "illness",
+      "question": "Què és la malaltia d’Alzheimer?",
+      "answer": "Text d’exemple. És una malaltia del cervell que, a poc a poc, afecta la memòria i altres capacitats. Cada persona la viu de manera diferent. El seu equip li pot explicar el seu cas.",
+      "keywords": [
+        "alzheimer",
+        "malaltia"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
+    },
+    {
+      "id": "FAQ-OBLITS",
+      "group": "illness",
+      "question": "Oblidar coses és sempre Alzheimer?",
+      "answer": "Text d’exemple. No. Tothom oblida coses, i hi ha moltes causes: dormir poc, els nervis o l’edat. Si el preocupa, digui-ho a l’equip.",
+      "keywords": [
+        "oblidar",
+        "oblits",
+        "memoria"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
+    },
+    {
+      "id": "FAQ-ESTUDI",
+      "group": "illness",
+      "question": "Per a què serveix aquest estudi?",
+      "answer": "Text d’exemple. Per saber si un tractament ajuda a frenar l’Alzheimer quan comença. Amb les seves visites, l’equip pot veure com evoluciona cada persona.",
+      "keywords": [
+        "estudi",
+        "serveix",
+        "assaig"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
+    },
+    {
+      "id": "FAQ-HABITUAL",
+      "group": "illness",
+      "question": "Puc continuar amb la meva medicació habitual?",
+      "answer": "Text d’exemple. No deixi ni canviï cap medicament pel seu compte. Si té dubtes, escrigui a l’equip o truqui.",
+      "keywords": [
+        "habitual"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
+    },
+    {
+      "id": "FAQ-DESPRES",
+      "group": "illness",
+      "question": "Què faig si em trobo malament després del tractament?",
+      "answer": "Text d’exemple. Truqui a la Unitat de Memòria. Si és urgent, truqui al 112.",
+      "keywords": [
+        "despres"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
+    },
+    {
+      "id": "FAQ-AJUDAR",
+      "group": "illness",
+      "question": "Com puc ajudar la meva memòria cada dia?",
+      "answer": "Text d’exemple. Va bé tenir horaris fixos, apuntar les coses en un sol lloc, caminar i veure gent. L’equip li pot donar consells per a vostè.",
+      "keywords": [
+        "ajudar",
+        "exercicis",
+        "consells"
+      ],
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
     }
   ],
   "documents": [
@@ -96,7 +324,10 @@
         "Abans de cada visita trobarà a l’app què farem, què ha de portar i a quin edifici ha d’anar.",
         "Si no pot venir, avisi’ns des de l’app o truqui."
       ],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
     },
     {
       "id": "DOC-DRETS",
@@ -108,7 +339,10 @@
         "Pot demanar una còpia del document que va signar.",
         "Les seves dades es guarden amb un codi, sense el seu nom."
       ],
-      "authorized": {"by": "la Unitat de Memòria", "at": "2027-01-15"}
+      "authorized": {
+        "by": "la Unitat de Memòria",
+        "at": "2027-01-15"
+      }
     },
     {
       "id": "DOC-ESBORRANY",
@@ -118,6 +352,123 @@
         "Pendent de revisar."
       ],
       "authorized": null
+    }
+  ],
+  "medication": [
+    {
+      "id": "MED-1",
+      "name": "Donepezil 5 mg",
+      "dose": "1 comprimit",
+      "when": "A les 9.00, amb l’esmorzar",
+      "since": "2025-10-06",
+      "by": "Dra. Anna Serra, neurologia"
+    },
+    {
+      "id": "MED-2",
+      "name": "Vitamina D3 800 UI",
+      "dose": "1 càpsula",
+      "when": "A les 14.00, amb el dinar",
+      "since": "2024-11-18",
+      "by": "Metgessa del CAP"
+    },
+    {
+      "id": "MED-3",
+      "name": "Enalapril 10 mg",
+      "dose": "1 comprimit",
+      "when": "A les 21.00, amb el sopar",
+      "since": "2021-04-12",
+      "by": "Metgessa del CAP"
+    }
+  ],
+  "trial": {
+    "about": "Estudia un tractament per frenar l’Alzheimer quan comença.",
+    "team": [
+      {
+        "name": "Dra. Anna Serra",
+        "role": "Neurologia, investigadora principal"
+      },
+      {
+        "name": "Sra. Laia Font",
+        "role": "Neuropsicologia"
+      },
+      {
+        "name": "Sr. Pau Roca",
+        "role": "Infermeria de l’estudi"
+      }
+    ],
+    "treatment": "Fàrmac de l’estudi o placebo (un producte sense efecte). Ni vostè ni l’equip saben quin dels dos rep. Li donen a l’hospital: no ha de prendre res a casa."
+  },
+  "past_trials": [
+    {
+      "id": "PREV-COG",
+      "name": "PREV-COG",
+      "about": "Va estudiar si un suplement ajudava a mantenir la memòria.",
+      "from": "2025-03-10",
+      "to": "2025-09-22",
+      "example": true,
+      "team": [
+        {
+          "name": "Dr. Marc Vidal",
+          "role": "Neurologia"
+        }
+      ],
+      "places": [
+        "CAP Guinardó"
+      ],
+      "treatment": "Suplement nutricional PC-1",
+      "tests": [
+        {
+          "name": "Anàlisi de sang",
+          "place": "CAP Guinardó",
+          "dates": [
+            "2025-03-10",
+            "2025-09-15"
+          ]
+        },
+        {
+          "name": "Proves de memòria",
+          "place": "CAP Guinardó",
+          "dates": [
+            "2025-03-17",
+            "2025-09-22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MEMO-BCN",
+      "name": "MEMO-BCN",
+      "about": "Va seguir com canvia la memòria amb els anys, sense cap tractament.",
+      "from": "2024-02-05",
+      "to": "2025-01-20",
+      "example": true,
+      "team": [
+        {
+          "name": "Sra. Laia Font",
+          "role": "Neuropsicologia"
+        }
+      ],
+      "places": [
+        "Hospital de Sant Pau, edifici A"
+      ],
+      "treatment": "Cap tractament",
+      "tests": [
+        {
+          "name": "Proves de memòria",
+          "place": "Hospital de Sant Pau, edifici A",
+          "dates": [
+            "2024-02-05",
+            "2025-01-20"
+          ]
+        },
+        {
+          "name": "Ressonància del cervell",
+          "place": "Hospital de Sant Pau, edifici B",
+          "dates": [
+            "2024-02-12"
+          ]
+        }
+      ]
     }
   ]
 }

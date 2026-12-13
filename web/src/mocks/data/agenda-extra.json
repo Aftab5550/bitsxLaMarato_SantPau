@@ -1,0 +1,534 @@
+[
+ {
+  "id": "P016-W24-A03",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P016",
+  "visit_id": "W24",
+  "activity_id": "A03",
+  "start": "2027-02-01T08:00",
+  "end": "2027-02-01T08:30",
+  "resource_ids": [
+   "INF02",
+   "BOX02"
+  ],
+  "status": "done",
+  "validated": {
+   "by": "Infermeria 2",
+   "at": "2027-02-01T08:32"
+  },
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-03T08:00"
+  }
+ },
+ {
+  "id": "P011-B-A03",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P011",
+  "visit_id": "B",
+  "activity_id": "A03",
+  "start": "2027-02-01T08:30",
+  "end": "2027-02-01T09:00",
+  "resource_ids": [
+   "INF01",
+   "BOX01"
+  ],
+  "status": "done",
+  "validated": {
+   "by": "Infermeria 1",
+   "at": "2027-02-01T09:02"
+  },
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-03T08:00"
+  }
+ },
+ {
+  "id": "P011-B-A02",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P011",
+  "visit_id": "B",
+  "activity_id": "A02",
+  "start": "2027-02-01T09:05",
+  "end": "2027-02-01T09:50",
+  "resource_ids": [
+   "NEU02",
+   "CON02"
+  ],
+  "status": "done",
+  "validated": {
+   "by": "Neurologia 2",
+   "at": "2027-02-01T09:52"
+  },
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P012-W4-A03",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P012",
+  "visit_id": "W4",
+  "activity_id": "A03",
+  "start": "2027-02-01T09:10",
+  "end": "2027-02-01T09:40",
+  "resource_ids": [
+   "INF01",
+   "BOX01"
+  ],
+  "status": "done",
+  "validated": {
+   "by": "Infermeria 1",
+   "at": "2027-02-01T09:42"
+  },
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-03T08:00"
+  }
+ },
+ {
+  "id": "P014-W12-A03",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P014",
+  "visit_id": "W12",
+  "activity_id": "A03",
+  "start": "2027-02-01T09:50",
+  "end": "2027-02-01T10:20",
+  "resource_ids": [
+   "INF01",
+   "BOX01"
+  ],
+  "status": "done",
+  "validated": {
+   "by": "Infermeria 1",
+   "at": "2027-02-01T10:22"
+  },
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-03T08:00"
+  }
+ },
+ {
+  "id": "P013-W8-A09",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P013",
+  "visit_id": "W8",
+  "activity_id": "A09",
+  "start": "2027-02-01T10:15",
+  "end": "2027-02-01T12:15",
+  "resource_ids": [
+   "INF02",
+   "CAD02"
+  ],
+  "status": "in_progress",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P012-W4-A02",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P012",
+  "visit_id": "W4",
+  "activity_id": "A02",
+  "start": "2027-02-01T11:05",
+  "end": "2027-02-01T11:50",
+  "resource_ids": [
+   "NEU02",
+   "CON02"
+  ],
+  "status": "done",
+  "validated": {
+   "by": "Neurologia 2",
+   "at": "2027-02-01T11:52"
+  },
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P012-W4-A08",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P012",
+  "visit_id": "W4",
+  "activity_id": "A08",
+  "start": "2027-02-01T12:00",
+  "end": "2027-02-01T12:20",
+  "resource_ids": [
+   "NEU02",
+   "CON02"
+  ],
+  "status": "in_progress",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P013-W8-A10",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P013",
+  "visit_id": "W8",
+  "activity_id": "A10",
+  "start": "2027-02-01T12:35",
+  "end": "2027-02-01T12:55",
+  "resource_ids": [
+   "NEU02",
+   "CON01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P015-W20-A03",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P015",
+  "visit_id": "W20",
+  "activity_id": "A03",
+  "start": "2027-02-01T12:40",
+  "end": "2027-02-01T13:10",
+  "resource_ids": [
+   "INF01",
+   "BOX02"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-03T08:00"
+  }
+ },
+ {
+  "id": "P015-W20-A02",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P015",
+  "visit_id": "W20",
+  "activity_id": "A02",
+  "start": "2027-02-01T13:15",
+  "end": "2027-02-01T14:00",
+  "resource_ids": [
+   "NEU02",
+   "CON02"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P011-B-A08",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P011",
+  "visit_id": "B",
+  "activity_id": "A08",
+  "start": "2027-02-02T08:40",
+  "end": "2027-02-02T09:00",
+  "resource_ids": [
+   "NEU01",
+   "CON01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P011-B-A09",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P011",
+  "visit_id": "B",
+  "activity_id": "A09",
+  "start": "2027-02-02T09:15",
+  "end": "2027-02-02T11:15",
+  "resource_ids": [
+   "INF01",
+   "CAD01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P012-W4-A09",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P012",
+  "visit_id": "W4",
+  "activity_id": "A09",
+  "start": "2027-02-02T11:30",
+  "end": "2027-02-02T13:30",
+  "resource_ids": [
+   "INF02",
+   "CAD02"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P011-B-A04",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P011",
+  "visit_id": "B",
+  "activity_id": "A04",
+  "start": "2027-02-03T10:30",
+  "end": "2027-02-03T11:45",
+  "resource_ids": [
+   "NPS02",
+   "NPSALA01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-04T08:00"
+  }
+ },
+ {
+  "id": "P012-W4-A10",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P012",
+  "visit_id": "W4",
+  "activity_id": "A10",
+  "start": "2027-02-03T11:00",
+  "end": "2027-02-03T11:20",
+  "resource_ids": [
+   "NEU01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  },
+  "modality": "telefonica"
+ },
+ {
+  "id": "P015-W20-A08",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P015",
+  "visit_id": "W20",
+  "activity_id": "A08",
+  "start": "2027-02-03T11:30",
+  "end": "2027-02-03T11:50",
+  "resource_ids": [
+   "NEU01",
+   "CON01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P016-W24-A02",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P016",
+  "visit_id": "W24",
+  "activity_id": "A02",
+  "start": "2027-02-03T11:30",
+  "end": "2027-02-03T12:15",
+  "resource_ids": [
+   "NEU02",
+   "CON02"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P011-B-A10",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P011",
+  "visit_id": "B",
+  "activity_id": "A10",
+  "start": "2027-02-03T12:30",
+  "end": "2027-02-03T12:50",
+  "resource_ids": [
+   "NEU01",
+   "CON02"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P015-W20-A09",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P015",
+  "visit_id": "W20",
+  "activity_id": "A09",
+  "start": "2027-02-04T11:00",
+  "end": "2027-02-04T13:00",
+  "resource_ids": [
+   "INF01",
+   "CAD01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P016-W24-A05",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P016",
+  "visit_id": "W24",
+  "activity_id": "A05",
+  "start": "2027-02-04T13:00",
+  "end": "2027-02-04T13:50",
+  "resource_ids": [
+   "RM01",
+   "RM_SALA"
+  ],
+  "status": "cancelled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  },
+  "cancelled": {
+   "by": "Coordinació",
+   "at": "2027-02-01T09:15",
+   "reason": "El pacient ha trucat: no pot venir"
+  }
+ },
+ {
+  "id": "P015-W20-A10",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P015",
+  "visit_id": "W20",
+  "activity_id": "A10",
+  "start": "2027-02-04T13:10",
+  "end": "2027-02-04T13:30",
+  "resource_ids": [
+   "NEU01",
+   "CON01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  }
+ },
+ {
+  "id": "P014-W12-A04",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P014",
+  "visit_id": "W12",
+  "activity_id": "A04",
+  "start": "2027-02-05T10:00",
+  "end": "2027-02-05T11:15",
+  "resource_ids": [
+   "NPS02",
+   "NPSALA01"
+  ],
+  "status": "scheduled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "pending",
+   "expected_at": "2027-02-06T08:00"
+  }
+ },
+ {
+  "id": "P014-W12-A02",
+  "study_id": "NEURO-RUTA-01",
+  "participant_id": "P014",
+  "visit_id": "W12",
+  "activity_id": "A02",
+  "start": "2027-02-05T11:30",
+  "end": "2027-02-05T12:15",
+  "resource_ids": [
+   "NEU02",
+   "CON02"
+  ],
+  "status": "cancelled",
+  "validated": null,
+  "conflict": null,
+  "change_requested": false,
+  "result": {
+   "status": "none",
+   "expected_at": null
+  },
+  "cancelled": {
+   "by": "Responsable de secció",
+   "at": "2027-02-01T10:40",
+   "reason": "Professional no disponible"
+  }
+ }
+]

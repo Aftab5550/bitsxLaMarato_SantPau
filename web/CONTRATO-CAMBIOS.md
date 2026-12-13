@@ -22,6 +22,7 @@ La acción solo deja constancia: no cambia la agenda, no cierra el imprevisto y 
 | Cambio | Para qué |
 |---|---|
 | `Appointment.needed_by: { activity_id, start } \| null`, solo en `GET /api/agenda` | Enseñar "Cal abans de" en el panel de la cita. Sale de las reglas (R04, R05) y la web no las calcula |
+| `POST /api/appointments/create` y `POST /api/appointments/cancel` con `{ appointment_id, reason }` | Crear una cita en un hueco libre y anular una existente. Crear pasa por el validador del motor, como mover |
 
 **Por decidir: qué ve cada rol en la agenda.** La API simulada devuelve todas las citas y la web esconde las que no tocan: el responsable ve los recursos de sus grupos y el profesional, solo el suyo. En la API real, ese filtro debe hacerlo el backend.
 
@@ -79,7 +80,11 @@ Los tipos y endpoints de `/api/portal/*` están en `src/api/portal-contract.ts`.
 | Cambio | Para qué |
 |---|---|
 | `GET /api/changes` → `{ revision }`, sin sesión | Refrescar cuando el cambio viene de otro aparato. Sube con cada cambio y no baja nunca. La web pregunta cada 2 segundos. No da ningún dato |
-| `Appointment.participant_confirmed: { by, at } \| null` | Saber si el participante ha dicho que vendrá. No cambia `status`, que lo pone el equipo |
+| `Appointment.participant_confirmed: { by, at } \| null` | Saber si el participante ha dicho que vendrá. Al confirmar, la cita pasa a `confirmed`; si se deshace o se mueve, vuelve a `scheduled` |
+| `Incident.calculated: { ms } \| null` | Lo que ha tardado el motor en calcular y validar. Sin valor, las alternativas son las preparadas |
+| `AlternativeMetrics.extra_building_changes` y `peak_use: { resource, date, percent } \| null`, opcionales | Comparar desplazamientos y uso de recursos |
+| `PortalNotice.tests` | Qué pruebas cambian cuando el resto de la visita se mantiene |
+| `GET /api/participants` y `/api/participants/:id` | Un profesional solo recibe los pacientes con quien tiene citas por hacer. Con otro, 403 |
 | `Study.participant_guide` | Cómo se explica cada prueba al participante. Es un dato del estudio, no código |
 | `Incident.request: PortalRequest \| null` | Enseñar a coordinación lo que ha pedido el participante |
 | `POST /api/incidents/:id/confirm-cancellation` con `{ reason }` | Anular las citas que el participante ha pedido anular. 422 si no lo ha pedido |
@@ -119,5 +124,4 @@ Permisos nuevos: `messages:view` (coordinación, profesional y dirección) y `me
 - **Identificación real.** La entrada es de demostración, con la misma contraseña para todos.
 - **SMS y correo.** `PortalNotice.sms` solo dice si se enviaría. Falta decidir el proveedor y quién lo paga.
 - **Qué mensajes ve cada profesional.** Ahora, los de todos los participantes. Convendría limitarlo a los suyos.
-- **Alternativas de una petición.** El motor tendría que calcularlas al llegar, con los días y horas que prefiere el participante. En la demo están guardadas en `request-w4.json`.
 - **Quién valida los textos** y cómo se publica una versión nueva.

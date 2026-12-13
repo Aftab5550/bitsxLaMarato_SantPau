@@ -1,4 +1,3 @@
-import { CircleCheck, Clock } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Navigate } from 'react-router'
 import type { DiaryEntry, DiaryTopic, Severity } from '@/api/portal-contract'
@@ -7,7 +6,8 @@ import { formatDayLong } from '@/lib/dates'
 import { formatList, lowerFirst, upperFirst } from '@/lib/text'
 import { useAddDiaryEntry, useDiary, usePortalSession } from './api'
 import { Choice, Choices } from './choices'
-import { BigButton, CallButton, PortalQuery, PortalScreen, SendError, Sent, UrgentNote } from './components'
+import { BigButton, CallButton, PortalQuery, PortalScreen, ReviewState, SendError, Sent, UrgentNote } from './components'
+import { Dictate } from './dictate'
 import { text } from './text'
 
 const TOPICS = Object.keys(text.diary.topic) as DiaryTopic[]
@@ -62,6 +62,7 @@ function EntryForm({ onSent }: { onSent: (entry: DiaryEntry) => void }) {
   const [topics, setTopics] = useState<DiaryTopic[]>([])
   const [severity, setSeverity] = useState<Severity>()
   const [written, setWritten] = useState('')
+  const [salut, setSalut] = useState(false)
   const [missing, setMissing] = useState<string | null>(null)
   const needsText = topics.includes('other')
 
@@ -73,7 +74,7 @@ function EntryForm({ onSent }: { onSent: (entry: DiaryEntry) => void }) {
     if (problem || !severity || sending.current) return
     sending.current = true
     add.mutate(
-      { topics, severity, text: written },
+      { topics, severity, text: written, meva_salut: salut },
       { onSuccess: onSent, onSettled: () => (sending.current = false) },
     )
   }
@@ -125,6 +126,11 @@ function EntryForm({ onSent }: { onSent: (entry: DiaryEntry) => void }) {
           onChange={(event) => setWritten(event.target.value)}
         />
       </label>
+      <Dictate value={written} max={TEXT_MAX} onChange={setWritten} />
+      <div>
+        <Choice type="checkbox" label={text.diary.salut} checked={salut} onChange={() => setSalut(!salut)} />
+        <p className="mt-2 text-ink-soft">{text.diary.salutExample}</p>
+      </div>
       {missing && (
         <p role="alert" className="rounded-control bg-critical-bg px-4 py-3 text-critical">
           {missing}
@@ -139,7 +145,6 @@ function EntryForm({ onSent }: { onSent: (entry: DiaryEntry) => void }) {
 }
 
 function Entry({ entry }: { entry: DiaryEntry }) {
-  const Icon = entry.reviewed ? CircleCheck : Clock
   const topics = entry.topics.map((topic, index) =>
     index === 0 ? text.diary.topic[topic] : lowerFirst(text.diary.topic[topic]),
   )
@@ -149,10 +154,8 @@ function Entry({ entry }: { entry: DiaryEntry }) {
       <h3 className="font-semibold">{formatList(topics)}</h3>
       <p>{text.diary.level[entry.severity]}</p>
       {entry.text && <p className="mt-1 break-words whitespace-pre-line">{entry.text}</p>}
-      <p className="mt-2 flex items-start gap-2 text-ink-soft">
-        <Icon className="mt-0.5 size-6 shrink-0" aria-hidden />
-        <span>{text.diary.reviewed(entry)}</span>
-      </p>
+      {entry.meva_salut && <p className="mt-1 text-ink-soft">{text.diary.salutSent}</p>}
+      <ReviewState done={entry.reviewed !== null}>{text.diary.reviewed(entry)}</ReviewState>
     </li>
   )
 }

@@ -43,7 +43,7 @@ it('el dia ensenya recursos, conflicte i detall de la cita', async () => {
       '3 cites de ressonància no es poden fer: RM 1 no està disponible de 9.00 a 13.00 (avaria de l’equip).',
     ),
   ).toBeDefined()
-  expect(await screen.findByRole('button', { name: /Dt. 2.*10 cites/ })).toBeDefined()
+  expect(await screen.findByRole('button', { name: /Dt. 2.*13 cites/ })).toBeDefined()
   expect(screen.getByText('Espais: 10 sales i boxes, cap conflicte')).toBeDefined()
 
   await userEvent.click(await appointment(RM))
@@ -67,12 +67,12 @@ it('la setmana obre el dia i agrupa per participant', async () => {
   const { router } = open('/agenda?vista=setmana')
   expect(await screen.findByRole('heading', { level: 1, name: 'Agenda, de l’1 al 5 de febrer' })).toBeDefined()
   const row = await screen.findByRole('row', { name: /^RM 1/ })
-  expect(within(row).getAllByRole('button')).toHaveLength(6)
+  expect(within(row).getAllByRole('button', { name: /ressonància/ })).toHaveLength(6)
   expect(within(row).getAllByText('Sense servei')).toHaveLength(3)
 
   await userEvent.click(screen.getByRole('button', { name: /^Agrupar/ }))
-  await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Per participant' }))
-  expect(await screen.findByRole('rowheader', { name: 'P006' })).toBeDefined()
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Per pacient' }))
+  expect(await screen.findByRole('rowheader', { name: /^P006/ })).toBeDefined()
 
   await userEvent.click(screen.getByRole('button', { name: /^Dj. 4/ }))
   expect(router.state.location.search).toBe('?per=participant&dia=2027-02-04')

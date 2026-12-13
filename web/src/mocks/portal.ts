@@ -4,8 +4,11 @@ import type {
   PendingMessages,
 } from '@/api/contract'
 import type {
-  AccessEvent, DiaryEntry, DiaryTopic, Family, FaqEntry, NewPortalRequest, PortalAgenda, PortalDocument, PortalNotice, PortalPermission, PortalRequest, PortalSession, PortalStep, PortalVisit,
-  PortalVisitState, PortalVisitSummary, Question, Relation, Relative, RequestKind, RequestPreferences, RequestReason, Severity,
+  AccessEvent, Device, DeviceOrigin, DeviceType, DiaryEntry, DiaryTopic, DocumentType, Family, FaqEntry, Medication,
+  NewDevice, NewDiaryEntry, NewPatientDocument, NewPortalRequest, NewQuestion, NewRelative, PatientDocument, PortalAgenda,
+  PortalDocument, PortalNotice, PortalPermission, PortalRequest, PortalSession, PortalStep, PortalVisit, PortalVisitState,
+  PortalVisitSummary, Question, QuestionTopic, Relation, Relative, RequestKind, RequestPreferences, RequestReason, Review,
+  Severity, StudyStage, TeamContact, Trial,
 } from '@/api/portal-contract'
 import {
   addDays, addMinutes, dayOf, daysBetween, formatDayLong, formatOfDay, formatTime, isoWeekday, weekdayName,
@@ -22,6 +25,9 @@ interface Account extends Pick<PortalSession, 'kind' | 'label' | 'participant_id
   id: string
   /** Només els familiars */
   relation?: Relation
+  name?: string
+  phone?: string
+  emergency?: boolean
 }
 /** Dos familiars poden tenir la mateixa etiqueta: per saber qui ha entrat cal el compte. */
 type AccessEntry = AccessEvent & { participant_id: string; actor_id: string }
@@ -45,7 +51,17 @@ const TOPICS: DiaryTopic[] = [
 ]
 const SEVERITIES: Severity[] = ['mild', 'moderate', 'severe']
 /** El diari i les consultes són només del participant. */
-const PRIVATE_NOTICES: PortalNotice['kind'][] = ['question_answered', 'diary_reviewed']
+const PRIVATE_NOTICES: PortalNotice['kind'][] = [
+  'question_answered', 'diary_reviewed', 'document_reviewed', 'device_accepted',
+]
+const NAME_MAX = 80
+const QUESTION_TOPICS: QuestionTopic[] = ['visit', 'medication', 'study', 'illness', 'other']
+const DOCUMENT_TYPES: DocumentType[] = [
+  'report', 'prescription', 'blood_test', 'imaging', 'medication_list', 'specialist', 'other',
+]
+const DEVICE_TYPES: DeviceType[] = ['watch', 'band', 'tablet', 'blood_pressure', 'pill_box', 'other']
+const DEVICE_ORIGINS: DeviceOrigin[] = ['own', 'team']
+const TEAM_CONTACTS: TeamContact[] = ['unit', 'coordination']
 const PARTS: RequestPreferences['part'][] = ['early', 'late', 'any']
 
 const KIND_TITLE: Record<RequestKind, string> = {
@@ -59,13 +75,13 @@ const PART_TEXT: Record<RequestPreferences['part'], string> = {
 }
 
 /** Com surt la petició al Centre de control. La nota es llegeix dins de l'imprevist. */
-export const describeRequest = (participantId: string, request: NewPortalRequest) => {
+export const describeRequest = (participantId: string, request: NewPortalRequest & { appointment_name?: string | null }) => {
   const { weekdays, part } = request.preferences ?? { weekdays: [], part: 'any' as const }
   const days = weekdays.length > 0 ? formatList(weekdays.map(weekdayName)) : 'qualsevol dia'
   const asks = request.preferences && (weekdays.length > 0 || part !== 'any')
   return {
     title: `${participantId} demana ${KIND_TITLE[request.kind]} ${formatOfDay(request.visit_date)}`,
-    detail: `Motiu: ${REASON_TEXT[request.reason]}.${asks ? ` Li va bé ${days}${PART_TEXT[part]}.` : ''}`,
+    detail: `${request.appointment_name ? `Només la prova «${request.appointment_name}». ` : ''}Motiu: ${REASON_TEXT[request.reason]}.${asks ? ` Li va bé ${days}${PART_TEXT[part]}.` : ''}`,
   }
 }
 
@@ -98,11 +114,32 @@ export const requestAlternatives = (request: PortalRequest, appointments: readon
 
 /** Escrit tal com ha arribat. Qui el pinta no l'ha de tractar mai com a HTML. */
 type StoredMessage = ParticipantMessage & { participant_id: string }
+type Kind = ParticipantMessage['kind']
+
+const contentOf = (item: ParticipantMessage): { id: string; reviewed?: Review | null } => {
+  switch (item.kind) {
+    case 'diary':
+      return item.entry
+    case 'question':
+      return item.question
+    case 'document':
+      return item.document
+    case 'device':
+      return item.device
+  }
+}
+
+/** El que l'equip revisa, i com queda al registre. Sense cap dada de salut. */
+const REVIEWED: Record<Exclude<Kind, 'question'>, { notice: PortalNotice['kind']; title: string }> = {
+  diary: { notice: 'diary_reviewed', title: 'Anotació del diari revisada' },
+  document: { notice: 'document_reviewed', title: 'Document del participant revisat' },
+  device: { notice: 'device_accepted', title: 'Dispositiu del participant acceptat' },
+}
 
 const describeAccess = (label: string, permissions: readonly PortalPermission[]) =>
   `${label}: ${permissions.length > 0 ? formatList(permissions.map((item) => PERMISSION_TEXT[item])) : 'cap permís'}`
 
-type StoredNotice = Omit<PortalNotice, 'read' | 'sms'> & { participant_id: string }
+type StoredNotice = Omit<PortalNotice, 'read' | 'sms'> & { participant_id: string; moved_tests?: string[] }
 
 const initialState = () => ({
   // El participant ho pot fer tot amb les seves dades: a les dades només hi ha els permisos dels familiars.
@@ -116,8 +153,10 @@ const initialState = () => ({
   notices: [] as StoredNotice[],
   /** Avisos llegits per cada compte */
   read: new Map<string, Set<string>>(),
-  /** Diari i consultes. El darrer, primer. */
+  /** Diari, consultes, documents i dispositius. El darrer, primer. */
   messages: [] as StoredMessage[],
+  /** Codis d'entrada per SMS, per compte. Serveixen un sol cop. */
+  sms: new Map<string, string>(),
   sequence: 0,
 })
 
@@ -155,12 +194,23 @@ export function createPortalApi(context: PortalContext) {
   const login = (body: { code: string; password: string }): PortalSession => {
     const code = String(body.code ?? '').replace(/\s/g, '').toUpperCase()
     const found = state.accounts.find((item) => item.id === code)
-    if (!found || body.password !== portalJson.password) {
+    const bySms = found !== undefined && state.sms.get(found.id) === body.password
+    if (!found || (!bySms && body.password !== portalJson.password)) {
       throw new MockApiError(401, 'unauthorized', 'El codi o la contrasenya no són correctes.')
     }
+    state.sms.delete(found.id)
     context.setAccountId(found.id)
     recordAccess('login', null)
     return session()
+  }
+
+  /** Amb un codi que no existeix respon igual: no diu qui és participant. */
+  const smsCode = (body: { code: string }): { example_code: string } => {
+    const code = String((body ?? {}).code ?? '').replace(/\s/g, '').toUpperCase()
+    if (!code) throw invalid('Cal escriure el codi.')
+    const example_code = String(Math.floor(100_000 + Math.random() * 900_000))
+    state.sms.set(code, example_code)
+    return { example_code }
   }
 
   const logout = (): { ok: true } => {
@@ -257,6 +307,13 @@ export function createPortalApi(context: PortalContext) {
     }
   }
 
+  /** El nom de la prova tal com el llegeix el participant. */
+  const testName = (item: Appointment): string => {
+    const study = context.data().studies.find(({ id }) => id === item.study_id)
+    return study?.participant_guide?.[item.activity_id]?.name
+      ?? study?.activities.find(({ id }) => id === item.activity_id)?.name ?? 'Prova de l’estudi'
+  }
+
   const guideOf = (who: Account, item: Appointment): ActivityGuide => {
     const study = studyOf(who)
     const guide = study.participant_guide?.[item.activity_id]
@@ -276,7 +333,7 @@ export function createPortalApi(context: PortalContext) {
       ...summary,
       steps: items.map(
         (item): PortalStep => ({
-          start: item.start, end: item.end, building: buildingOf(item), guide: guideOf(who, item),
+          id: item.id, start: item.start, end: item.end, building: buildingOf(item), guide: guideOf(who, item),
         }),
       ),
       confirmed: summary.state === 'confirmed' ? items[0]!.participant_confirmed! : null,
@@ -293,6 +350,15 @@ export function createPortalApi(context: PortalContext) {
     const position = next ? protocol.findIndex((item) => item.name === next.visit_name) : -1
     return {
       stage: position >= 0 ? { position: position + 1, total: protocol.length, name: protocol[position]!.name } : null,
+      stages: summaries.length === 0 ? [] : protocol.map(({ id, name }, index): StudyStage => {
+        const live = appointmentsOf(who).find((item) => item.visit_id === id && item.status !== 'cancelled')
+        return {
+          position: index + 1,
+          name,
+          date: live ? dayOf(live.start) : null,
+          state: position < 0 || index < position ? 'done' : index === position ? 'now' : 'next',
+        }
+      }),
       visits: summaries,
     }
   }
@@ -304,6 +370,9 @@ export function createPortalApi(context: PortalContext) {
     for (const { id } of dayAppointments(who, date)) {
       context.updateAppointment(id, (appointment) => {
         appointment.participant_confirmed = confirmed
+        // L'agenda de l'equip també ho ensenya.
+        if (confirmed && appointment.status === 'scheduled') appointment.status = 'confirmed'
+        if (!confirmed && appointment.status === 'confirmed') appointment.status = 'scheduled'
       })
     }
     return visitOf(who, date)
@@ -340,13 +409,18 @@ export function createPortalApi(context: PortalContext) {
   }
 
   const readRequest = (body: unknown): NewPortalRequest => {
-    const { visit_date, kind, reason, note, preferences } = (body ?? {}) as Partial<NewPortalRequest>
+    const { visit_date, kind, reason, note, preferences, appointment_id = null, whatsapp = [] } =
+      (body ?? {}) as Partial<NewPortalRequest>
+    if (!Array.isArray(whatsapp) || !whatsapp.every((item) => TEAM_CONTACTS.includes(item))) {
+      throw invalid('Cal dir a qui vol avisar.')
+    }
     if (typeof visit_date !== 'string') throw invalid('Cal dir quina visita és.')
     if (!kind || !Object.hasOwn(KIND_TITLE, kind)) throw invalid('Cal dir què necessita.')
     if (!reason || !Object.hasOwn(REASON_TEXT, reason)) throw invalid('Cal dir el motiu.')
     if (typeof note !== 'string' || note.length > NOTE_MAX) throw invalid(`La nota pot tenir fins a ${NOTE_MAX} lletres.`)
     return {
       visit_date, kind, reason, note: note.trim(), preferences: kind === 'cancel' ? null : readPreferences(preferences),
+      appointment_id, whatsapp: TEAM_CONTACTS.filter((item) => whatsapp.includes(item)),
     }
   }
 
@@ -359,11 +433,15 @@ export function createPortalApi(context: PortalContext) {
       throw new MockApiError(409, 'already_decided', 'Ja ha demanat un canvi per a aquesta visita.')
     }
     if (!visit.can_request) throw invalid('Aquesta visita ja no es pot canviar.')
+    const day = dayAppointments(who, asked.visit_date)
+    const asksFor = asked.appointment_id ? day.filter((item) => item.id === asked.appointment_id) : day
+    if (asksFor.length === 0) throw invalid('Aquesta prova ja no és en aquesta visita.')
     state.sequence += 1
     const request: PortalRequest = {
-      ...asked, id: `REQ-${state.sequence}`, created_at: now, created_by: who.label, status: 'sent', new_date: null, answer: null,
+      ...asked, id: `REQ-${state.sequence}`, created_at: now, created_by: who.label,
+      appointment_name: asked.appointment_id ? guideOf(who, asksFor[0]!).name : null, status: 'sent', new_date: null, answer: null,
     }
-    const incident = context.openRequest(who.participant_id, request, dayAppointments(who, asked.visit_date))
+    const incident = context.openRequest(who.participant_id, request, asksFor)
     record({
       action: 'change_requested', title: incident.title, detail: incident.detail, validation: 'pending', incident_id: incident.id,
     })
@@ -381,15 +459,24 @@ export function createPortalApi(context: PortalContext) {
   }
 
   /** Un avís per dia que canvia, encara que coordinació mogui les proves d'una en una. */
-  const notifyMoved = (participantId: string, from: ISODateTime, to: ISODateTime) => {
-    const [previous_date, visit_date] = [dayOf(from), dayOf(to)]
-    state.notices = state.notices.filter(
-      (item) =>
-        !(item.kind === 'moved' && item.participant_id === participantId &&
-          item.visit_date === visit_date && item.previous_date === previous_date),
-    )
-    notify(participantId, { kind: 'moved', visit_date, previous_date })
+  const notifyMoved = (from: ISODateTime, moved: Appointment) => {
+    const { participant_id } = moved
+    const [previous_date, visit_date] = [dayOf(from), dayOf(moved.start)]
+    const isSame = (item: StoredNotice) =>
+      item.kind === 'moved' && item.participant_id === participant_id &&
+      item.visit_date === visit_date && item.previous_date === previous_date
+    const names = state.notices.find(isSame)?.moved_tests ?? []
+    state.notices = state.notices.filter((item) => !isSame(item))
+    notify(participant_id, {
+      kind: 'moved', visit_date, previous_date, moved_tests: [...new Set([...names, testName(moved)])],
+    })
   }
+
+  /** Coordinació anul·la una sola prova. Si aquell dia en queden d'altres, hi ha d'anar igualment. */
+  const notifyCancelled = (item: Appointment, stays: boolean) =>
+    notify(item.participant_id, {
+      kind: 'cancelled', visit_date: dayOf(item.start), detail: stays ? testName(item) : null,
+    })
 
   /** Un per visita: la vigília, o de 2 a 7 dies abans. */
   const reminders = (who: Account): Omit<StoredNotice, 'participant_id'>[] =>
@@ -408,15 +495,18 @@ export function createPortalApi(context: PortalContext) {
   const notices = (): PortalNotice[] => {
     const who = account()
     const read = state.read.get(who.id)
-    const isLiveDay = (date: ISODate) => dayAppointments(who, date).some((item) => item.status !== 'cancelled')
+    const liveOn = (date: ISODate) => dayAppointments(who, date).filter((item) => item.status !== 'cancelled').length
     const team = state.notices
       .filter((item) => item.participant_id === who.participant_id)
       .filter((item) => who.kind === 'participant' || !PRIVATE_NOTICES.includes(item.kind))
       // Si la visita s'ha tornat a moure, la data de l'avís antic ja no val.
-      .filter((item) => item.kind !== 'moved' || isLiveDay(item.visit_date!))
-      .map(({ id, at, kind, visit_date, previous_date, detail }) => ({
+      .filter((item) => item.kind !== 'moved' || liveOn(item.visit_date!) > 0)
+      .map(({ id, at, kind, visit_date, previous_date, detail, moved_tests }) => ({
         id, at, kind, visit_date, previous_date,
         detail: kind === 'moved' ? arrivalText(who, visit_date!) : detail,
+        // Si el dia d'abans encara hi ha altres proves, només ha canviat una part de la visita.
+        tests: moved_tests && liveOn(previous_date!) > (previous_date === visit_date ? moved_tests.length : 0)
+          ? formatList(moved_tests) : null,
       }))
     return [
       ...(who.permissions.includes('view_agenda') ? team : []),
@@ -458,6 +548,24 @@ export function createPortalApi(context: PortalContext) {
     return `MIS-${state.sequence}`
   }
 
+  const readOption = <T extends string>(options: readonly T[], value: unknown, message: string): T => {
+    if (!options.includes(value as T)) throw invalid(message)
+    return value as T
+  }
+
+  const readName = (value: unknown, message: string): string => {
+    const name = typeof value === 'string' ? value.trim() : ''
+    if (name === '' || name.length > NAME_MAX) throw invalid(message)
+    return name
+  }
+
+  /** Una data que ja ha passat, o avui. */
+  const readPastDate = (value: unknown): ISODate => {
+    const valid = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+    if (!valid || value > dayOf(now)) throw invalid('La data no pot ser posterior a avui.')
+    return value
+  }
+
   const messagesOf = (participantId: string) => state.messages.filter((item) => item.participant_id === participantId)
 
   const diary = (): DiaryEntry[] =>
@@ -466,15 +574,16 @@ export function createPortalApi(context: PortalContext) {
     )
 
   /** Al registre no hi va ni el text ni el tema: són dades de salut. */
-  const addDiaryEntry = (body: Pick<DiaryEntry, 'topics' | 'severity' | 'text'>): DiaryEntry => {
+  const addDiaryEntry = (body: NewDiaryEntry): DiaryEntry => {
     const { participant_id } = participantOnly()
-    const { topics, severity, text } = (body ?? {}) as Partial<DiaryEntry>
+    const { topics, severity, text, meva_salut } = (body ?? {}) as Partial<NewDiaryEntry>
     const valid = Array.isArray(topics) && topics.length > 0 && topics.every((topic) => TOPICS.includes(topic))
     if (!valid) throw invalid('Cal dir què ha canviat.')
     if (!severity || !SEVERITIES.includes(severity)) throw invalid('Cal dir quant l’afecta.')
     const entry: DiaryEntry = {
       at: now, topics: TOPICS.filter((topic) => topics.includes(topic)), severity,
-      text: readText(text, { required: topics.includes('other') }), reviewed: null, id: newMessageId(),
+      text: readText(text, { required: topics.includes('other') }), meva_salut: meva_salut === true,
+      reviewed: null, id: newMessageId(),
     }
     state.messages.unshift({ participant_id, kind: 'diary', entry })
     record({ action: 'diary_added', title: 'Anotació nova al diari', detail: 'L’equip l’ha de revisar', validation: 'pending' })
@@ -486,13 +595,95 @@ export function createPortalApi(context: PortalContext) {
       messagesOf(participantOnly().participant_id).flatMap((item) => (item.kind === 'question' ? [item.question] : [])),
     )
 
-  const ask = (body: { text: string }): Question => {
+  const ask = (body: NewQuestion): Question => {
     const { participant_id } = participantOnly()
-    const text = readText((body ?? {}).text, { required: true })
-    const question: Question = { id: newMessageId(), at: now, text, answer: null }
+    const { text: written, topic: asked = 'other' } = (body ?? {}) as Partial<NewQuestion>
+    const text = readText(written, { required: true })
+    const topic = readOption(QUESTION_TOPICS, asked, 'Cal dir sobre què és la consulta.')
+    const question: Question = { id: newMessageId(), at: now, topic, text, answer: null }
     state.messages.unshift({ participant_id, kind: 'question', question })
     record({ action: 'question_asked', title: 'Consulta nova a l’equip', detail: 'Espera resposta', validation: 'pending' })
     return structuredClone(question)
+  }
+
+  // ---------- Material, dispositius i estudi ----------
+
+  const patientDocuments = (): PatientDocument[] =>
+    structuredClone(
+      messagesOf(participantOnly().participant_id).flatMap((item) => (item.kind === 'document' ? [item.document] : [])),
+    )
+
+  const addPatientDocument = (body: NewPatientDocument): PatientDocument => {
+    const { participant_id } = participantOnly()
+    const { type, center, test_date, note, file_name } = (body ?? {}) as Partial<NewPatientDocument>
+    const document: PatientDocument = {
+      at: now,
+      type: readOption(DOCUMENT_TYPES, type, 'Cal dir què és el document.'),
+      center: readName(center, 'Cal dir de quin centre és.'),
+      test_date: readPastDate(test_date),
+      note: readText(note, { required: false }),
+      file_name: readName(String(file_name ?? '').slice(-NAME_MAX), 'Cal triar un fitxer.'),
+      security_checked: true, reviewed: null, id: newMessageId(),
+    }
+    state.messages.unshift({ participant_id, kind: 'document', document })
+    record({ action: 'document_added', title: 'Document nou del participant', detail: 'L’equip l’ha de revisar', validation: 'pending' })
+    return structuredClone(document)
+  }
+
+  const devices = (): Device[] =>
+    structuredClone(
+      messagesOf(participantOnly().participant_id).flatMap((item) => (item.kind === 'device' ? [item.device] : [])),
+    )
+
+  const addDevice = (body: NewDevice): Device => {
+    const { participant_id } = participantOnly()
+    const { type, model, origin, since } = (body ?? {}) as Partial<NewDevice>
+    const device: Device = {
+      at: now,
+      type: readOption(DEVICE_TYPES, type, 'Cal dir quin aparell és.'),
+      model: readName(model, 'Cal dir la marca o el model.'),
+      origin: readOption(DEVICE_ORIGINS, origin, 'Cal dir qui l’ha proposat.'),
+      since: readPastDate(since),
+      reviewed: null, id: newMessageId(),
+    }
+    state.messages.unshift({ participant_id, kind: 'device', device })
+    record({ action: 'device_added', title: 'Dispositiu nou del participant', detail: 'L’equip l’ha d’acceptar', validation: 'pending' })
+    return structuredClone(device)
+  }
+
+  const removeDevice = (id: string): Device[] => {
+    const { participant_id } = participantOnly()
+    const found = messagesOf(participant_id).find((item) => item.kind === 'device' && item.device.id === id)
+    if (!found) throw notFound('Aquest dispositiu ja no hi és.')
+    state.messages = state.messages.filter((item) => item !== found)
+    record({ action: 'device_removed', title: 'Dispositiu tret pel participant', detail: 'Ja no el fa servir' })
+    return devices()
+  }
+
+  const medication = (): Medication[] => {
+    participantOnly()
+    return structuredClone(portalJson.medication)
+  }
+
+  /** El que està en curs surt de la seva agenda. Els anteriors són d'exemple. */
+  const trials = (): Trial[] => {
+    const who = participantOnly()
+    const study = studyOf(who)
+    const tests = new Map<string, Trial['tests'][number]>()
+    const live = appointmentsOf(who).filter((item) => item.status !== 'cancelled')
+    for (const item of live) {
+      const { name } = guideOf(who, item)
+      const test = tests.get(name) ?? { name, place: `Hospital de Sant Pau, edifici ${buildingOf(item)}`, dates: [] }
+      test.dates.push(dayOf(item.start))
+      tests.set(name, test)
+    }
+    const current: Trial = {
+      ...portalJson.trial,
+      id: study.id, name: study.name, from: live[0] ? dayOf(live[0].start) : dayOf(now), to: null, example: false,
+      places: [...new Set([...tests.values()].map((test) => test.place))].sort(),
+      tests: [...tests.values()],
+    }
+    return structuredClone([current, ...portalJson.past_trials])
   }
 
   // ---------- Família ----------
@@ -502,10 +693,10 @@ export function createPortalApi(context: PortalContext) {
     const own = <T extends { participant_id: string }>(items: readonly T[]) =>
       items.filter((item) => item.participant_id === participant_id)
     return {
-      relatives: own(state.accounts).flatMap(({ id, kind, label, relation, permissions }): Relative[] =>
+      relatives: own(state.accounts).flatMap(({ id, kind, label, relation, permissions, name = '', phone = '', emergency = false }): Relative[] =>
         kind === 'relative'
           ? [{
-              id, label, relation: relation!, code: id, permissions: [...permissions],
+              id, label, relation: relation!, name, phone, emergency, code: id, permissions: [...permissions],
               last_login: state.access_log.find((entry) => entry.kind === 'login' && entry.actor_id === id)?.at ?? null,
             }]
           : [],
@@ -532,26 +723,45 @@ export function createPortalApi(context: PortalContext) {
     return found
   }
 
-  const addRelative = (body: Pick<Relative, 'relation' | 'permissions'>): Family => {
+  /** Nom i telèfon no són obligatoris a l'API. No surten mai al registre. */
+  const readContact = (name: unknown, phone: unknown) => {
+    const contact = { name: String(name ?? '').trim(), phone: String(phone ?? '').trim() }
+    if (contact.name.length > NAME_MAX) throw invalid(`El nom pot tenir fins a ${NAME_MAX} lletres.`)
+    if (contact.phone && !/^\+?[\d ]{9,16}$/.test(contact.phone)) throw invalid('El telèfon no és correcte. Repassi’l.')
+    return contact
+  }
+
+  const setEmergency = (target: Account, emergency: boolean) => {
+    for (const item of state.accounts) {
+      if (item.participant_id === target.participant_id && emergency) item.emergency = false
+    }
+    target.emergency = emergency
+  }
+
+  const addRelative = (body: NewRelative): Family => {
     const { participant_id } = participantOnly()
-    const { relation, permissions } = (body ?? {}) as Partial<Relative>
+    const { relation, permissions, name, phone, emergency } = (body ?? {}) as Partial<NewRelative>
     if (!relation || !Object.hasOwn(RELATION_TEXT, relation)) throw invalid('Cal dir qui és aquesta persona.')
     const allowed = readPermissions(permissions)
+    const contact = readContact(name, phone)
     state.last_relative += 1
     const label = `${RELATION_TEXT[relation]} de ${participant_id}`
-    state.accounts.push({
+    const added: Account = {
       id: `FAM${String(state.last_relative).padStart(2, '0')}`, kind: 'relative', label, participant_id, relation,
-      permissions: allowed,
-    })
-    recordAccess('relative_added', label)
+      permissions: allowed, ...contact,
+    }
+    state.accounts.push(added)
+    setEmergency(added, emergency === true)
+    recordAccess('relative_added', describeAccess(label, allowed))
     record({ action: 'relative_added', title: 'Accés donat a un familiar', detail: describeAccess(label, allowed) })
     return family()
   }
 
-  const setPermissions = (id: string, body: { permissions: PortalPermission[] }): Family => {
+  const setPermissions = (id: string, body: { permissions: PortalPermission[]; emergency?: boolean }): Family => {
     const found = relativeOf(participantOnly(), id)
     const before = describeAccess(found.label, found.permissions)
     found.permissions = readPermissions((body ?? {}).permissions)
+    if (typeof body.emergency === 'boolean') setEmergency(found, body.emergency)
     const after = describeAccess(found.label, found.permissions)
     if (after !== before) {
       recordAccess('permissions_changed', after)
@@ -586,17 +796,16 @@ export function createPortalApi(context: PortalContext) {
 
   // ---------- Web professional ----------
 
-  const toMessage = (item: StoredMessage): ParticipantMessage =>
-    structuredClone(
-      item.kind === 'diary' ? { kind: item.kind, entry: item.entry } : { kind: item.kind, question: item.question },
-    )
+  const toMessage = (item: StoredMessage): ParticipantMessage => {
+    const { participant_id, ...message } = structuredClone(item)
+    void participant_id
+    return message
+  }
 
-  const findMessage = <K extends StoredMessage['kind']>(participantId: string, id: string, kind: K) => {
-    const found = messagesOf(participantId).find(
-      (item) => item.kind === kind && (item.kind === 'diary' ? item.entry.id : item.question.id) === id,
-    )
+  const findMessage = (participantId: string, id: string): StoredMessage => {
+    const found = messagesOf(participantId).find((item) => contentOf(item).id === id)
     if (!found) throw notFound('Aquest missatge no existeix.')
-    return found as Extract<StoredMessage, { kind: K }>
+    return found
   }
 
   /** Amb l'hora del portal: al mòbil no pot sortir una resposta amb data de més endavant. */
@@ -614,19 +823,23 @@ export function createPortalApi(context: PortalContext) {
 
     review: (participantId: string, id: string): ParticipantMessage => {
       context.authorize('messages:answer')
-      const found = findMessage(participantId, id, 'diary')
-      if (found.entry.reviewed) {
-        throw new MockApiError(409, 'already_decided', `${found.entry.reviewed.by} ja ha revisat aquesta anotació.`)
+      const found = findMessage(participantId, id)
+      if (found.kind === 'question') throw notFound('Aquest missatge no existeix.')
+      const content = contentOf(found)
+      if (content.reviewed) {
+        throw new MockApiError(409, 'already_decided', `${content.reviewed.by} ja ho ha revisat.`)
       }
-      found.entry.reviewed = { by: context.userName(), at: now }
-      notify(participantId, { kind: 'diary_reviewed', visit_date: null })
-      logAnswer(participantId, { action: 'diary_reviewed', title: 'Anotació del diari revisada', detail: 'S’ha avisat el participant' })
+      content.reviewed = { by: context.userName(), at: now }
+      const { notice, title } = REVIEWED[found.kind]
+      notify(participantId, { kind: notice, visit_date: null })
+      logAnswer(participantId, { action: notice, title, detail: 'S’ha avisat el participant' })
       return toMessage(found)
     },
 
     reply: (participantId: string, id: string, body: { text: string }): ParticipantMessage => {
       context.authorize('messages:answer')
-      const found = findMessage(participantId, id, 'question')
+      const found = findMessage(participantId, id)
+      if (found.kind !== 'question') throw notFound('Aquest missatge no existeix.')
       if (found.question.answer) {
         throw new MockApiError(409, 'already_decided', `${found.question.answer.by} ja ha contestat aquesta consulta.`)
       }
@@ -647,10 +860,11 @@ export function createPortalApi(context: PortalContext) {
             participant_id: id,
             diary: entries.length,
             questions: own.filter((item) => item.kind === 'question' && !item.question.answer).length,
+            shared: own.filter((item) => (item.kind === 'document' || item.kind === 'device') && !contentOf(item).reviewed).length,
             severe: entries.some((entry) => entry.severity === 'severe'),
           }
         })
-        .filter((item) => item.diary + item.questions > 0)
+        .filter((item) => item.diary + item.questions + item.shared > 0)
         .sort((a, b) => Number(b.severe) - Number(a.severe) || a.participant_id.localeCompare(b.participant_id))
     },
   }
@@ -660,11 +874,12 @@ export function createPortalApi(context: PortalContext) {
   }
 
   return {
-    login, logout, session,
+    login, logout, session, smsCode,
     visits, visit, confirm, unconfirm,
     requests, createRequest,
-    notices, readNotice, notify, notifyMoved,
+    notices, readNotice, notify, notifyMoved, notifyCancelled,
     diary, addDiaryEntry, questions, ask, faq, documents,
+    patientDocuments, addPatientDocument, medication, devices, addDevice, removeDevice, trials,
     family, addRelative, setPermissions, removeRelative,
     team, reset,
   }

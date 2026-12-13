@@ -44,8 +44,8 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
   {
-    // shadcn exporta les variants al costat del component.
-    files: ['src/components/ui/**/*.tsx'],
+    // shadcn exporta les variants al costat del component, i algunes pantalles, les seves dades de sessió.
+    files: ['src/components/ui/**/*.tsx', 'src/features/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

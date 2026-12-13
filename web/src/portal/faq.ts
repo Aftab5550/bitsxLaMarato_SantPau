@@ -29,7 +29,10 @@ const sameWord = (a: string, b: string) =>
 
 /** Només tria entre respostes ja escrites i autoritzades. En un dubte, no respon. */
 export function searchFaq(entries: readonly FaqEntry[], query: string): FaqResult {
-  const normalized = normalize(query).replace(/\s+/g, ' ')
+  const normalized = normalize(query).replace(/\s+/g, ' ').trim()
+  // La pregunta del catàleg, tal com és: la resposta ja està autoritzada, encara que parli de salut.
+  const exact = entries.find((entry) => normalize(entry.question).trim() === normalized)
+  if (exact) return { kind: 'answers', entries: [exact] }
   if (CLINICAL.some((term) => normalized.includes(term))) return { kind: 'clinical' }
 
   const asked = wordsOf(query)

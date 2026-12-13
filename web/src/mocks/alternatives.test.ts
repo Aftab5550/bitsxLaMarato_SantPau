@@ -162,4 +162,27 @@ describe('toAlternative / toAlternatives', () => {
     })
     expect(alternatives[0]!.changes[0]!.effect).toContain('La cita estava confirmada.')
   })
+
+  it('amb els recursos de l’agenda, compta l’ús i els canvis d’edifici', () => {
+    const base = { participant_id: 'P001', visit_id: 'S' }
+    // Un dia amb dues hores obertes a la RM: la cita nova (50 min i 10 de marge) n'ocupa la meitat.
+    const world = {
+      resources: [
+        { id: 'RM01', group: 'RM', name: 'RM 1', building: 'B' as const, kind: 'equipment' as const },
+        { id: 'NEU01', group: 'NEU', name: 'Neurologia 1', building: 'A' as const, kind: 'staff' as const },
+      ],
+      slots: [{ resource_id: 'RM01', start: '2027-02-02T08:00', end: '2027-02-02T14:00', status: 'FREE' as const }],
+      blocks: [{ id: 'B', resource_id: 'RM01', start: '2027-02-02T09:00', end: '2027-02-02T13:00', reason: '', incident_id: null }],
+    }
+    const item = (activity_id: string, start: string, end: string, resource_ids: string[]) =>
+      ({ ...base, id: activity_id, activity_id, start, end, resource_ids, status: 'scheduled' }) as unknown as Appointment
+    const alt = toAlternative(
+      { changes: [{ ...base, activity_id: 'A05', start: '2027-02-02T08:00', end: '2027-02-02T08:50', resource_ids: ['RM01'] }], checks: ALL_OK },
+      [item('A05', '2027-02-04T08:00', '2027-02-04T08:50', ['RM01']), item('A02', '2027-02-02T11:00', '2027-02-02T11:45', ['NEU01'])],
+      '2027-02-01T12:00', { world },
+    )
+    expect(alt.metrics).toMatchObject({
+      extra_building_changes: 1, peak_use: { resource: 'RM 1', date: '2027-02-02', percent: 50 },
+    })
+  })
 })

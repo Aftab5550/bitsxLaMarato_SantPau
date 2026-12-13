@@ -35,14 +35,26 @@ it('la llista de participants es filtra i porta a la fitxa', async () => {
   const { router } = withPartialAgenda('P002', (item) => item.visit_id === 'S', () =>
     open('/participants?situacio=change_requested'),
   )
-  expect(await screen.findByText('1 de 10 participants')).toBeDefined()
-  await userEvent.click(screen.getByRole('link', { name: 'P002' }))
+  expect(await screen.findByText('1 de 16 pacients')).toBeDefined()
+  await userEvent.click(screen.getByRole('link', { name: /^P002/ }))
   expect(router.state.location.pathname).toBe('/participants/P002')
-  expect(await screen.findByText('Demana anul·lar 4 cites')).toBeDefined()
+  expect(await screen.findByText('Petició pendent: 4 cites')).toBeDefined()
   expect(screen.getByText('Encara no hi ha línia temporal')).toBeDefined()
 })
 
-it('la fitxa ensenya la visita actual, el que falta i les altres pestanyes', async () => {
+it('una petició nova del pacient surt al Centre de control, i porta a resoldre-la', async () => {
+  const mock = createMockApi({ userId: 'coordinacio', portalId: 'P001' })
+  mock.portal.createRequest({
+    visit_date: '2027-03-11', kind: 'change_day', reason: 'other_appointment', note: '',
+    preferences: { weekdays: [1, 2], part: 'any' },
+  })
+  open('/', 'coordinacio', mock)
+  const row = await screen.findByRole('link', { name: /Petició del pacient.*P001 · Maria Puig/ })
+  expect(row.getAttribute('href')).toMatch(/^\/imprevistos\/INC-/)
+  expect(screen.getByRole('link', { name: /^2\s*Peticions de canvi/ })).toBeDefined()
+})
+
+it('la fitxa ensenya la visita actual, el que falta i la resta de seccions', async () => {
   open('/participants/P001')
   expect(await screen.findByText('1 cita en conflicte')).toBeDefined()
   expect(screen.getByText('15 de febrer (possible del 13 al 18 de febrer)')).toBeDefined()
@@ -53,9 +65,10 @@ it('la fitxa ensenya la visita actual, el que falta i les altres pestanyes', asy
   expect(visit.getByRole('row', { name: /Ressonància.*Pendent.*En conflicte/ })).toBeDefined()
   expect(visit.getByRole('row', { name: /Elegibilitat.*Espera 3 informes/ })).toBeDefined()
 
-  await userEvent.click(screen.getByRole('tab', { name: 'Avisos i peticions' }))
+  // Els avisos són a la vista i la resta, plegada.
   expect(await screen.findByRole('link', { name: 'Triar alternativa' })).toBeDefined()
-  await userEvent.click(screen.getByRole('tab', { name: 'Registre clínic' }))
+  expect(screen.queryByRole('row', { name: /AE01/ })).toBeNull()
+  await userEvent.click(screen.getByText('Registre clínic'))
   expect(await screen.findByRole('row', { name: /AE01.*Actiu/ })).toBeDefined()
 })
 
@@ -66,11 +79,11 @@ it('sense totes les cites, la visita diu què falta per programar', async () => 
   expect(screen.getAllByText('Per programar')).toHaveLength(3)
 })
 
-it('el professional no veu pestanyes que no pot obrir', async () => {
+it('el professional no veu seccions que no pot obrir', async () => {
   open('/participants/P001', 'neu01')
-  await screen.findByRole('tab', { name: 'Visites' })
-  expect(screen.getAllByRole('tab').map((item) => item.textContent)).toEqual([
-    'Visites', 'Resultats i tasques', 'Diari i consultes', 'Registre clínic',
+  await screen.findByText('Registre clínic')
+  expect([...document.querySelectorAll('summary')].map((item) => item.textContent)).toEqual([
+    'Diari, consultes i material', 'Historial de visites', 'Registre clínic',
   ])
 })
 
@@ -122,8 +135,7 @@ function withMessages(userId: string) {
 
 it('el diari es marca com a revisat i la consulta es contesta', async () => {
   const { mock } = open('/participants/P001?vista=missatges', 'neu01', withMessages('neu01'))
-  expect(await screen.findByRole('tab', { name: 'Diari i consultes', selected: true })).toBeDefined()
-  const list = within(await screen.findByRole('list', { name: 'Diari i consultes' }))
+  const list = within(await screen.findByRole('list', { name: 'Diari, consultes i material' }))
   const [question, diary] = list.getAllByRole('listitem').map((item) => within(item))
   expect(question!.getByText('Puc venir en taxi?')).toBeDefined()
   expect(diary!.getByText('Caiguda i mareig')).toBeDefined()
@@ -145,7 +157,7 @@ it('el diari es marca com a revisat i la consulta es contesta', async () => {
   expect(mock.portal.questions()[0]!.answer!.by).toBe('Neurologia 1')
 })
 
-it('Direcció llegeix els missatges sense botons, i la responsable de secció no té la pestanya', async () => {
+it('Direcció llegeix els missatges sense botons, i la responsable de secció no té la secció', async () => {
   open('/participants/P001?vista=missatges', 'direccio', withMessages('direccio'))
   expect(await screen.findByText('Puc venir en taxi?')).toBeDefined()
   expect(screen.getAllByText('Pendent').length).toBeGreaterThan(0)
@@ -153,8 +165,8 @@ it('Direcció llegeix els missatges sense botons, i la responsable de secció no
   expect(screen.queryByRole('button', { name: 'Marcar com a revisat' })).toBeNull()
   cleanup()
   open('/participants/P001?vista=missatges', 'resp-nps', withMessages('resp-nps'))
-  expect(await screen.findByRole('tab', { name: 'Visites', selected: true })).toBeDefined()
-  expect(screen.queryByRole('tab', { name: 'Diari i consultes' })).toBeNull()
+  expect(await screen.findByText('Registre clínic')).toBeDefined()
+  expect(screen.queryByText('Diari, consultes i material')).toBeNull()
 })
 
 it('sense missatges ho diu', async () => {

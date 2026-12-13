@@ -9,7 +9,7 @@
  * - La web NO calcula validesa: pinta el que diuen `checks`, `conflict` i `cause`.
  */
 
-import type { DiaryEntry, PortalEndpoints, PortalRequest, Question } from './portal-contract'
+import type { Device, DiaryEntry, PatientDocument, PortalEndpoints, PortalRequest, Question } from './portal-contract'
 
 export type ISODate = string
 export type ISODateTime = string
@@ -49,7 +49,7 @@ export type SoAMark = 'X' | 'O' | '-'
 export interface Rule { id: RuleId; type: 'HARD' | 'SOFT'; description: string }
 
 /** Com s'explica una prova al participant. És una dada de l'estudi: un estudi nou porta la seva. */
-export interface ActivityGuide { name: string; what: string; before: string[]; bring: string[]; companion: string; after: string[] }
+export interface ActivityGuide { name: string; what: string; before: string[]; bring: string[]; companion: string; after: string[]; fasting?: string; medication?: string; warn?: string[] }
 
 export type StudyStatus = 'active' | 'to_review' | 'draft' | 'archived'
 export interface StudySummary {
@@ -117,6 +117,10 @@ export interface Appointment {
   /** El participant ha demanat canviar-la o anul·lar-la. */
   change_requested: boolean
   result: { status: 'none' | 'pending' | 'available' | 'reviewed'; expected_at: ISODateTime | null }
+  /** Presencial (per defecte) o per telèfon. */
+  modality?: 'presencial' | 'telefonica'
+  /** Qui la va anul·lar i per què, si està anul·lada. */
+  cancelled?: { by: string; at: ISODateTime; reason: string } | null
   /** Cita que espera el resultat d'aquesta, segons les regles. Només ve a GET /api/agenda i GET /api/participants/:id. */
   needed_by?: { activity_id: ActivityId; start: ISODateTime } | null
 }
@@ -134,6 +138,16 @@ export interface AgendaResponse {
 }
 
 export interface RuleCheck { rule: RuleId; ok: boolean; message: string | null }
+export interface CreateAppointmentRequest {
+  participant_id: string
+  study_id: string
+  visit_id: VisitId
+  activity_id: ActivityId
+  start: ISODateTime
+  resource_ids: string[]
+  modality: 'presencial' | 'telefonica'
+  reason: string
+}
 export interface MoveRequest { appointment_id: string; start: ISODateTime; resource_ids: string[]; agenda_version: number }
 export interface MoveCheck { allowed: boolean; checks: RuleCheck[]; affected_participants: string[] }
 
@@ -180,6 +194,10 @@ export interface AlternativeMetrics {
   min_notice_hours: number
   extra_presential_days: number
   other_participants_affected: string[]
+  /** Canvis d'edifici de més dins del mateix dia. Només amb el motor. */
+  extra_building_changes?: number
+  /** El recurs que queda més ple el dia de les cites noves. Només amb el motor. */
+  peak_use?: { resource: string; date: ISODate; percent: number } | null
 }
 export interface Alternative {
   id: string
@@ -222,6 +240,8 @@ export interface Incident extends IncidentSummary {
   /** Versió de l'agenda sobre la qual s'han calculat les alternatives */
   base_agenda_version: number
   alternatives: Alternative[] // màxim 3, totes vàlides
+  /** Temps que ha trigat el motor a calcular i validar les alternatives. Sense valor, són les preparades. */
+  calculated?: { ms: number } | null
   cause: InfeasibilityCause | null // només si status = no_solution
   suggested_actions: SuggestedAction[]
   taken_actions: TakenAction[]
@@ -340,8 +360,9 @@ export interface MyDay {
 // ---------- Registre ----------
 /** El que escriu el participant des del portal. */
 export type ParticipantMessage = { kind: 'diary'; entry: DiaryEntry } | { kind: 'question'; question: Question }
+  | { kind: 'document'; document: PatientDocument } | { kind: 'device'; device: Device }
 /** Anotacions sense revisar i consultes sense resposta */
-export interface PendingMessages { participant_id: string; diary: number; questions: number; severe: boolean }
+export interface PendingMessages { participant_id: string; diary: number; questions: number; /** Documents i dispositius */ shared: number; severe: boolean }
 
 export interface AuditEntry {
   id: string
@@ -386,12 +407,14 @@ export interface Endpoints extends PortalEndpoints {
   'GET /api/agenda?from&to&study_id': { res: AgendaResponse }
   'POST /api/appointments/check-move': { body: MoveRequest; res: MoveCheck }
   'POST /api/appointments/move': { body: MoveRequest & { reason: string }; res: AgendaResponse }
+  'POST /api/appointments/create': { body: CreateAppointmentRequest; res: AgendaResponse }
+  'POST /api/appointments/cancel': { body: { appointment_id: string; reason: string }; res: AgendaResponse }
 
   'GET /api/participants?study_id&phase': { res: ParticipantSummary[] }
   'GET /api/participants/:id': { res: Participant }
   'POST /api/participants/:id/review': { res: ParticipantSummary }
   'GET /api/participants/:id/messages': { res: ParticipantMessage[] } // el més nou, primer
-  'POST /api/participants/:id/messages/:message_id/review': { res: ParticipantMessage } // només el diari
+  'POST /api/participants/:id/messages/:message_id/review': { res: ParticipantMessage } // tot menys les consultes
   'POST /api/participants/:id/messages/:message_id/reply': { body: { text: string }; res: ParticipantMessage }
   'GET /api/messages/pending': { res: PendingMessages[] } // els greus, primer
 

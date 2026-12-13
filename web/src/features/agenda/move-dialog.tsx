@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { MessageSquareText, TriangleAlert } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { useCheckMove, useMoveAppointment } from '@/api/agenda'
 import { IS_DEMO } from '@/api/demo'
 import type { Appointment, MoveCheck, MoveRequest, Resource } from '@/api/contract'
@@ -11,7 +13,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input, Select } from '@/components/ui/input'
 import { ca } from '@/i18n/ca'
-import { addMinutes, dayOf, formatTime, minutesBetween } from '@/lib/dates'
+import { addDays, addMinutes, dayOf, formatTime, minutesBetween } from '@/lib/dates'
 
 const text = ca.move
 
@@ -22,15 +24,24 @@ interface MoveDialogProps {
   resources: readonly Resource[]
   agendaVersion: number
   onMoved: (start: string) => void
+  /** Valors inicials, per exemple en arrossegar la cita a un altre lloc. */
+  initial?: { day?: string; time?: string; resourceIds?: string[] }
+  /** Controlat des de fora (sense botó). */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
-export function MoveDialog({ title, current, onMoved, ...form }: MoveDialogProps) {
-  const [open, setOpen] = useState(false)
+export function MoveDialog({ title, current, onMoved, open: controlled, onOpenChange, ...form }: MoveDialogProps) {
+  const [inner, setInner] = useState(false)
+  const open = controlled ?? inner
+  const setOpen = (value: boolean) => (onOpenChange ? onOpenChange(value) : setInner(value))
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="secondary">{ca.agenda.panel.move}</Button>
-      </DialogTrigger>
+      {controlled === undefined && (
+        <DialogTrigger asChild>
+          <Button variant="secondary">{ca.agenda.panel.move}</Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{text.current(current)}</DialogDescription>
@@ -47,10 +58,10 @@ export function MoveDialog({ title, current, onMoved, ...form }: MoveDialogProps
   )
 }
 
-function MoveForm({ item, resources, agendaVersion, onMoved }: Omit<MoveDialogProps, 'title' | 'current'>) {
-  const [day, setDay] = useState(dayOf(item.start))
-  const [time, setTime] = useState(item.start.slice(11))
-  const [resourceIds, setResourceIds] = useState(item.resource_ids)
+function MoveForm({ item, resources, agendaVersion, onMoved, initial }: Omit<MoveDialogProps, 'title' | 'current'>) {
+  const [day, setDay] = useState(initial?.day ?? dayOf(item.start))
+  const [time, setTime] = useState(initial?.time ?? item.start.slice(11))
+  const [resourceIds, setResourceIds] = useState(initial?.resourceIds ?? item.resource_ids)
   const [reason, setReason] = useState('')
   const [attempted, setAttempted] = useState(false)
   const reasonInput = useRef<HTMLInputElement>(null)
@@ -84,6 +95,38 @@ function MoveForm({ item, resources, agendaVersion, onMoved }: Omit<MoveDialogPr
         }
       }}
     >
+      {/* Moure la cita endarrere o endavant d'un cop. */}
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-small text-ink-soft">Moure:</span>
+        {[
+          { label: '« 1 setmana abans', days: -7 },
+          { label: '‹ 1 dia abans', days: -1 },
+          { label: '1 dia després ›', days: 1 },
+          { label: '1 setmana després »', days: 7 },
+        ].map((shift) => (
+          <button
+            key={shift.days}
+            type="button"
+            onClick={() => /^\d{4}-\d{2}-\d{2}$/.test(day) && setDay(addDays(day, shift.days))}
+            className="rounded-control border border-line-strong bg-surface px-2.5 py-1 text-small hover:border-brand"
+          >
+            {shift.label}
+          </button>
+        ))}
+        {[
+          { label: '−30 min', minutes: -30 },
+          { label: '+30 min', minutes: 30 },
+        ].map((shift) => (
+          <button
+            key={shift.minutes}
+            type="button"
+            onClick={() => complete && setTime(addMinutes(start, shift.minutes).slice(11))}
+            className="rounded-control border border-line-strong bg-surface px-2.5 py-1 text-small hover:border-brand"
+          >
+            {shift.label}
+          </button>
+        ))}
+      </div>
       <div className="grid grid-cols-2 gap-4">
         <Field label={text.day}>
           {(field) => <Input {...field} type="date" value={day} onChange={(event) => setDay(event.target.value)} />}
@@ -121,14 +164,42 @@ function MoveForm({ item, resources, agendaVersion, onMoved }: Omit<MoveDialogPr
         })}
       </div>
 
-      <div role="status" className="mt-4 min-h-17 rounded-control border border-line bg-page px-3.5 py-3">
+      <div
+        role="status"
+        className={cn(
+          'mt-4 min-h-17 rounded-control border border-line bg-page px-3.5 py-3',
+          current && !current.allowed && 'border-critical bg-critical-bg',
+        )}
+      >
         {!request && <p className="text-ink-soft">{text.untouched}</p>}
         {request && !current && !check.isError && <p className="text-ink-soft">{text.checking}</p>}
         {current && <CheckResult check={current} />}
         <ActionError error={request && check.error} />
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 rounded-control border border-brand bg-brand-soft px-3.5 py-3">
+        <p className="flex items-center gap-2 font-semibold text-brand-strong">
+          <MessageSquareText className="size-4" aria-hidden />
+          {text.whyTitle}
+        </p>
+        <p className="mt-1 text-small text-ink-soft">{text.whyHint}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {text.quickReasons.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={reason === option}
+              onClick={() => setReason(option)}
+              className={cn(
+                'rounded-full border border-line-strong bg-surface px-2.5 py-1 text-small hover:border-brand',
+                reason === option && 'border-brand-action bg-brand-action text-white hover:border-brand-action',
+              )}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3">
         <Field label={text.reason} error={missingReason ? text.reasonMissing : null}>
           {(field) => (
             <Input
@@ -141,6 +212,7 @@ function MoveForm({ item, resources, agendaVersion, onMoved }: Omit<MoveDialogPr
             />
           )}
         </Field>
+        </div>
       </div>
       <ActionError error={move.error} />
       <DialogFooter>
@@ -163,7 +235,15 @@ function CheckResult({ check }: { check: MoveCheck }) {
       {check.allowed ? (
         <StatusTag tone="confirmed">{text.allowed(check.checks.map((item) => item.rule))}</StatusTag>
       ) : (
-        <StatusTag tone="critical">{text.notAllowed}</StatusTag>
+        <>
+          <p className="flex items-center gap-2 font-semibold text-critical">
+            <TriangleAlert className="size-5 shrink-0" aria-hidden />
+            <span>
+              Avís: <span>{text.notAllowed}</span>
+            </span>
+          </p>
+          <p className="mt-1 text-small">{text.blockedHint}</p>
+        </>
       )}
       {failed.length > 0 && (
         <ul className="mt-2">

@@ -34,26 +34,21 @@ function open(path: string, { userId = 'coordinacio', prepare }: { userId?: stri
 const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
 const button = (name: string | RegExp) => screen.findByRole('button', { name })
 
-it('Centre de control: decisions, participants, cites d’avui i PET', async () => {
+it('Centre de control: el que cal saber d’un cop d’ull i què toca fer', async () => {
   open('/')
-  await heading('Tens 2 decisions pendents')
-  expect(await screen.findByText('La més urgent afecta les cites de demà a partir de les 9.00.')).toBeDefined()
-  const first = await screen.findByRole('link', { name: 'Triar alternativa' })
-  expect(first.getAttribute('href')).toBe('/imprevistos/INC-E01')
-
-  const table = await screen.findByRole('table', { name: 'Participants' })
-  const rows = within(table).getAllByRole('row').slice(1)
-  // Primer les cites afectades, després la petició.
-  expect(rows.slice(0, 4).map((row) => within(row).getByRole('link').textContent)).toEqual(['P001', 'P003', 'P004', 'P002'])
-  expect(await screen.findByText('PET plena tot el febrer')).toBeDefined()
+  await heading('Centre de control')
+  expect(await screen.findByRole('link', { name: /9\/15.*Cites d’avui fetes/ })).toBeDefined()
+  expect(screen.getByRole('link', { name: /^3\s*Cites en conflicte/ }).getAttribute('href')).toBe('/imprevistos')
+  const urgent = (await screen.findAllByRole('link', { name: /^En conflicte/ })).map((item) => item.textContent)
+  expect(urgent).toHaveLength(3)
+  expect(urgent[0]).toContain('P001 · Maria Puig')
 })
 
 it('marcar com a revisat desa l’hora', async () => {
-  open('/')
+  open('/participants')
   const box = await screen.findByRole('checkbox', { name: 'Marcar P002 com a revisat' })
   await userEvent.click(box)
   expect(await screen.findByRole('checkbox', { name: /P002, revisat per Coordinació, 12.10/ })).toBeDefined()
-  expect(await screen.findByText('10 en selecció, 4 revisats avui')).toBeDefined()
 })
 
 it('resol E01 i el canvi queda al registre', async () => {
@@ -127,7 +122,7 @@ it('un imprevist que no existeix mostra l’error', async () => {
   expect(await screen.findByRole('alert')).toBeDefined()
 })
 
-it('el registre filtra, conserva el focus i explica les pestanyes pendents', async () => {
+it('el registre filtra, conserva el focus i ensenya accessos i càrrega', async () => {
   const { router } = open('/registre')
   const row = await button('RM 1 bloquejada dimarts 2, de 9.00 a 13.00')
   row.focus()
@@ -142,7 +137,11 @@ it('el registre filtra, conserva el focus i explica les pestanyes pendents', asy
   expect(screen.queryByText('Consentiment validat')).toBeNull()
 
   await userEvent.click(screen.getByRole('tab', { name: 'Accessos' }))
-  expect(await screen.findByText('Encara sense dades')).toBeDefined()
+  expect(within(await screen.findByRole('table', { name: 'Accessos' })).getAllByText('Marta Ferrer').length).toBeGreaterThan(0)
+
+  await userEvent.click(screen.getByRole('tab', { name: 'Càrrega de recursos' }))
+  const load = await screen.findByRole('table', { name: 'Càrrega de recursos' })
+  expect(within(load).getByRole('row', { name: /^PET 1.* \d+ de \d+ h$/ })).toBeDefined()
 })
 
 it('coordinació confirma l’anul·lació de P002 amb un motiu', async () => {

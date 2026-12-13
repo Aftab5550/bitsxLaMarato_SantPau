@@ -4,7 +4,7 @@
  */
 import type {
   ActionRequest, AgendaResponse, Alternative, Appointment, AppointmentChange, AuditEntry, Block, BlockPreview, BlockRequest,
-  CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, MyDay, Participant,
+  CapacityResponse, DecisionRequest, Incident, IncidentSummary, ISODateTime, MoveCheck, MoveRequest, CreateAppointmentRequest, MyDay, Participant,
   ParticipantSummary, RejectRequest, ResourceDemand, RuleCheck, SectionAvailability, Session, Study, StudyImportPreview, StudySummary,
   Urgency, VisitForm,
 } from '@/api/contract'
@@ -16,12 +16,14 @@ import {
 } from '@/lib/dates'
 import { formatList } from '@/lib/text'
 import agendaJson from './data/agenda.json'
+import agendaExtraJson from './data/agenda-extra.json'
 import auditJson from './data/audit.json'
 import capacityJson from './data/capacity.json'
 import incidentE05Json from './data/incident-e05.json'
 import incidentsJson from './data/incidents.json'
 import myDayJson from './data/my-day.json'
 import participantsJson from './data/participants.json'
+import participantsExtraJson from './data/participants-extra.json'
 import sectionsJson from './data/sections.json'
 import sessionsJson from './data/sessions.json'
 import studiesJson from './data/studies.json'
@@ -53,15 +55,31 @@ export interface Data {
 // TypeScript infereix `string` on el contracte té unions: el tipus es fixa aquí, un sol cop.
 const seed = <T>(json: unknown): T => structuredClone(json) as T
 
+/**
+ * Estudi d'exemple que ja està en marxa, amb el mateix protocol: els seus sis pacients (P011-P016) són en fases
+ * diferents. Els del repte (P001-P010) comencen tots el febrer del 2027. Ho genera `scripts/generate-example-study.py`.
+ */
+const exampleStudy = (study: Study, participants: Participant[]): Study => {
+  return {
+    ...structuredClone(study), id: 'NEURO-RUTA-01', name: 'NEURO-RUTA 01', participants: participants.length,
+    period: { from: '2026-07-20', to: '2027-07-30' }, example: true,
+    // Aquests pacients no tenen l'app: no els cal la guia.
+    participant_guide: undefined,
+  }
+}
+
 const initialData = (): Data => ({
-  agenda: seed(agendaJson),
+  agenda: ((agenda: AgendaResponse) => ({
+    ...agenda,
+    appointments: [...agenda.appointments, ...seed<Appointment[]>(agendaExtraJson)],
+  }))(seed(agendaJson)),
   audit: seed(auditJson),
   capacity: seed(capacityJson),
   incidents: seed(incidentsJson),
   myDay: seed(myDayJson),
-  participants: seed(participantsJson),
+  participants: [...seed<Participant[]>(participantsJson), ...seed<Participant[]>(participantsExtraJson)],
   sections: seed(sectionsJson),
-  studies: seed(studiesJson),
+  studies: ((studies: Study[]) => [...studies, exampleStudy(studies[0]!, seed(participantsExtraJson))])(seed(studiesJson)),
   imports: [seed(importPreviewJson)],
 })
 
@@ -103,6 +121,7 @@ export function createMockApi({
   let currentPortalId = portalId
   let revision = 0
   let sequence = 0
+  let warm = false
   let calculationSeq = 0
   const readyAt = new Map<string, number>()
   const activeCalculation = new Map<string, number>()
@@ -267,6 +286,7 @@ export function createMockApi({
       // Moure-la respon la petició, i el participant ha de tornar a dir que vindrà.
       appointment.change_requested = false
       appointment.participant_confirmed = null
+      if (appointment.status === 'confirmed') appointment.status = 'scheduled'
       const expected = appointment.result.expected_at
       if (expected) appointment.result.expected_at = `${addDays(dayOf(expected), shift)}${expected.slice(10)}`
     })
@@ -342,6 +362,7 @@ export function createMockApi({
       ? requestAlternatives(request, data.agenda.appointments)
       : (seed<Incident[]>(incidentsJson).find((item) => item.id === incident.id)?.alternatives ?? [])
     incident.base_agenda_version = data.agenda.agenda_version
+    incident.calculated = null
     incident.alternatives = candidates
       .map((alternative) => ({
         ...alternative,
@@ -396,8 +417,10 @@ export function createMockApi({
     return req
   }
 
-  const startLiveCalculation = (target: Incident) => {
+  /** `keepPrepared`: si el motor no hi troba res, es queden les alternatives preparades. */
+  const startLiveCalculation = (target: Incident, keepPrepared = false) => {
     if (!planner) return
+    const startedAt = Date.now()
     calculationSeq += 1
     const runId = calculationSeq
     activeCalculation.set(target.id, runId)
@@ -417,17 +440,19 @@ export function createMockApi({
           return
         }
         if (data.agenda.agenda_version !== version) {
-          startLiveCalculation(live)
+          startLiveCalculation(live, keepPrepared)
           return
         }
         activeCalculation.delete(live.id)
         const nonEmpty = response.options.filter((opt) => opt.changes.length > 0)
         const mapped =
           response.status === 'ok'
-            ? toAlternatives(nonEmpty, snapshotAppointments, sessions[0]!.now, initialParticipants)
+            ? toAlternatives(nonEmpty, snapshotAppointments, sessions[0]!.now, initialParticipants, data.agenda)
             : []
+        if (keepPrepared && mapped.length === 0) return
         live.base_agenda_version = version
         live.alternatives = mapped
+        live.calculated = { ms: Date.now() - startedAt }
         if (mapped.length > 0) {
           live.status = 'pending_decision'
           live.action = 'choose_alternative'
@@ -451,10 +476,20 @@ export function createMockApi({
         if (data !== dataSnapshot || activeCalculation.get(target.id) !== runId) return
         activeCalculation.delete(target.id)
         const live = data.incidents.find((item) => item.id === target.id)
-        if (!live || isClosed(live)) return
+        if (!live || isClosed(live) || keepPrepared) return
         finishCalculation(live)
         touch()
       })
+  }
+
+  /** En arrencar i en restablir: els imprevistos oberts amb alternatives es calculen de debò amb el motor. */
+  const warmUp = () => {
+    warm = true
+    for (const incident of data.incidents) {
+      if (!incident.request && incident.status === 'pending_decision' && incident.alternatives.length > 0) {
+        startLiveCalculation(incident, true)
+      }
+    }
   }
 
   const findIncident = (id: string): Incident => {
@@ -509,6 +544,20 @@ export function createMockApi({
     return structuredClone(findIncident(id))
   }
 
+  /** Si s'anul·len totes les cites d'una petició, ja no queda res per decidir. */
+  const closeCancelledRequests = (appointmentId: string, reason: string) => {
+    for (const target of data.incidents) {
+      if (target.type !== 'participant_request' || isClosed(target)) continue
+      if (!target.affected_appointments.includes(appointmentId)) continue
+      if (target.affected_appointments.some((id) => isLive(findAppointment(id)))) continue
+      target.status = 'resolved'
+      target.decision = { by: userName(), at: now(), alternative_id: null, reason }
+      if (target.request) target.request.status = 'cancelled'
+      settleAudit(target.id, 'pending', 'approved')
+      dropRisk(target)
+    }
+  }
+
   const dropRisk = (incident: Incident) => {
     data.capacity.risks = data.capacity.risks.filter((risk) => risk.incident_id !== incident.id)
     clearRisk(incident.affected_appointments)
@@ -519,9 +568,7 @@ export function createMockApi({
    * `before` són les cites tal com eren.
    */
   const settleMoves = (before: readonly Appointment[], reason: string) => {
-    for (const { id, participant_id, start } of before) {
-      portal.notifyMoved(participant_id, start, findAppointment(id).start)
-    }
+    for (const { id, start } of before) portal.notifyMoved(start, findAppointment(id))
     const moved = new Set(before.map((item) => item.id))
     for (const target of data.incidents) {
       const { affected_appointments: affected } = target
@@ -684,17 +731,9 @@ export function createMockApi({
     return target
   }
 
-  /** Les cites de la petició s'anul·len i les proves queden per programar. */
-  const confirmCancellation = (id: string, body: RejectRequest): Incident => {
-    authorize('incident:decide')
-    const target = findIncident(id)
-    assertOpen(target)
-    const reason = requireReason(body.reason)
-    const { request } = target
-    if (request?.kind !== 'cancel') throw invalid('El participant no ha demanat anul·lar aquesta visita.')
-
-    const cancelled = target.affected_appointments.map(findAppointment).filter(isFuture)
-    for (const { id: appointmentId } of cancelled) releaseSlots(findAppointment(appointmentId))
+  /** Les cites s'anul·len: deixen lliure el seu lloc, també a la capacitat, i les proves queden per programar. */
+  const unschedule = (cancelled: readonly Appointment[], reason: string) => {
+    for (const item of cancelled) releaseSlots(findAppointment(item.id))
     for (const week of data.capacity.resources.flatMap((item) => item.weeks)) {
       week.used = week.used.filter(
         (used) =>
@@ -705,6 +744,31 @@ export function createMockApi({
           ),
       )
     }
+    for (const { id, participant_id, visit_id } of cancelled) {
+      updateAppointment(id, (appointment) => {
+        appointment.status = 'cancelled'
+        appointment.cancelled = { by: userName(), at: now(), reason }
+        appointment.change_requested = false
+        appointment.participant_confirmed = null
+        appointment.conflict = null
+      })
+      const { appointments, visits } = findParticipant(participant_id)
+      const visit = visits.find((item) => item.visit_id === visit_id)
+      if (visit) visit.status = appointments.some((item) => item.visit_id === visit_id && isLive(item)) ? 'partial' : 'pending'
+    }
+  }
+
+  /** Les cites de la petició s'anul·len i les proves queden per programar. */
+  const confirmCancellation = (id: string, body: RejectRequest): Incident => {
+    authorize('incident:decide')
+    const target = findIncident(id)
+    assertOpen(target)
+    const reason = requireReason(body.reason)
+    const { request } = target
+    if (request?.kind !== 'cancel') throw invalid('El participant no ha demanat anul·lar aquesta visita.')
+
+    const cancelled = target.affected_appointments.map(findAppointment).filter(isFuture)
+    unschedule(cancelled, reason)
     // El risc no desapareix: la prova s'ha de tornar a programar abans de la data límit.
     for (const risk of data.capacity.risks) {
       if (risk.incident_id !== target.id) continue
@@ -712,21 +776,8 @@ export function createMockApi({
       risk.actions = []
       risk.detail = `La prova ha quedat per programar, i el límit és el ${formatDayMonth(risk.deadline)}.`
     }
-    for (const { id: appointmentId } of cancelled) {
-      updateAppointment(appointmentId, (appointment) => {
-        appointment.status = 'cancelled'
-        appointment.change_requested = false
-        appointment.participant_confirmed = null
-        appointment.conflict = null
-      })
-    }
     const [participantId] = target.affected_participants
-    const { appointments, visits } = findParticipant(participantId!)
-    for (const visitId of new Set(cancelled.map((item) => item.visit_id))) {
-      const visit = visits.find((item) => item.visit_id === visitId)
-      const left = appointments.some((item) => item.visit_id === visitId && isLive(item))
-      if (visit) visit.status = left ? 'partial' : 'pending'
-    }
+    const { appointments } = findParticipant(participantId!)
     data.agenda.agenda_version += 1
     refreshParticipants()
 
@@ -734,7 +785,11 @@ export function createMockApi({
     target.decision = { by: userName(), at: now(), alternative_id: null, reason }
     request.status = 'cancelled'
     settleAudit(target.id, 'pending', 'approved')
-    portal.notify(participantId!, { kind: 'cancelled', visit_date: request.visit_date })
+    // Si només s'ha anul·lat una prova i en queden d'altres aquell dia, hi ha d'anar igualment.
+    const stays = appointments.some((item) => isLive(item) && dayOf(item.start) === request.visit_date)
+    portal.notify(participantId!, {
+      kind: 'cancelled', visit_date: request.visit_date, detail: stays ? request.appointment_name : null,
+    })
     log({
       action: 'visit_cancelled',
       title: `Visita ${formatOfDay(request.visit_date)} anul·lada`,
@@ -859,10 +914,10 @@ export function createMockApi({
     }
   }
 
-  /** Prepara l'agenda actual i la proposta per validar un moviment manual contra el motor (R01-R12). */
-  const buildMoveValidation = (body: MoveRequest): { current: ValidateRequest; proposed: ValidateRequest } => {
-    const appointment = findAppointment(body.appointment_id)
-    const end = addMinutes(body.start, minutesBetween(appointment.start, appointment.end))
+  /** L'agenda d'ara i la que quedaria amb el canvi, tal com les demana el motor. */
+  const validationOf = (
+    change: (live: readonly Appointment[]) => Appointment[],
+  ): { current: ValidateRequest; proposed: ValidateRequest } => {
     const blocks = data.agenda.blocks.map(({ resource_id, start, end: blockEnd }) => ({
       resource_id,
       start,
@@ -878,17 +933,22 @@ export function createMockApi({
       resource_ids: [...item.resource_ids],
       status: item.status,
     })
-    const currentAppointments = live.map(toInput)
-    const proposedAppointments = live.map((item) =>
-      item.id === appointment.id
-        ? { ...toInput(item), start: body.start, end, resource_ids: [...body.resource_ids] }
-        : toInput(item),
-    )
     const nowValue = sessions[0]!.now
     return {
-      current: { now: nowValue, appointments: currentAppointments, blocks },
-      proposed: { now: nowValue, appointments: proposedAppointments, blocks },
+      current: { now: nowValue, appointments: live.map(toInput), blocks },
+      proposed: { now: nowValue, appointments: change(live).map(toInput), blocks },
     }
+  }
+
+  /** Prepara l'agenda actual i la proposta per validar un moviment manual contra el motor (R01-R12). */
+  const buildMoveValidation = (body: MoveRequest) => {
+    const appointment = findAppointment(body.appointment_id)
+    const end = addMinutes(body.start, minutesBetween(appointment.start, appointment.end))
+    return validationOf((live) =>
+      live.map((item) =>
+        item.id === appointment.id ? { ...item, start: body.start, end, resource_ids: [...body.resource_ids] } : item,
+      ),
+    )
   }
 
   const move = (body: MoveRequest & { reason: string }): AgendaResponse => {
@@ -917,6 +977,107 @@ export function createMockApi({
     return agenda()
   }
 
+  /** La cita nova, si l'estudi la preveu i hi cap. Encara no s'ha desat. */
+  const draftAppointment = (body: CreateAppointmentRequest): Appointment => {
+    authorize('appointment:move')
+    requireReason(body.reason)
+    const study = data.studies.find((item) => item.id === body.study_id)
+    const activity = study?.activities.find((item) => item.id === body.activity_id)
+    if (!study || !activity) throw invalid('Cal triar una prova de l’estudi.')
+    const participant = findParticipant(body.participant_id)
+    if (participant.study_id !== study.id) throw invalid('Aquest pacient no participa en aquest estudi.')
+    const visit = study.visits.find((item) => item.id === body.visit_id)
+    if (!visit) throw invalid('Cal triar una visita de l’estudi.')
+    if (!['X', 'O'].includes(study.soa[activity.id]?.[visit.id] ?? '-')) {
+      throw invalid(`El protocol no preveu ${activity.short_name} a la visita ${visit.name}.`)
+    }
+    const booked = participant.appointments.find(
+      (item) => isLive(item) && item.visit_id === visit.id && item.activity_id === activity.id,
+    )
+    if (booked) throw invalid(`Aquesta prova ja té cita el ${formatDayLong(booked.start)}. Es pot moure des de l’agenda.`)
+    if (!body.resource_ids?.length) throw invalid('Cal indicar almenys un recurs.')
+    if (!(body.start > now())) throw invalid('Aquesta hora ja ha passat.')
+    const id = `${body.participant_id}-${body.visit_id}-${body.activity_id}-N${sequence + 1}`
+    const end = addMinutes(body.start, activity.duration_min)
+    const { messages } = placementProblems(
+      { id, participant_id: body.participant_id, start: body.start, end, resource_ids: body.resource_ids },
+      new Set(),
+    )
+    if (messages.length > 0) throw invalid(messages[0]!)
+    return {
+      id, study_id: body.study_id, participant_id: body.participant_id, visit_id: body.visit_id,
+      activity_id: body.activity_id, start: body.start, end, resource_ids: [...body.resource_ids],
+      status: 'scheduled', validated: null, conflict: null, change_requested: false,
+      result: { status: 'none', expected_at: null }, modality: body.modality, cancelled: null,
+    }
+  }
+
+  /** Prepara l'agenda d'ara i la que quedaria amb la cita nova, per validar-les amb el motor (R01-R12). */
+  const buildCreateValidation = (body: CreateAppointmentRequest) => validationOf((live) => [...live, draftAppointment(body)])
+
+  /** Cita nova en un espai lliure. Es comprova igual que un moviment. */
+  const create = (body: CreateAppointmentRequest): AgendaResponse => {
+    const appointment = draftAppointment(body)
+    const reason = requireReason(body.reason)
+    const { end } = appointment
+    const study = data.studies.find((item) => item.id === body.study_id)!
+    const activity = study.activities.find((item) => item.id === body.activity_id)!
+    const participant = findParticipant(body.participant_id)
+    sequence += 1
+    data.agenda.appointments.push(appointment)
+    participant.appointments.push(structuredClone(appointment))
+    const visit = participant.visits.find((item) => item.visit_id === body.visit_id)
+    const missing = Object.entries(study.soa).some(
+      ([activityId, row]) =>
+        row[body.visit_id] === 'X' &&
+        !participant.appointments.some(
+          (item) => isLive(item) && item.visit_id === body.visit_id && item.activity_id === activityId,
+        ),
+    )
+    if (visit) {
+      const started = participant.appointments.some((item) => item.visit_id === body.visit_id && isLive(item) && !isFuture(item))
+      visit.status = missing ? 'partial' : started ? 'in_progress' : 'scheduled'
+    }
+    data.agenda.agenda_version += 1
+    refreshParticipants()
+    log({
+      action: 'appointment_moved',
+      title: `Cita nova per a ${body.participant_id}`,
+      detail: `${activity.name}, ${formatDayLong(body.start)}, de ${formatTimeRange(body.start, end)} (${body.modality === 'telefonica' ? 'telefònica' : 'presencial'})`,
+      affects: [body.participant_id],
+      after: formatDayLong(body.start),
+      reason,
+      validation: 'approved',
+    })
+    return agenda()
+  }
+
+  /** Anul·la una cita: el lloc queda lliure, el pacient rep l'avís i surt com a anul·lació per revisar. */
+  const cancel = (body: { appointment_id: string; reason: string }): AgendaResponse => {
+    authorize('appointment:move')
+    const reason = requireReason(body.reason)
+    const appointment = findAppointment(body.appointment_id)
+    if (!isFuture(appointment)) throw invalid('Aquesta cita ja no es pot anul·lar.')
+    unschedule([appointment], reason)
+    data.agenda.agenda_version += 1
+    refreshParticipants()
+    const stays = findParticipant(appointment.participant_id).appointments.some(
+      (item) => isLive(item) && dayOf(item.start) === dayOf(appointment.start),
+    )
+    portal.notifyCancelled(appointment, stays)
+    closeCancelledRequests(appointment.id, reason)
+    log({
+      action: 'appointment_moved',
+      title: `Cita de ${appointment.participant_id} anul·lada`,
+      detail: `${formatDayLong(appointment.start)}, de ${formatTimeRange(appointment.start, appointment.end)}`,
+      affects: [appointment.participant_id],
+      before: formatDayLong(appointment.start),
+      reason,
+      validation: 'approved',
+    })
+    return agenda()
+  }
+
   // ---------- Participants ----------
 
   const participantSummary = (participant: Participant): ParticipantSummary => ({
@@ -936,10 +1097,20 @@ export function createMockApi({
     return found
   }
 
+  /** Un professional només veu els pacients amb qui té alguna cita per fer. */
+  const isOwnPatient = (item: Participant): boolean => {
+    const { role, resource_id } = baseSession().user
+    return role !== 'professional' || !resource_id ||
+      item.appointments.some(
+        (appointment) => isLive(appointment) && appointment.status !== 'done' && appointment.resource_ids.includes(resource_id),
+      )
+  }
+
   const participants = (query: { study_id?: string; phase?: string } = {}): ParticipantSummary[] => {
     authorize('view:participants')
     return structuredClone(
       data.participants
+        .filter(isOwnPatient)
         .filter((item) => !query.study_id || item.study_id === query.study_id)
         .filter((item) => !query.phase || item.phase === query.phase)
         .map(participantSummary),
@@ -949,6 +1120,7 @@ export function createMockApi({
   const participant = (id: string): Participant => {
     authorize('view:participants')
     const found = findParticipant(id)
+    if (!isOwnPatient(found)) throw new MockApiError(403, 'forbidden', 'Aquest pacient no és del teu dia a dia.')
     return structuredClone({
       ...found,
       appointments: found.appointments.map((item) => ({ ...item, needed_by: neededBy(item) })),
@@ -1380,6 +1552,7 @@ export function createMockApi({
     activeCalculation.clear()
     sequence = 0
     portal.reset()
+    if (warm) warmUp()
     return session()
   }
 
@@ -1405,7 +1578,7 @@ export function createMockApi({
     runAs, touch, changes,
     login, session,
     incidents, incident, approve, reject, confirmCancellation, recalculate, remind, takeAction,
-    agenda, checkMove, move, buildMoveValidation,
+    warmUp, agenda, checkMove, move, create, cancel, buildMoveValidation, buildCreateValidation,
     participants, participant, reviewParticipant,
     capacity, availabilitySections, previewBlock, createBlock,
     myDay, saveForm, addAdverseEvent, validateForm,

@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
-import type { MoveCheck, MoveRequest, RuleCheck, RuleId } from '@/api/contract'
+import type { CreateAppointmentRequest, MoveCheck, MoveRequest, RuleCheck, RuleId } from '@/api/contract'
 import { dispatchText, isApiPath, type ApiCall } from '@/mocks/routes'
 import type { Identity, MockApi } from '@/mocks/state'
 import type { HttpPlanner, ValidateViolation } from './planner'
@@ -150,6 +150,31 @@ export function createDemoServer({
     }
   }
 
+  /** La cita nova passa pel motor com un moviment. Retorna el motiu si no es pot crear, o null. */
+  const createProblem = async (identity: Identity, text: string): Promise<string | null> => {
+    if (!planner) return null
+    let payload: ReturnType<MockApi['buildCreateValidation']>
+    try {
+      const body = JSON.parse(text) as CreateAppointmentRequest
+      payload = mock.runAs(identity, () => mock.buildCreateValidation(body)).result
+    } catch {
+      // Falta alguna cosa o no hi cap: ja ho diu la ruta normal, amb el seu missatge.
+      return null
+    }
+    try {
+      const [baseline, proposed] = await Promise.all([
+        planner.validate(payload.current),
+        planner.validate(payload.proposed),
+      ])
+      const existing = new Set(baseline.violations.map(violationKey))
+      const added = proposed.violations.find((item) => !existing.has(violationKey(item)))
+      return added ? `${added.rule}: ${RULE_MESSAGES[added.rule] ?? 'Incompleix una regla del protocol.'}` : null
+    } catch (error: unknown) {
+      console.error('[motor] Error en validar la cita nova; es mantenen les comprovacions locals.', error)
+      return null
+    }
+  }
+
   const answerApi = async (request: IncomingMessage, response: ServerResponse, url: URL) => {
     const text = await readBody(request)
     if (text === null) {
@@ -181,6 +206,14 @@ export function createDemoServer({
             return
           }
         }
+      }
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/appointments/create') {
+      const message = await createProblem(requestIdentity, text)
+      if (message) {
+        sendJson(response, 422, { code: 'invalid', message })
+        return
       }
     }
 

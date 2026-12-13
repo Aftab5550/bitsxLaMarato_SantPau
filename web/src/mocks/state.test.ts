@@ -325,7 +325,7 @@ describe('estudis i participants', () => {
       status: 'active',
       period: { from: '2027-03-01', to: '2027-06-09' },
     })
-    expect(mock.studies().map((item) => item.status)).toEqual(['active', 'active'])
+    expect(mock.studies().map((item) => item.status)).toEqual(['active', 'active', 'active'])
     expect(() => mock.activateStudy(import_id, { start: '2027-03-01' })).toThrow('ja està actiu')
   })
 
@@ -359,4 +359,48 @@ describe('estudis i participants', () => {
     expect(mock.reviewParticipant('P005').reviewed).toEqual({ by: 'Coordinació', at: '2027-02-01T12:10' })
     expect(mock.audit({ participant_id: 'P005' })[0]!.action).toBe('participant_reviewed')
   })
+})
+
+describe('cites noves i anul·lades des de l’agenda', () => {
+  const live = (code: string) => mock.participant(code).appointments.filter((item) => item.status !== 'cancelled')
+  const bookAgain = (item: ReturnType<typeof live>[number], overrides = {}) =>
+    mock.create({
+      study_id: item.study_id, participant_id: item.participant_id, visit_id: item.visit_id, activity_id: item.activity_id,
+      start: item.start, resource_ids: item.resource_ids, modality: 'presencial', reason: 'Torna a poder venir', ...overrides,
+    })
+
+  it('anul·lar allibera el lloc, avisa el pacient i queda al registre; després es pot tornar a donar', () => {
+    const target = live('P005').find((item) => item.activity_id === 'A02')!
+    mock.cancel({ appointment_id: target.id, reason: 'Ha trucat: no pot venir' })
+    expect(live('P005').some((item) => item.id === target.id)).toBe(false)
+    expect(mock.audit()[0]).toMatchObject({ title: 'Cita de P005 anul·lada', reason: 'Ha trucat: no pot venir' })
+    const { result: notices } = mock.runAs({ userId: null, portalId: 'P005' }, () => mock.portal.notices())
+    expect(notices.length).toBeGreaterThan(0)
+
+    bookAgain(target)
+    expect(live('P005').find((item) => item.activity_id === 'A02' && item.visit_id === target.visit_id)).toMatchObject({
+      start: target.start, end: target.end,
+    })
+    expect(mock.audit()[0]).toMatchObject({ title: 'Cita nova per a P005' })
+  })
+
+  it('no deixa duplicar una prova, ni posar-la on no toca', () => {
+    const target = live('P005').find((item) => item.activity_id === 'A02')!
+    expect(() => bookAgain(target)).toThrow('ja té cita')
+    expect(() => bookAgain(target, { visit_id: 'B', activity_id: 'A06' })).toThrow('El protocol no preveu')
+    expect(() => bookAgain(target, { study_id: 'NEURO-RUTA-01' })).toThrow('no participa')
+    mock.cancel({ appointment_id: target.id, reason: REASON })
+    expect(() => bookAgain(target, { start: '2027-01-29T09:00' })).toThrow('ja ha passat')
+    const busy = live('P006')[0]!
+    expect(() => bookAgain(target, { start: busy.start, resource_ids: busy.resource_ids })).toThrow()
+  })
+})
+
+it('un professional només veu els pacients amb qui té cites', () => {
+  mock.login('neu01')
+  const own = mock.participants().map((item) => item.id)
+  expect(own).toContain('P001')
+  expect(own).not.toContain('P013')
+  expect(failure(() => mock.participant('P013')).status).toBe(403)
+  expect(mock.participant('P001').id).toBe('P001')
 })

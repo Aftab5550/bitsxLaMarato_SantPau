@@ -37,7 +37,7 @@ function open(path: string, userId = 'coordinacio') {
 
 it('ensenya els estudis i les proves del que es tria', async () => {
   open('/estudis')
-  expect(await screen.findByText('10, en selecció')).toBeDefined()
+  expect(await screen.findByText('10 pacients seleccionats')).toBeDefined()
   expect(screen.getByText('De febrer a setembre de 2027')).toBeDefined()
   const row = within(within(await screen.findByRole('table', { name: 'Proves de NEURO-RUTA 02' })).getByRole('row', { name: /^PET tau/ }))
   expect(row.getAllByText('Opcional')).toHaveLength(2)
@@ -48,7 +48,7 @@ it('ensenya els estudis i les proves del que es tria', async () => {
 })
 
 it('E11: es puja un estudi, es revisa i s’activa', async () => {
-  const { mock, router, upload } = open('/estudis/importar')
+  const { mock, router, upload } = open('/estudis/importar?fitxer')
   await screen.findByRole('button', { name: 'Triar el fitxer' })
   await upload('{ no')
   expect(await screen.findByText('estudi.json no és un JSON vàlid.')).toBeDefined()
@@ -79,7 +79,7 @@ it('E11: es puja un estudi, es revisa i s’activa', async () => {
 })
 
 it('un fitxer amb errors no es pot activar ni desar', async () => {
-  const { upload } = open('/estudis/importar')
+  const { upload } = open('/estudis/importar?fitxer')
   await screen.findByRole('button', { name: 'Triar el fitxer' })
   await upload(JSON.stringify({ ...studyFile, participants: 0 }))
   expect(await screen.findByText('1 error al fitxer')).toBeDefined()

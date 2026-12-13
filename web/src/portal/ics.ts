@@ -43,6 +43,18 @@ export function visitCalendar(visit: PortalVisit): string {
   return `${lines.map(fold).join('\r\n')}\r\n`
 }
 
+/** L'enllaç surt de l'app: només hi van el dia, l'hora i el lloc, mai les proves. */
+export function googleCalendarUrl(visit: PortalVisit): string {
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: text.calendar.neutral,
+    dates: `${stamp(visit.arrival)}/${stamp(visit.ends_at)}`,
+    ctz: 'Europe/Madrid',
+    location: text.visit.address,
+  })
+  return `https://calendar.google.com/calendar/render?${params}`
+}
+
 export function downloadCalendar(visit: PortalVisit) {
   const url = URL.createObjectURL(new Blob([visitCalendar(visit)], { type: 'text/calendar;charset=utf-8' }))
   const link = document.createElement('a')

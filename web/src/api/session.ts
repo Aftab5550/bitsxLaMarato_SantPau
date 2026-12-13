@@ -22,20 +22,27 @@ export function useLogin() {
   })
 }
 
-/** Només a la demo. */
-export function useResetDemo() {
+/** Només a la demo, des de l'entrada: afegeix el cas E05, que no té cap agenda vàlida. */
+export function useAddNoSolution() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: () => api.post('/api/demo/reset'),
+    mutationFn: async () => {
+      const session = await api.post('/api/auth/login', { body: { user_id: 'coordinacio' } })
+      await api.post('/api/demo/scenarios/:id', { params: { id: 'E05' } })
+      return session
+    },
     onSuccess: (session) => replaceSession(client, session),
   })
 }
 
-/** Només a la demo: E01 i E05. */
-export function useRunScenario() {
+/** Només a la demo. Es fa des de l'entrada, on encara pot no haver-hi sessió. */
+export function useResetDemo() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: 'E01' | 'E05') => api.post('/api/demo/scenarios/:id', { params: { id } }),
-    onSuccess: () => client.invalidateQueries(),
+    mutationFn: async () => {
+      await api.post('/api/auth/login', { body: { user_id: 'coordinacio' } })
+      return api.post('/api/demo/reset')
+    },
+    onSuccess: (session) => replaceSession(client, session),
   })
 }

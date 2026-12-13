@@ -35,7 +35,7 @@ async function open(path: string, userId: string) {
 }
 
 it('un canvi fet des d’un altre aparell apareix sense recarregar', async () => {
-  const { mock } = await open('/', 'coordinacio')
+  const { mock } = await open('/participants', 'coordinacio')
   const pending = await screen.findByRole('checkbox', { name: /P009/ })
   expect(pending.getAttribute('aria-checked')).toBe('false')
   mock.reviewParticipant('P009')
@@ -44,7 +44,7 @@ it('un canvi fet des d’un altre aparell apareix sense recarregar', async () =>
 })
 
 it('si no canvia res, no torna a demanar les dades', async () => {
-  const { mock, changes } = await open('/', 'coordinacio')
+  const { mock, changes } = await open('/participants', 'coordinacio')
   await screen.findByRole('checkbox', { name: /P009/ })
   const participants = vi.spyOn(mock, 'participants')
   await waitFor(() => expect(changes.mock.calls.length).toBeGreaterThanOrEqual(2))
@@ -52,7 +52,7 @@ it('si no canvia res, no torna a demanar les dades', async () => {
 })
 
 it('si es perd la connexió, la pantalla es manté i es posa al dia en tornar', async () => {
-  const { mock } = await open('/', 'coordinacio')
+  const { mock } = await open('/participants', 'coordinacio')
   await screen.findByRole('checkbox', { name: /P009/ })
   let failures = 0
   server.use(

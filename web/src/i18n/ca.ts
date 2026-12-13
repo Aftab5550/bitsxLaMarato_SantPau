@@ -15,7 +15,8 @@ export const ca = {
     control: 'Centre de control',
     agenda: 'Agenda',
     incidents: 'Imprevistos',
-    participants: 'Participants',
+    participants: 'Pacients',
+    doctors: 'Gestió de metges',
     capacity: 'Capacitat',
     my_day: 'El meu dia',
     studies: 'Estudis',
@@ -47,21 +48,23 @@ export const ca = {
     open: (n: number) => (n === 0 ? 'Avisos' : `Avisos, ${count(n, 'obert', 'oberts')}`),
     empty: 'No tens cap avís.',
     all: 'Veure tots els imprevistos',
-    messages: (participant: string, diary: number, questions: number) => {
+    messages: (participant: string, diary: number, questions: number, shared: number) => {
       const parts = [
         ...(diary > 0 ? [count(diary, 'anotació', 'anotacions')] : []),
         ...(questions > 0 ? [count(questions, 'consulta', 'consultes')] : []),
+        ...(shared > 0 ? [count(shared, 'document o dispositiu', 'documents o dispositius')] : []),
       ]
-      return `${participant}: ${parts.join(' i ')} ${diary + questions === 1 ? 'nova' : 'noves'}`
+      return `${participant}: ${formatList(parts)} ${diary + questions === 0 ? (shared === 1 ? 'nou' : 'nous') : diary + questions + shared === 1 ? 'nova' : 'noves'}`
     },
   },
 
   demo: {
-    title: 'Demo',
-    simulateE01: 'Simular E01, avaria de la RM',
-    simulateE05: 'Simular E05, cas sense solució',
-    reset: 'Restablir les dades',
-    switchRole: 'Canviar de rol',
+    noSolution: 'Afegir un cas sense solució',
+    more: 'Altres opcions',
+    noSolutionDone: 'Cas afegit: és a Imprevistos.',
+    reset: 'Restablir les dades de la demo',
+    resetSure: 'Segur? Es perd tot el que s’ha fet',
+    resetDone: 'Dades restablertes.',
     failed: 'No s’ha pogut fer l’acció de la demo.',
   },
 
@@ -71,7 +74,7 @@ export const ca = {
     failed: 'No s’ha pogut entrar.',
     users: {
       coordinacio: { name: 'Coordinació', detail: 'Ho veu tot, tria alternatives i importa estudis.' },
-      'resp-nps': { name: 'Responsable de Neuropsicologia', detail: 'Veu la seva secció i n’edita la disponibilitat.' },
+      'resp-nps': { name: 'Responsable Metge', detail: 'Veu la seva secció i n’edita la disponibilitat.' },
       neu01: { name: 'Neurologia 1', detail: 'Treballa amb el seu dia i valida les seves visites.' },
       direccio: { name: 'Direcció', detail: 'Consulta tota la informació, sense canviar res.' },
     },
@@ -119,7 +122,7 @@ export const ca = {
     nextAppointment: (text: string) => `La propera cita és ${text}.`,
     noIncidents: 'No hi ha cap imprevist obert',
     incidents: 'Imprevistos oberts',
-    participants: 'Participants',
+    participants: 'Progrés dels pacients',
     participantsSummary: (screening: number, reviewed: number) =>
       `${screening} en selecció, ${count(reviewed, 'revisat', 'revisats')} avui`,
     noParticipants: 'Aquest estudi encara no té participants',
@@ -136,12 +139,12 @@ export const ca = {
 
   participants: {
     columns: {
-      code: 'Codi', progress: 'Recorregut', study: 'Estudi', next: 'Propera cita', situation: 'Situació', reviewed: 'Revisat',
+      code: 'Pacient', progress: 'Recorregut / fases', study: 'Estudi', next: 'Propera cita', situation: 'Situació', reviewed: 'Revisat',
     },
     progress: (closed: number, total: number, current: string) =>
       `${closed} de ${total} visites tancades, ara a ${current}`,
     noNext: 'Sense cites',
-    situation: { ok: 'Programada', affected: 'Cita afectada', change_requested: 'Demana anul·lar' },
+    situation: { ok: 'Programada', affected: 'Cita afectada', change_requested: 'Demana un canvi' },
     markReviewed: (id: string) => `Marcar ${id} com a revisat`,
     reviewedBy: (id: string, by: string, when: string) => `${id}, revisat per ${by}, ${when}`,
   },
@@ -156,7 +159,10 @@ export const ca = {
     view: 'Vista',
     views: { day: 'Dia', week: 'Setmana' },
     groupBy: 'Agrupar',
-    groups: { resource: 'Per recurs', staff: 'Per professional', participant: 'Per participant', study: 'Per estudi' },
+    patient: 'Pacient',
+    allPatients: 'Tots els pacients',
+    dragHint: 'Arrossegueu una cita a un altre dia, hora o recurs per moure-la. Es comprova el forat i les regles abans de confirmar.',
+    groups: { resource: 'Per recurs', staff: 'Per professional', participant: 'Per pacient', study: 'Per estudi' },
     previousWeek: 'Setmana anterior',
     nextWeek: 'Setmana següent',
     days: 'Dies de la setmana',
@@ -165,6 +171,7 @@ export const ca = {
     noService: 'Sense servei',
     noServiceToday: 'Sense servei aquest dia',
     notPublished: 'Encara no hi ha calendari publicat per a aquesta setmana. No s’hi poden programar cites.',
+    focusHint: (who: string) => `Destacades les visites i els espais reservats de ${who}. La resta es veu de fons.`,
     empty: 'No hi ha cites en aquestes dates',
     unavailable: 'No disponible',
     free: 'Lliure',
@@ -184,7 +191,7 @@ export const ca = {
       `${resource} no està disponible de ${range} (${lowerFirst(reason)}).`,
     tone: {
       scheduled: 'Programada', confirmed: 'Confirmada', conflict: 'En conflicte', proposed: 'Proposada',
-      done: 'Feta', request: 'Demana anul·lar', in_progress: 'En curs', cancelled: 'Cancel·lada',
+      done: 'Feta', request: 'Demana un canvi', in_progress: 'En curs', cancelled: 'Cancel·lada',
     },
     describe: (who: string, what: string, when: string, state: string) => `${who}, ${what}, ${when}, ${state}`,
     panel: {
@@ -228,6 +235,18 @@ export const ca = {
     example: 'Dades d’exemple: l’API simulada només comprova R07, no la resta de regles.',
     affected: (people: string[]) => `Afecta ${formatList(people)}.`,
     reason: 'Motiu del canvi, obligatori',
+    whyTitle: 'Per què es canvia la visita?',
+    whyHint: 'Tria un motiu o escriu-lo. Queda registrat i s’avisa el pacient.',
+    quickReasons: [
+      'Petició del pacient',
+      'El pacient no pot venir',
+      'Professional no disponible',
+      'Equip avariat',
+      'Equip o espai no disponible',
+      'Reorganització de l’agenda',
+      'Resultat pendent d’una prova prèvia',
+    ],
+    blockedHint: 'Tria un altre dia, hora o recurs. La visita es queda on és fins que el canvi sigui possible.',
     reasonMissing: 'Escriu el motiu per poder moure la cita.',
     submit: (n: number) => `Moure i avisar ${count(n, 'participant', 'participants')}`,
     cancel: 'Deixar-la on és',
@@ -273,6 +292,8 @@ export const ca = {
       confirmedMoved: 'Cites confirmades mogudes',
       extraDays: 'Dies presencials de més',
       others: 'Altres participants afectats',
+      buildings: 'Canvis d’edifici de més',
+      peakUse: 'Recurs més ple',
     },
     none: 'Cap',
     minutes: (n: number) => `${n} min`,
@@ -289,12 +310,16 @@ export const ca = {
       extraDays: (n: number) => (n === 0 ? 'cap dia presencial més' : `${count(n, 'dia presencial', 'dies presencials')} més`),
       others: (people: string[]) =>
         people.length === 0 ? 'cap altre participant afectat' : `també afecta ${formatList(people)}`,
+      buildings: (n: number) => (n === 0 ? 'cap canvi d’edifici més' : `${count(n, 'canvi', 'canvis')} d’edifici més`),
+      peakUse: (value: string) => `el recurs més ple és ${value}`,
     },
     changesWith: (name: string) => `Què canvia amb «${name}»`,
     columns: { participant: 'Participant', activity: 'Prova', before: 'Abans', after: 'Després', effect: 'Efecte' },
     checksOk: (first: string, last: string) => `${first} a ${last} comprovades, cap incompliment`,
     checksFailed: (rules: string) => `No compleix ${rules}`,
     checksPending: 'Encara no s’ha validat',
+    calculatedBy: (ms: number) =>
+      `Alternatives calculades pel motor sobre l’agenda actual en ${(ms / 1000).toLocaleString('ca', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s. Cada una ha passat les 12 regles.`,
     exampleChecks: 'Dades d’exemple: aquestes comprovacions no venen del validador real.',
     reason: 'Motiu del canvi, obligatori',
     reasonMissing: 'Escriu el motiu per poder aprovar o rebutjar.',
@@ -380,9 +405,14 @@ export const ca = {
     title: 'Registre',
     export: 'Exportar en CSV',
     tabs: { changes: 'Canvis', accesses: 'Accessos', load: 'Càrrega de recursos' },
-    pendingTab: 'Encara sense dades',
-    accessesDetail: 'Aquí hi haurà qui ha entrat, quan i amb quin rol.',
-    loadDetail: 'Aquí hi haurà les hores ocupades de cada recurs.',
+    load: {
+      title: 'Càrrega de recursos',
+      period: (range: string) => `Les quatre setmanes vinents, ${range}. Inclou els 10 minuts de marge després de cada cita. El temps lliure pot ser massa curt per a una prova sencera: els forats que queden són a Capacitat.`,
+      resource: 'Professional o equip',
+      use: 'Ocupació',
+      hours: 'Hores ocupades',
+      of: (used: number, total: number) => `${used} de ${total} h`,
+    },
     filters: {
       date: 'Període', today: 'Avui', week: 'Aquesta setmana', all: 'Tot el registre',
       participant: 'Participant', allParticipants: 'Tots els participants',
@@ -460,12 +490,14 @@ export const ca = {
 
   studies: {
     title: 'Estudis',
-    import: 'Importar estudi',
+    import: 'Petició d’inclusió d’estudi',
     empty: 'Encara no hi ha cap estudi',
-    columns: { name: 'Estudi', version: 'Versió', participants: 'Participants', period: 'Període de proves', status: 'Estat' },
+    columns: { name: 'Estudi', version: 'Versió', participants: 'Pacients', period: 'Període de proves', status: 'Estat' },
     example: (name: string) => `${name}, estudi d’exemple`,
-    participants: (n: number, phase: string | undefined) => (phase ? `${n}, ${phase}` : String(n)),
+    participants: (n: number, phase: string | undefined) => (phase ? `${n} pacients, ${phase}` : `${n} pacients`),
     planned: (n: number) => count(n, 'previst', 'previstos'),
+    selected: (n: number) => `${n} ${n === 1 ? 'pacient seleccionat' : 'pacients seleccionats'}`,
+    selectedDetail: 'Detall de l’estudi seleccionat',
     phase: { screening: 'en selecció', treatment: 'en tractament', completed: 'completats', withdrawn: 'retirats' },
     noPeriod: 'Sense data d’inici',
     status: { active: 'Actiu', to_review: 'Per revisar', draft: 'Esborrany', archived: 'Arxivat' },
@@ -545,7 +577,7 @@ export const ca = {
     filters: { phase: 'Fase', situation: 'Situació', allPhases: 'Totes les fases', allSituations: 'Totes les situacions' },
     phase: { screening: 'Selecció', treatment: 'Tractament', completed: 'Completat', withdrawn: 'Retirat' },
     summary: (shown: number, total: number) =>
-      shown === total ? count(total, 'participant', 'participants') : `${shown} de ${count(total, 'participant', 'participants')}`,
+      shown === total ? count(total, 'pacient', 'pacients') : `${shown} de ${count(total, 'pacient', 'pacients')}`,
     empty: 'Cap participant amb aquests filtres',
     clear: 'Treure els filtres',
   },
@@ -554,6 +586,24 @@ export const ca = {
   messages: {
     diary: 'Diari',
     question: 'Consulta',
+    document: 'Document',
+    device: 'Dispositiu',
+    questionTopic: { visit: 'Visita o prova', medication: 'Medicació', study: 'Estudi', illness: 'Malaltia', other: 'Altres' },
+    documentType: {
+      report: 'Informe mèdic', prescription: 'Recepta electrònica', blood_test: 'Analítica', imaging: 'Prova d’imatge',
+      medication_list: 'Llista de medicació', specialist: 'Informe d’un altre especialista', other: 'Un altre document',
+    },
+    deviceType: {
+      watch: 'Rellotge intel·ligent', band: 'Polsera d’activitat', tablet: 'Tauleta o app', blood_pressure: 'Tensiòmetre',
+      pill_box: 'Pastiller', other: 'Un altre aparell',
+    },
+    deviceOrigin: { own: 'Comprat pel participant', team: 'Recomanat per l’equip' },
+    since: (day: string) => `des del ${day}`,
+    fileExample: 'A la demo només arriba el nom del fitxer.',
+    salut: 'També a La Meva Salut (simulació)',
+    confirmDocument: 'Confirmar el document',
+    acceptDevice: 'Acceptar el dispositiu',
+    accepted: (who: string, when: string) => `Acceptat per ${who}, ${when}`,
     topic: {
       sleep: 'Son', memory: 'Memòria', mood: 'Estat d’ànim', fall: 'Caiguda', headache: 'Mal de cap', dizziness: 'Mareig',
       new_medication: 'Medicació nova', emergency: 'Urgències', other: 'Altres',
@@ -570,12 +620,12 @@ export const ca = {
     send: 'Enviar la resposta',
     cancel: 'Cancel·lar',
     empty: (participant: string) => `${participant} encara no ha anotat ni preguntat res`,
-    emptyDetail: 'Aquí surten el diari i les consultes que envia des del mòbil.',
+    emptyDetail: 'Aquí surten el diari, les consultes, els documents i els dispositius que envia des del mòbil.',
   },
 
   participant: {
     conflicts: (n: number) => `${count(n, 'cita', 'cites')} en conflicte`,
-    requests: (n: number) => `Demana anul·lar ${count(n, 'cita', 'cites')}`,
+    requests: (n: number) => `Petició pendent: ${count(n, 'cita', 'cites')}`,
     facts: {
       study: 'Estudi', phase: 'Fase', d0: 'D0 previst', tau: 'PET tau', max: 'Màxim diari', companion: 'Acompanyant',
     },
@@ -589,9 +639,9 @@ export const ca = {
     noTimeline: 'Encara no hi ha línia temporal',
     noTimelineDetail: 'Les finestres de les visites es calculen a partir del D0, i encara no està confirmat.',
     window: (visit: string, range: string) => `${visit}, ${range}`,
-    legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana anul·lar', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
+    legend: { done: 'Feta', scheduled: 'Programada', request: 'Demana un canvi', conflict: 'En conflicte', window: 'Finestra de la visita', today: 'Avui' },
     tabs: {
-      visits: 'Visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', messages: 'Diari i consultes', records: 'Registre clínic', history: 'Historial',
+      visits: 'Historial de visites', results: 'Resultats i tasques', notices: 'Avisos i peticions', messages: 'Diari, consultes i material', records: 'Registre clínic', history: 'Historial de canvis',
     },
     visitLabel: 'Visita',
     visitSummary: (done: number, total: number, window: string | null) =>
