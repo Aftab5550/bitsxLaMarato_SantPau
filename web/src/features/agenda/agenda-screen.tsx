@@ -28,6 +28,7 @@ import {
   appointmentTone, buildRows, conflictGroups, GROUPS, visibleAppointments, type AgendaNames, type ConflictGroup,
   type Grouping,
 } from './rows'
+import { ResourceAvailability } from './resource-availability'
 import { WeekGrid } from './week-grid'
 
 const text = ca.agenda
@@ -51,7 +52,9 @@ export function AgendaScreen() {
 
   const asked = params.get('dia')
   const day = isDay(asked) ? asked : dayOf(now)
-  const week = params.get('vista') === 'setmana'
+  // Dues fulles: l'agenda dels pacients i la disponibilitat d'equips i sales.
+  const sheet = params.get('full') === 'equips' ? 'equips' : 'pacients'
+  const week = sheet === 'pacients' && params.get('vista') === 'setmana'
   const grouping = GROUPS.find((item) => item === params.get('per')) ?? 'resource'
   // Pacient triat: "tots" mostra l'agenda completa; un pacient destaca les seves cites i apaga les altres.
   const focus = params.get('pacient') ?? undefined
@@ -223,7 +226,7 @@ export function AgendaScreen() {
               ]}
               onChange={(value) =>
                 value === 'week'
-                  ? set({ vista: 'setmana' })
+                  ? set({ vista: 'setmana', full: undefined })
                   : set({ vista: undefined, dia: selected ? dayOf(selected.start) : day })
               }
             />
@@ -248,6 +251,24 @@ export function AgendaScreen() {
         {text.title(week ? formatDayRange(days[0]!, days.at(-1)!) : formatDayLong(day))}
       </ScreenTitle>
 
+      <div role="tablist" aria-label="Fulles de l’agenda" className="mb-4 flex shrink-0 gap-1 border-b border-line">
+        {([['pacients', 'Pacients'], ['equips', 'Equips i sales']] as const).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={sheet === value}
+            onClick={() => set({ full: value === 'equips' ? 'equips' : undefined, cita: undefined })}
+            className={cn(
+              '-mb-px border-b-2 px-4 py-2 text-item font-semibold',
+              sheet === value ? 'border-brand-action text-brand-strong' : 'border-transparent text-ink-soft hover:text-ink',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       {!week && (
         <nav aria-label={text.days} className="mb-4.5 flex shrink-0 gap-1.5 short:mb-3">
           {days.map((date) => (
@@ -270,7 +291,7 @@ export function AgendaScreen() {
         </nav>
       )}
       <QueryView query={agenda} loading={<LoadingState rows={8} />}>
-        {content}
+        {(data) => (sheet === 'equips' ? <ResourceAvailability data={data} day={day} collapsible={false} /> : content(data))}
       </QueryView>
     </Screen>
   )
