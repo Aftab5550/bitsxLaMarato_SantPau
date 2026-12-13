@@ -122,7 +122,7 @@ it('un imprevist que no existeix mostra l’error', async () => {
   expect(await screen.findByRole('alert')).toBeDefined()
 })
 
-it('el registre filtra, conserva el focus i explica les pestanyes pendents', async () => {
+it('el registre filtra, conserva el focus i ensenya accessos i càrrega', async () => {
   const { router } = open('/registre')
   const row = await button('RM 1 bloquejada dimarts 2, de 9.00 a 13.00')
   row.focus()
@@ -137,7 +137,11 @@ it('el registre filtra, conserva el focus i explica les pestanyes pendents', asy
   expect(screen.queryByText('Consentiment validat')).toBeNull()
 
   await userEvent.click(screen.getByRole('tab', { name: 'Accessos' }))
-  expect(await screen.findByText('Encara sense dades')).toBeDefined()
+  expect(within(await screen.findByRole('table', { name: 'Accessos' })).getAllByText('Marta Ferrer').length).toBeGreaterThan(0)
+
+  await userEvent.click(screen.getByRole('tab', { name: 'Càrrega de recursos' }))
+  const load = await screen.findByRole('table', { name: 'Càrrega de recursos' })
+  expect(within(load).getByRole('row', { name: /^PET 1.* \d+ de \d+ h$/ })).toBeDefined()
 })
 
 it('coordinació confirma l’anul·lació de P002 amb un motiu', async () => {

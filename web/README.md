@@ -28,7 +28,11 @@ Al acabar escribe las direcciones para el ordenador y para el móvil. Para usar 
 - **`npm run demo`:** un solo servidor para todos los aparatos. Lo que cambia en uno sale en los demás en unos 2 segundos. Es el de la presentación.
 - **`npm run dev`:** para programar. Cada pestaña tiene sus propios datos: no sirve para probar el móvil con el ordenador.
 
-Para entrar no hay que escribir nada: las dos pantallas de entrada tienen botones de demostración. En el portal están P001, su hija y P002. Con el código se puede entrar como cualquiera de los 10 participantes.
+Para entrar:
+
+- **Web profesional** (`/entrar`): se elige Direcció, Responsable Metge, Coordinació o Neurologia 1. La identificación es simulada: vale cualquier correo, una contraseña de 8 caracteres o más y 6 cifras como código.
+- **Portal** (`/pacient`): hay botones de demostración para P001, su hija y P002. Con el código se puede entrar como cualquiera de los 10 participantes del estudio.
+- **Preparar la demo:** en `/entrar`, bajo los logotipos, «Restablir les dades de la demo» y «Afegir un cas sense solució» (E05).
 
 En el ordenador, abre `http://127.0.0.1:5200/`. Evita `localhost`: si hay otro programa escuchando en ese puerto, puede responder él.
 
@@ -43,14 +47,15 @@ El móvil y el ordenador tienen que verse. La wifi de un evento o `eduroam` a me
 
 ## Ensayo
 
-Antes de empezar: menú del usuario, «Restablir les dades». El móvil sigue con la sesión abierta.
+El guion de la presentación, con capturas y tiempos, está en [Documentacio/Guion-demo.pdf](../Documentacio/Guion-demo.pdf). Antes de empezar, restablece los datos en `/entrar`. El móvil sigue con la sesión abierta.
 
-1. **E10.** En el portal, P001: Visites, 11 de març, «Confirmo que vindré». Después «No puc venir», «Canviar el dia», un motivo, dilluns y dimarts, y enviar.
-2. En el ordenador sale la petición en Centre de control. Se comparan las dos alternativas, se escribe un motivo y se aprueba el lunes 15.
-3. El móvil dice «Nova data». P001 confirma y todo queda en Registre.
-4. **E01.** Imprevistos, la avería de la RM. Como la agenda ha cambiado, pedirá «Tornar a calcular». Al aprobar, el portal de P001, P003 y P004 avisa de la nueva hora.
-5. **Consulta.** En Xat, «Preguntes freqüents», «Puc prendre la pastilla abans?». No contesta: se envía al equipo. En el ordenador, la campana lleva a la ficha. La respuesta llega al móvil.
-6. **Familiar.** P001, en su menú, Família: activa «Confirmar les cites i demanar canvis». En la sesión de la hija aparece el botón.
+1. **E10.** En el portal, P001: Visites, 11 de març, «No puc venir», «Canviar el dia», un motivo, dilluns y dimarts, y enviar.
+2. En el ordenador, los avisos de la cabecera suben solos y la petición sale en Imprevistos. El motor ya ha calculado las alternativas.
+3. **E01.** Imprevistos, la avería de la RM: se comparan las tres alternativas, se escribe un motivo y se aprueba. El portal de P001, P003 y P004 avisa de la nueva hora.
+4. P001 pulsa «Confirmo que vindré» y su cita se pone en verde en la agenda del equipo.
+5. Si se aprueba otra cosa antes, E01 pedirá «Tornar a calcular»: las alternativas son para la agenda que había. Tarda alrededor de un segundo.
+6. **Consulta.** En Xat, «Preguntes freqüents», «Puc prendre la pastilla abans?». No contesta: se envía al equipo. En el ordenador, la campana lleva a la ficha. La respuesta llega al móvil.
+7. **Familiar.** P001, en su menú, Família: activa «Confirmar les cites i demanar canvis». En la sesión de la hija aparece el botón.
 
 ## Comprobar
 

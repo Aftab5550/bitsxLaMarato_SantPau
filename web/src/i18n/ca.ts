@@ -405,9 +405,14 @@ export const ca = {
     title: 'Registre',
     export: 'Exportar en CSV',
     tabs: { changes: 'Canvis', accesses: 'Accessos', load: 'Càrrega de recursos' },
-    pendingTab: 'Encara sense dades',
-    accessesDetail: 'Aquí hi haurà qui ha entrat, quan i amb quin rol.',
-    loadDetail: 'Aquí hi haurà les hores ocupades de cada recurs.',
+    load: {
+      title: 'Càrrega de recursos',
+      period: (range: string) => `Les quatre setmanes vinents, ${range}. Inclou els 10 minuts de marge després de cada cita. El temps lliure pot ser massa curt per a una prova sencera: els forats que queden són a Capacitat.`,
+      resource: 'Professional o equip',
+      use: 'Ocupació',
+      hours: 'Hores ocupades',
+      of: (used: number, total: number) => `${used} de ${total} h`,
+    },
     filters: {
       date: 'Període', today: 'Avui', week: 'Aquesta setmana', all: 'Tot el registre',
       participant: 'Participant', allParticipants: 'Tots els participants',

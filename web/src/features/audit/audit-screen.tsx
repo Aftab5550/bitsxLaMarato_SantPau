@@ -14,9 +14,11 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ca } from '@/i18n/ca'
 import { dayOf, formatDayTime, formatTime, startOfWeek } from '@/lib/dates'
+import { AccessTable } from './access-table'
 import { affectsText } from './affects'
 import { AuditDetail } from './audit-detail'
 import { auditToCsv, downloadCsv } from './csv'
+import { LoadTab } from './load-tab'
 
 const text = ca.audit
 const ALL = 'all'
@@ -193,11 +195,11 @@ export function AuditScreen() {
           </QueryView>
           <p className="mt-5 text-small text-ink-soft">{text.footer}</p>
         </TabsContent>
-        <TabsContent value="accesses">
-          <EmptyState title={text.pendingTab} detail={text.accessesDetail} />
+        <TabsContent value="accesses" className="pt-5">
+          <AccessTable />
         </TabsContent>
-        <TabsContent value="load">
-          <EmptyState title={text.pendingTab} detail={text.loadDetail} />
+        <TabsContent value="load" className="pt-5">
+          <LoadTab />
         </TabsContent>
       </Tabs>
     </Screen>

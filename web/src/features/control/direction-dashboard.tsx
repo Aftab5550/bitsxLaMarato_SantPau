@@ -2,7 +2,7 @@ import { ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
 import { formatMinutes, accessLog, minutesOf, useNowMs } from '@/lib/access-log'
-import { formatDayTime } from '@/lib/dates'
+import { AccessTable } from '@/features/audit/access-table'
 import { useStore } from '@/lib/demo-store'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
@@ -198,32 +198,7 @@ function TraceDialog({ onClose }: { onClose: () => void }) {
           Qui ha entrat a l’aplicació, a quina hora i quant de temps hi ha estat. {entries.length} accessos, {formatMinutes(total)} en total.
         </DialogDescription>
         <div className="mt-4 max-h-[60vh] overflow-y-auto">
-          <table className="w-full text-left text-small">
-            <thead className="sticky top-0 bg-surface text-ink-soft">
-              <tr className="border-b border-line">
-                <th className="py-2 pr-3 font-normal">Persona</th>
-                <th className="py-2 pr-3 font-normal">Correu</th>
-                <th className="py-2 pr-3 font-normal">Entrada</th>
-                <th className="py-2 pr-3 font-normal">Temps dins</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry) => (
-                <tr key={entry.id} className="border-b border-line last:border-b-0">
-                  <td className="py-2 pr-3"><span className="font-semibold">{entry.name}</span><span className="block text-ink-soft">{entry.role}</span></td>
-                  <td className="py-2 pr-3 text-ink-soft">{entry.email}</td>
-                  <td className="py-2 pr-3">{formatDayTime(entry.at)}</td>
-                  <td className="py-2 pr-3">
-                    {entry.minutes === null ? (
-                      <span className="font-semibold text-brand-action">En curs · {formatMinutes(minutesOf(entry, nowMs))}</span>
-                    ) : (
-                      formatMinutes(entry.minutes)
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <AccessTable />
         </div>
         <DialogFooter>
           <Button variant="secondary" onClick={onClose}>
