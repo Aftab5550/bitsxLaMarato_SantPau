@@ -1,41 +1,41 @@
-import { CircleQuestionMark, Stethoscope } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router'
+import { Navigate } from 'react-router'
 import type { Question, QuestionTopic } from '@/api/portal-contract'
-import { Textarea } from '@/components/ui/input'
+import { Select, Textarea } from '@/components/ui/input'
 import { formatDayLong } from '@/lib/dates'
 import { upperFirst } from '@/lib/text'
 import { useAsk, usePortalSession, useQuestions } from './api'
-import { Choices } from './choices'
-import { BigButton, PortalQuery, PortalScreen, ReviewState, SendError, Sent, UrgentNote, ViewSwitch } from './components'
+import { BigButton, PortalQuery, ReviewState, SendError, Sent, UrgentNote } from './components'
+import { DiarySection } from './diary-screen'
 import { Dictate } from './dictate'
 import { Problem } from './form'
 import { Faq } from './help-screen'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 const TOPICS = Object.keys(text.chat.topics) as QuestionTopic[]
 const TEXT_MAX = 1000
 
-/** Només és del participant: un familiar té Ajuda. La vista és a l'adreça, i el botó enrere hi torna. */
+/**
+ * Diari i xat: el diari, el xat amb l'equip i les preguntes freqüents, en una sola pantalla.
+ * Només és del participant: un familiar té Ajuda.
+ */
 export function ChatScreen() {
   const isParticipant = usePortalSession().kind === 'participant'
-  const [params, setParams] = useSearchParams()
-  const view = params.get('vista') === 'preguntes' ? 'faq' : 'team'
   if (!isParticipant) return <Navigate to="/pacient/ajuda" replace />
   return (
-    <PortalScreen title={text.chat.title}>
+    <HubScreen title={text.chat.both} crumb={text.chat.crumb}>
       <UrgentNote />
-      <ViewSwitch
-        label={text.chat.view}
-        value={view}
-        onChange={(next) => setParams(next === 'faq' ? { vista: 'preguntes' } : {})}
-        options={[
-          { id: 'team', label: text.chat.team, icon: Stethoscope },
-          { id: 'faq', label: text.chat.faq, icon: CircleQuestionMark },
-        ]}
-      />
-      <div className="mt-6">{view === 'faq' ? <Faq /> : <Team />}</div>
-    </PortalScreen>
+      <DiarySection />
+      <section aria-labelledby="xat" className="mt-12">
+        <h2 id="xat" className="mb-4 text-portal-date font-semibold">{text.chat.teamTitle}</h2>
+        <Team />
+      </section>
+      <section aria-labelledby="preguntes" className="mt-12">
+        <h2 id="preguntes" className="mb-4 text-portal-date font-semibold">{text.chat.faqTitle}</h2>
+        <Faq />
+      </section>
+    </HubScreen>
   )
 }
 
@@ -75,7 +75,7 @@ function Team() {
 function Compose({ onSent }: { onSent: () => void }) {
   const ask = useAsk()
   const sending = useRef(false)
-  const [topic, setTopic] = useState<QuestionTopic>()
+  const [topic, setTopic] = useState<QuestionTopic>('visit')
   const [written, setWritten] = useState('')
   const [missing, setMissing] = useState(false)
   return (
@@ -93,10 +93,18 @@ function Compose({ onSent }: { onSent: () => void }) {
       }}
     >
       <p>{text.chat.intro}</p>
-      <div>
-        <p aria-hidden className="mb-3 text-portal-lead font-semibold">{text.chat.topic}</p>
-        <Choices name="topic" label={text.chat.topic} options={TOPICS} labels={text.chat.topics} value={topic} onChange={setTopic} />
-      </div>
+      <label className="block">
+        <span className="text-portal-lead font-semibold">{text.chat.topic}</span>
+        <Select
+          className="mt-2 h-auto min-h-14 w-full px-4 text-portal font-semibold"
+          value={topic}
+          onChange={(event) => setTopic(event.target.value as QuestionTopic)}
+        >
+          {TOPICS.map((option) => (
+            <option key={option} value={option}>{text.chat.topics[option]}</option>
+          ))}
+        </Select>
+      </label>
       <label className="block">
         <span className="text-portal-lead font-semibold">{text.chat.message}</span>
         <Textarea

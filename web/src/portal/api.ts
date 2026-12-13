@@ -52,10 +52,19 @@ export function usePortalLogout() {
   })
 }
 
+/** Només a la demo: «Reiniciar demo». La sessió es manté; la resta de dades es tornen a demanar. */
+export function usePortalDemoReset() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post('/api/portal/demo/reset'),
+    onSuccess: () => client.resetQueries({ queryKey: [PORTAL] }),
+  })
+}
+
 // ---------- Visites ----------
 
-export const useVisits = () =>
-  useQuery({ queryKey: [PORTAL, 'visits'], queryFn: ({ signal }) => api.get('/api/portal/visits', { signal }) })
+export const useVisits = ({ enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ queryKey: [PORTAL, 'visits'], queryFn: ({ signal }) => api.get('/api/portal/visits', { signal }), enabled })
 
 export const useVisit = (date: ISODate) =>
   useQuery({

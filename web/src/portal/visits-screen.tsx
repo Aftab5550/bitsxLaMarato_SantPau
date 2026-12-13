@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PortalVisitSummary } from '@/api/portal-contract'
 import { dayOf, formatDayLong, formatTime } from '@/lib/dates'
+import { cn } from '@/lib/utils'
 import { usePortalSession, useVisits } from './api'
-import { PortalQuery, PortalScreen, ViewSwitch, VisitState } from './components'
+import { PortalQuery, ViewSwitch, VisitState } from './components'
 import { MonthCalendar } from './month-calendar'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 export function VisitsScreen() {
@@ -13,7 +15,7 @@ export function VisitsScreen() {
   const { kind, now } = usePortalSession()
   const [view, setView] = useState<'list' | 'calendar'>('list')
   return (
-    <PortalScreen title={text.visits.title}>
+    <HubScreen title={text.visits.title} crumb={text.visits.crumb}>
       <PortalQuery query={visits}>
         {(agenda) => {
           if (agenda.visits.length === 0) {
@@ -55,7 +57,7 @@ export function VisitsScreen() {
           )
         }}
       </PortalQuery>
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
@@ -63,7 +65,15 @@ function VisitList({ title, visits }: { title: string; visits: readonly PortalVi
   return (
     <section className="mt-6">
       <h2 className="font-semibold text-brand-strong">{title}</h2>
-      <ul className="mt-1 divide-y divide-line border-y border-line">
+      <VisitRows visits={visits} className="mt-1 border-y border-line" />
+    </section>
+  )
+}
+
+/** Una fila per visita, amb la data, l'hora d'arribada i l'estat. També surt a Inici. */
+export function VisitRows({ visits, className }: { visits: readonly PortalVisitSummary[]; className?: string }) {
+  return (
+      <ul className={cn('divide-y divide-line', className)}>
         {visits.map((visit) => (
           <li key={visit.date}>
             <Link
@@ -84,6 +94,5 @@ function VisitList({ title, visits }: { title: string; visits: readonly PortalVi
           </li>
         ))}
       </ul>
-    </section>
   )
 }

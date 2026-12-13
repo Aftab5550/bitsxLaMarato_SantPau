@@ -4,10 +4,11 @@ import type { Medication, Trial } from '@/api/portal-contract'
 import { Select } from '@/components/ui/input'
 import { normalize, upperFirst } from '@/lib/text'
 import { useMedication, usePortalSession, useTrials } from './api'
-import { BigButton, Disclosure, PortalQuery, PortalScreen, Section } from './components'
+import { BigButton, Disclosure, PortalQuery, Section } from './components'
 import { Dictate } from './dictate'
 import { TextField } from './form'
-import { MedicationList } from './material-screen'
+import { ActiveMedication, MedicationList } from './material-screen'
+import { HubScreen } from './hub'
 import { dateWithYear, text } from './text'
 
 /** Només és del participant: un familiar que obri l'adreça torna a Inici. */
@@ -15,9 +16,9 @@ export function StudyScreen() {
   const isParticipant = usePortalSession().kind === 'participant'
   if (!isParticipant) return <Navigate to="/pacient" replace />
   return (
-    <PortalScreen title={text.study.title} back={{ to: '/pacient', label: text.status.goHome }}>
+    <HubScreen title={text.study.hubTitle} crumb={text.study.crumb}>
       <Study />
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
@@ -29,7 +30,30 @@ function Study() {
       {([current, ...previous]) =>
         current && (
           <>
-            <section aria-labelledby="estudi">
+            <ActiveMedication />
+            <section aria-labelledby="assajos" className="mt-10">
+              <h2 id="assajos" className="text-portal-lead font-semibold">{text.study.mine}</h2>
+              <ul aria-labelledby="assajos" className="mt-2 divide-y divide-line border-y border-line">
+                {[current, ...previous].map((trial) => (
+                  <li key={trial.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+                    <span className="flex-1">
+                      <span className="block font-semibold">{trial.name}</span>
+                      <span className="block text-ink-soft">{text.study.from(trial.from, trial.to)}</span>
+                    </span>
+                    <span
+                      className={
+                        trial === current
+                          ? 'rounded-full bg-brand-action px-3 py-0.5 font-semibold text-white'
+                          : 'rounded-full bg-page px-3 py-0.5 font-semibold text-ink-soft'
+                      }
+                    >
+                      {trial === current ? text.study.now : text.study.finished}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="estudi" className="mt-10">
               <div className="rounded-panel bg-brand-soft px-5 py-4">
                 <p className="font-semibold text-brand-strong">{text.study.now}</p>
                 <h2 id="estudi" className="text-portal-date font-semibold">{current.name}</h2>
@@ -115,8 +139,9 @@ function Search({ trials, medication }: { trials: readonly Trial[]; medication: 
       <h2 id="buscar" className="text-portal-lead font-semibold">{text.study.search}</h2>
       <TextField label={text.study.query} help={text.study.queryExample} type="search" maxLength={100} value={query} onChange={setQuery} />
       <Dictate value={query} max={100} onChange={setQuery} />
-      <div className="border-y border-line">
-        <Disclosure title={text.study.filters}>
+      <div>
+        {/* Els filtres, a la vista, com a l'original. */}
+        <div>
           <div className="flex flex-col gap-4">
             <Filter label={text.study.trial} value={filters.trial} onChange={(trial) => set({ trial })}
               options={trials.map(({ id, name }) => ({ value: id, label: name }))} />
@@ -127,7 +152,7 @@ function Search({ trials, medication }: { trials: readonly Trial[]; medication: 
             <Filter label={text.study.test} value={filters.test} onChange={(test) => set({ test })}
               options={unique(all.map((test) => test.name))} />
           </div>
-        </Disclosure>
+        </div>
       </div>
       {(filtered || words.length > 0) && (
         <>

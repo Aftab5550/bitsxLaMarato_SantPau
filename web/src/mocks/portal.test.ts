@@ -757,7 +757,7 @@ describe('família', () => {
 
   it('P001 veu la seva filla, amb el codi i el que pot fer', () => {
     expect(family(both('P001')).relatives).toEqual([{
-      id: 'FAM01', label: 'Filla de P001', relation: 'daughter', code: 'FAM01', name: 'Sandra', phone: '600 000 000', emergency: true,
+      id: 'FAM01', label: 'Filla de P001', relation: 'daughter', code: 'FAM01', name: 'Sandra', phone: '616 746 750', emergency: true,
       permissions: ['view_agenda', 'receive_reminders'], last_login: null,
     }])
     expect(family(both('P002'))).toEqual({ relatives: [], history: [] })
@@ -926,7 +926,7 @@ describe('documents, dispositius i estudi', () => {
 
   it('només hi ha un contacte d’emergència, i el seu nom no surt al registre', () => {
     const mock = both('P001')
-    const { relatives } = mock.portal.addRelative({ relation: 'son', permissions: [], name: 'Quirze', phone: '600 000 000', emergency: true })
+    const { relatives } = mock.portal.addRelative({ relation: 'son', permissions: [], name: 'Quirze', phone: '616 746 750', emergency: true })
     expect(relatives.map((item) => item.emergency)).toEqual([false, true])
     expect(JSON.stringify(mock.audit()[0])).not.toMatch(/Quirze|600/)
   })

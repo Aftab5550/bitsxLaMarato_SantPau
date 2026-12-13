@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import { Input } from '@/components/ui/input'
+import { Input, Select } from '@/components/ui/input'
 import { BigButton, SendError } from './components'
 import { text } from './text'
 
@@ -96,5 +96,80 @@ export function StepForm({ steps, send, pending, error, onSend, onCancel }: Step
         </BigButton>
       </div>
     </form>
+  )
+}
+
+interface FullFormProps extends Omit<StepFormProps, 'onCancel'> {
+  title: string
+  onCancel?: () => void
+}
+
+/** Totes les preguntes en una sola pàgina. En enviar, diu la primera cosa que falta. */
+export function FullForm({ title, steps, send, pending, error, onSend, onCancel }: FullFormProps) {
+  const [attempted, setAttempted] = useState(false)
+  const problem = steps.find((step) => step.problem)?.problem ?? null
+  const heading = useId()
+  return (
+    <form
+      noValidate
+      aria-labelledby={heading}
+      className="flex flex-col gap-6 rounded-panel border border-line-strong px-5 py-5"
+      onSubmit={(event) => {
+        event.preventDefault()
+        setAttempted(true)
+        if (problem || pending) return
+        onSend()
+      }}
+    >
+      <h2 id={heading} className="text-portal-date font-semibold text-balance">{title}</h2>
+      {steps.map((step, index) => (
+        <div key={index} className="flex flex-col gap-4">
+          {step.title && <h3 className="text-portal-lead font-semibold">{step.title}</h3>}
+          {step.content}
+        </div>
+      ))}
+      {attempted && problem && <Problem>{problem}</Problem>}
+      <SendError error={error} />
+      <div className="flex flex-col gap-3">
+        <BigButton type="submit" disabled={pending}>
+          {pending ? text.confirm.sending : send}
+        </BigButton>
+        {onCancel && (
+          <BigButton variant="secondary" disabled={pending} onClick={onCancel}>
+            {text.steps.cancel}
+          </BigButton>
+        )}
+      </div>
+    </form>
+  )
+}
+
+interface SelectFieldProps<T extends string> {
+  label: string
+  options: readonly T[]
+  labels: Record<T, string>
+  /** El text de l'opció buida, mentre no n'ha triat cap */
+  placeholder: string
+  value: T | undefined
+  onChange: (value: T) => void
+}
+
+export function SelectField<T extends string>({ label, options, labels, placeholder, value, onChange }: SelectFieldProps<T>) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="font-semibold">{label}</label>
+      <Select
+        id={id}
+        className="mt-2 h-auto min-h-14 w-full px-4 text-portal"
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value as T)}
+      >
+        <option value="" disabled>{placeholder}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>{labels[option]}</option>
+        ))}
+      </Select>
+    </div>
   )
 }

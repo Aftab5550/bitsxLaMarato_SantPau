@@ -37,13 +37,16 @@ export function RequestStatus({ request }: { request: PortalRequest | null }) {
 }
 
 /** Obre el recorregut de canvi o anul·lació. */
-export function RequestLink({ visit }: { visit: PortalVisit }) {
+/** `prominent`: a Inici, amb vora vermella i el text llarg. */
+export function RequestLink({ visit, prominent = false }: { visit: PortalVisit; prominent?: boolean }) {
   const { kind } = usePortalSession()
   if (!visit.can_request) return null
+  const label = kind === 'participant' ? text.request.title : text.request.titleRelative
   return (
-    <BigButton asChild variant="quiet" className="print:hidden">
-      <Link to={`/pacient/no-puc-venir/${visit.date}`}>
-        {kind === 'participant' ? text.request.title : text.request.titleRelative}
+    <BigButton asChild variant={prominent ? 'danger' : 'quiet'} className="print:hidden">
+      {/* A Inici, el participant cancel·la directament; la resta de canvis van per la petició de sempre. */}
+      <Link to={prominent && kind === 'participant' ? `/pacient/cancellar?dia=${visit.date}` : `/pacient/no-puc-venir/${visit.date}`}>
+        {prominent && kind === 'participant' ? text.home.cannotCome : label}
       </Link>
     </BigButton>
   )

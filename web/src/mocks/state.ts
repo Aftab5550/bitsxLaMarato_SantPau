@@ -1234,6 +1234,16 @@ export function createMockApi({
     return session()
   }
 
+  /** «Reiniciar demo» del portal: les mateixes dades d'inici, sense sessió de coordinació. Cal haver entrat al portal. */
+  const resetFromPortal = (): { ok: true } => {
+    portal.session()
+    data = initialData()
+    readyAt.clear()
+    sequence = 0
+    portal.reset()
+    return { ok: true }
+  }
+
   // ---------- Portal del participant ----------
 
   const portal = createPortalApi({
@@ -1266,7 +1276,7 @@ export function createMockApi({
     reviewMessage: portal.team.review,
     replyMessage: portal.team.reply,
     pendingMessages: portal.team.pending,
-    runScenario, reset,
+    runScenario, reset, resetFromPortal,
     portal,
   }
 }

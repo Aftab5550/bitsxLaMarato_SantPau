@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react'
-import { Navigate } from 'react-router'
 import type { DiaryEntry, DiaryTopic, Severity } from '@/api/portal-contract'
 import { Textarea } from '@/components/ui/input'
 import { formatDayLong } from '@/lib/dates'
 import { formatList, lowerFirst, upperFirst } from '@/lib/text'
-import { useAddDiaryEntry, useDiary, usePortalSession } from './api'
+import { useAddDiaryEntry, useDiary } from './api'
 import { Choice, Choices } from './choices'
-import { BigButton, CallButton, PortalQuery, PortalScreen, ReviewState, SendError, Sent, UrgentNote } from './components'
+import { BigButton, CallButton, PortalQuery, ReviewState, SendError, Sent } from './components'
 import { Dictate } from './dictate'
 import { text } from './text'
 
@@ -14,15 +13,13 @@ const TOPICS = Object.keys(text.diary.topic) as DiaryTopic[]
 const LEVELS: Severity[] = ['mild', 'moderate', 'severe']
 const TEXT_MAX = 1000
 
-/** Només és del participant: un familiar que obri l'adreça torna a Inici. */
-export function DiaryScreen() {
-  const isParticipant = usePortalSession().kind === 'participant'
-  const diary = useDiary({ enabled: isParticipant })
+/** El diari, dins de la pantalla Diari i xat. Només és del participant. */
+export function DiarySection() {
+  const diary = useDiary({ enabled: true })
   const [sent, setSent] = useState<DiaryEntry | null>(null)
-  if (!isParticipant) return <Navigate to="/pacient" replace />
   return (
-    <PortalScreen title={text.diary.title}>
-      <UrgentNote />
+    <section aria-labelledby="diari">
+      <h2 id="diari" className="mb-4 text-portal-date font-semibold">{text.diary.section}</h2>
       {sent ? (
         <div className="flex flex-col gap-4">
           <Sent urgent={sent.severity === 'severe'}>
@@ -52,7 +49,7 @@ export function DiaryScreen() {
           }
         </PortalQuery>
       </section>
-    </PortalScreen>
+    </section>
   )
 }
 

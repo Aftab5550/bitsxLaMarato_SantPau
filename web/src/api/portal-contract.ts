@@ -225,6 +225,8 @@ export interface PortalEndpoints {
   /** Simulació: el codi de l'SMS torna a la resposta. Serveix un sol cop, com a contrasenya. */
   'POST /api/portal/sms-code': { body: { code: string }; res: { example_code: string } }
   'POST /api/portal/logout': { res: { ok: true } }
+  /** Només a la demo: torna totes les dades al principi, també les de la web professional. */
+  'POST /api/portal/demo/reset': { res: { ok: true } }
   'GET /api/portal/session': { res: PortalSession }
 
   'GET /api/portal/visits': { res: PortalAgenda }

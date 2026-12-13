@@ -1,15 +1,18 @@
-import { CalendarPlus, ChevronDown, ExternalLink, Printer } from 'lucide-react'
+import { CalendarPlus, ChevronRight, ExternalLink, FileText } from 'lucide-react'
+import { Dialog as DialogPrimitive } from 'radix-ui'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import type { PortalStep, PortalVisit } from '@/api/portal-contract'
 import { formatDayLong, formatTime } from '@/lib/dates'
-import { upperFirst } from '@/lib/text'
-import { useVisit } from './api'
+import { lowerFirst, upperFirst } from '@/lib/text'
+import { isOpenRequest, usePortalSession, useVisit } from './api'
 import { BuildingMap } from './building-map'
-import { BigButton, PortalQuery, PortalScreen, VisitState } from './components'
+import { BigButton, PortalDialog, PortalQuery, VisitState } from './components'
 import { ConfirmVisit } from './confirm-visit'
 import { downloadCalendar, googleCalendarUrl } from './ics'
-import { RequestLink, RequestStatus } from './request-status'
+import { RequestStatus } from './request-status'
+import { HubScreen } from './hub'
+import { minutesBetween } from './duration'
 import { text } from './text'
 import { cn } from '@/lib/utils'
 
@@ -18,15 +21,15 @@ const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Hospital+de+Sa
 export function VisitScreen() {
   const visit = useVisit(useParams().date!)
   return (
-    <PortalScreen title={text.visit.title} back={{ to: '/pacient/visites', label: text.visit.back }}>
+    <HubScreen title={text.visit.title} crumb={text.visit.crumb} back={{ to: '/pacient/visites', label: text.visit.back }}>
       <PortalQuery query={visit}>{(data) => <Visit visit={data} />}</PortalQuery>
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
 /** En imprimir, totes les proves surten obertes. Després queden com estaven. */
 function usePrintOpen() {
-  const list = useRef<HTMLUListElement>(null)
+  const list = useRef<HTMLOListElement>(null)
   useEffect(() => {
     let closed: HTMLDetailsElement[] = []
     const open = () => {
@@ -47,42 +50,58 @@ function usePrintOpen() {
 }
 
 function Visit({ visit }: { visit: PortalVisit }) {
+  const { kind } = usePortalSession()
   const steps = usePrintOpen()
   const bring = [...new Set(visit.steps.flatMap((step) => step.guide.bring))]
   const upcoming = visit.state !== 'done' && visit.state !== 'cancelled'
   const detail = text.stateDetail[visit.state]
+  const minutes = minutesBetween(visit.arrival, visit.ends_at)
+  const cancelOpen = isOpenRequest(visit.request)
   return (
     <div className="flex flex-col gap-6">
       <div>
+        <p className="text-ink-soft">
+          {text.home.cancelledWhich(lowerFirst(text.progress.name(visit.visit_name)), visit.day_number, visit.day_count)}
+        </p>
         <h2 className="text-portal-date font-semibold text-balance">{upperFirst(formatDayLong(visit.date))}</h2>
-        <p className="mt-1 mb-2 text-ink-soft">{text.visit.day(visit.day_number, visit.day_count)}</p>
-        <VisitState state={visit.state} />
+        <div className="mt-2">
+          <VisitState state={visit.state} />
+        </div>
         {detail && <p className="mt-2 font-semibold">{detail}</p>}
       </div>
-      {upcoming && (
-        <div className="rounded-panel bg-brand-soft px-5 py-4">
-          {visit.state !== 'in_progress' && (
-            <p className="text-portal-lead font-semibold">{text.visit.arrive(formatTime(visit.arrival))}</p>
-          )}
-          <p>{text.visit.building(visit.buildings)}</p>
-          <p>{text.visit.ends(formatTime(visit.ends_at))}</p>
-        </div>
-      )}
       {/* Sempre hi és, encara que no hi hagi res a fer: si l'enviament ha fallat, l'error s'ha de poder llegir. */}
       <div className="flex flex-col gap-3 empty:hidden">
         <RequestStatus request={visit.request} />
-        <ConfirmVisit visit={visit} />
-        <RequestLink visit={visit} />
+        {/* Sempre el mateix component: si li treuen el permís, la casella marxa però l'error es continua llegint. */}
+        <div className={visit.can_confirm || visit.confirmed ? 'rounded-panel bg-brand-soft px-4 py-3' : 'empty:hidden'}>
+          <ConfirmVisit visit={visit} checkbox label={text.confirm.checkboxDay} />
+        </div>
       </div>
-      <section>
-        <h3 className="text-portal-lead font-semibold">{text.visit.steps}</h3>
-        <ul ref={steps} className="mt-2 divide-y divide-line border-y border-line">
-          {visit.steps.map((step) => (
+      {upcoming && (
+        <section aria-labelledby="resum" className="rounded-panel bg-warning-bg px-5 py-4">
+          <h3 id="resum" className="text-sm font-semibold tracking-wide text-ink-soft uppercase">{text.visit.summary}</h3>
+          <dl className="mt-2 divide-y divide-line">
+            <SummaryRow label={text.visit.arrival}>{formatTime(visit.arrival)}</SummaryRow>
+            <SummaryRow label={text.visit.place}>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                {text.visit.placeValue(visit.buildings)}
+                <MapAccess buildings={visit.buildings} />
+              </span>
+            </SummaryRow>
+            <SummaryRow label={text.visit.duration}>{text.visit.durationValue(minutes)}</SummaryRow>
+            <SummaryRow label={text.visit.endTime}>{formatTime(visit.ends_at)}</SummaryRow>
+          </dl>
+        </section>
+      )}
+      <section aria-labelledby="proves">
+        <h3 id="proves" className="text-portal-lead font-semibold">{text.visit.tests}</h3>
+        <ol ref={steps} className="mt-3 flex flex-col gap-3">
+          {visit.steps.map((step, index) => (
             <li key={step.start}>
-              <Step step={step} showBuilding={visit.buildings.length > 1} />
+              <Step step={step} position={index + 1} />
             </li>
           ))}
-        </ul>
+        </ol>
         {/* Al paper, una sola llista per a tot el dia. */}
         {bring.length > 0 && (
           <div className="mt-4 hidden print:block">
@@ -93,33 +112,72 @@ function Visit({ visit }: { visit: PortalVisit }) {
         <p className="mt-3 text-ink-soft">{text.visit.example}</p>
       </section>
       {upcoming && (
-        <>
-          <section>
-            <h3 className="text-portal-lead font-semibold">{text.visit.map}</h3>
-            <p className="mt-1">{text.visit.mapDetail(visit.buildings)}</p>
-            <BuildingMap buildings={visit.buildings} />
-            <ul className="mt-4 flex flex-col gap-2">
-              <li className="font-semibold">{text.visit.address}</li>
-              <li>{text.visit.metro}</li>
-              <li>{text.visit.entry}</li>
-              <li>{text.visit.wheelchair}</li>
-            </ul>
-            <OutsideLink href={MAPS_URL} className="mt-4">{text.visit.openMaps}</OutsideLink>
-          </section>
-          <div className="flex flex-col gap-3 print:hidden">
-            <BigButton variant="secondary" onClick={() => downloadCalendar(visit)}>
-              <CalendarPlus aria-hidden />
-              {text.visit.calendar}
+        <div className="flex flex-col gap-3 print:hidden">
+          <BigButton asChild>
+            <Link to={`/pacient/visites/${visit.date}/itinerari`}>
+              <FileText aria-hidden />
+              {text.visit.itinerary}
+            </Link>
+          </BigButton>
+          <OutsideLink href={googleCalendarUrl(visit)} className="border-2 border-info text-info">
+            {text.visit.googleCalendar}
+          </OutsideLink>
+          <BigButton variant="secondary" onClick={() => downloadCalendar(visit)}>
+            <CalendarPlus aria-hidden />
+            {text.visit.calendar}
+          </BigButton>
+          {kind === 'participant' && visit.can_request && !cancelOpen && (
+            <BigButton asChild variant="danger">
+              <Link to={`/pacient/cancellar?dia=${visit.date}`}>{text.visit.cancel}</Link>
             </BigButton>
-            <OutsideLink href={googleCalendarUrl(visit)}>{text.visit.googleCalendar}</OutsideLink>
-            <BigButton variant="secondary" onClick={() => window.print()}>
-              <Printer aria-hidden />
-              {text.visit.print}
+          )}
+          {visit.can_request && !cancelOpen && (
+            <BigButton asChild variant="quiet" className="text-critical underline">
+              <Link to={`/pacient/no-puc-venir/${visit.date}`}>
+                {kind === 'participant' ? text.visit.change : text.request.titleRelative}
+              </Link>
             </BigButton>
-          </div>
-        </>
+          )}
+        </div>
       )}
     </div>
+  )
+}
+
+const SummaryRow = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    <dt className="text-ink-soft">{label}</dt>
+    <dd className="text-portal-lead font-semibold sm:text-right">{children}</dd>
+  </div>
+)
+
+/** El plànol i com arribar-hi, que abans eren a la pàgina: ara en una finestra. */
+function MapAccess({ buildings }: { buildings: PortalVisit['buildings'] }) {
+  return (
+    <DialogPrimitive.Root>
+      <DialogPrimitive.Trigger asChild>
+        <button
+          type="button"
+          className="inline-flex min-h-10 items-center rounded-full border border-line-strong bg-surface px-3 text-base font-semibold text-brand-action"
+        >
+          {text.visit.mapAccess}
+        </button>
+      </DialogPrimitive.Trigger>
+      <PortalDialog title={text.visit.map}>
+        <DialogPrimitive.Description className="mt-1">{text.visit.mapDetail(buildings)}</DialogPrimitive.Description>
+        <BuildingMap buildings={buildings} />
+        <ul className="mt-4 flex flex-col gap-2">
+          <li className="font-semibold">{text.itinerary.address}</li>
+          <li>{text.visit.metro}</li>
+          <li>{text.visit.entry}</li>
+          <li>{text.visit.wheelchair}</li>
+        </ul>
+        <OutsideLink href={MAPS_URL} className="mt-4">{text.visit.openMaps}</OutsideLink>
+        <DialogPrimitive.Close asChild>
+          <BigButton variant="secondary" className="mt-3">{text.visit.close}</BigButton>
+        </DialogPrimitive.Close>
+      </PortalDialog>
+    </DialogPrimitive.Root>
   )
 }
 
@@ -133,58 +191,75 @@ const OutsideLink = ({ href, className, children }: { href: string; className?: 
   </BigButton>
 )
 
-function Step({ step: { start, building, guide }, showBuilding }: { step: PortalStep; showBuilding: boolean }) {
+function Step({ step: { start, end, building, guide }, position }: { step: PortalStep; position: number }) {
   return (
-    <details className="group">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
-        <span className="w-14 shrink-0 font-semibold tabular-nums">{formatTime(start)}</span>
-        <span className="min-w-0 flex-1">
-          <span className="font-semibold">{guide.name}</span>
-          {showBuilding && <span className="block text-ink-soft">{text.visit.building([building])}</span>}
-        </span>
-        <ChevronDown className="size-6 shrink-0 text-ink-soft group-open:rotate-180 print:hidden" aria-hidden />
-      </summary>
-      <div className="flex flex-col gap-4 pb-5">
-        <Part title={text.visit.what}>
-          <p>{guide.what}</p>
-        </Part>
-        {guide.warn && guide.warn.length > 0 && (
-          <Part title={text.visit.warn} className="rounded-control bg-warning-bg px-4 py-3">
-            <List items={guide.warn} />
-          </Part>
-        )}
-        {guide.fasting && (
-          <Part title={text.visit.fasting}>
-            <p>{guide.fasting}</p>
-          </Part>
-        )}
-        {guide.medication && (
-          <Part title={text.visit.medication}>
-            <p>{guide.medication}</p>
-          </Part>
-        )}
-        {guide.before.length > 0 && (
-          <Part title={text.visit.before}>
-            <List items={guide.before} />
-          </Part>
-        )}
-        {guide.bring.length > 0 && (
-          <Part title={text.visit.bring} className="print:hidden">
-            <List items={guide.bring} />
-          </Part>
-        )}
-        {guide.companion && (
-          <Part title={text.visit.companion}>
-            <p>{guide.companion}</p>
-          </Part>
-        )}
-        {guide.after.length > 0 && (
-          <Part title={text.visit.after}>
-            <List items={guide.after} />
-          </Part>
-        )}
+    <div className="flex gap-4 rounded-panel border border-line-strong bg-surface px-4 py-4">
+      <span
+        aria-hidden
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-strong font-semibold text-white"
+      >
+        {position}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-portal-date font-semibold tabular-nums">{formatTime(start)}</p>
+        <p className="text-portal-lead font-semibold">{guide.name}</p>
+        <p className="text-ink-soft">{text.visit.stepMeta(minutesBetween(start, end), building)}</p>
+        <details className="group mt-1">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-brand-action underline [&::-webkit-details-marker]:hidden">
+            {text.visit.preparation}
+            <ChevronRight className="size-5 shrink-0 group-open:rotate-90 print:hidden" aria-hidden />
+          </summary>
+          <div className="flex flex-col gap-4 pt-2 pb-1">
+            <GuideParts guide={guide} />
+          </div>
+        </details>
       </div>
-    </details>
+    </div>
+  )
+}
+
+function GuideParts({ guide }: { guide: PortalStep['guide'] }) {
+  return (
+    <>
+      <Part title={text.visit.what}>
+        <p>{guide.what}</p>
+      </Part>
+      {guide.warn && guide.warn.length > 0 && (
+        <Part title={text.visit.warn} className="rounded-control bg-warning-bg px-4 py-3">
+          <List items={guide.warn} />
+        </Part>
+      )}
+      {guide.fasting && (
+        <Part title={text.visit.fasting}>
+          <p>{guide.fasting}</p>
+        </Part>
+      )}
+      {guide.medication && (
+        <Part title={text.visit.medication}>
+          <p>{guide.medication}</p>
+        </Part>
+      )}
+      {guide.before.length > 0 && (
+        <Part title={text.visit.before}>
+          <List items={guide.before} />
+        </Part>
+      )}
+      {guide.bring.length > 0 && (
+        <Part title={text.visit.bring} className="print:hidden">
+          <List items={guide.bring} />
+        </Part>
+      )}
+      {guide.companion && (
+        <Part title={text.visit.companion}>
+          <p>{guide.companion}</p>
+        </Part>
+      )}
+      {guide.after.length > 0 && (
+        <Part title={text.visit.after}>
+          <List items={guide.after} />
+        </Part>
+      )}
+    </>
   )
 }
 

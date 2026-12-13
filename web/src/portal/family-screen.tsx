@@ -6,9 +6,10 @@ import type { PortalPermission, Relation, Relative } from '@/api/portal-contract
 import { formatDayLong, formatTime } from '@/lib/dates'
 import { upperFirst } from '@/lib/text'
 import { useAddRelative, useFamily, usePortalSession, useRemoveRelative, useSetPermissions } from './api'
-import { Choice, Choices } from './choices'
-import { BigButton, PhoneNumber, PortalDialog, PortalQuery, PortalScreen, SendError, Sent } from './components'
-import { StepForm, TextField } from './form'
+import { Choice } from './choices'
+import { BigButton, PhoneNumber, PortalDialog, PortalQuery, SendError, Sent, SimulatedCall } from './components'
+import { FullForm, SelectField, TextField } from './form'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 const RELATIONS = Object.keys(text.family.relation) as Relation[]
@@ -19,15 +20,14 @@ export function FamilyScreen() {
   const isParticipant = usePortalSession().kind === 'participant'
   if (!isParticipant) return <Navigate to="/pacient" replace />
   return (
-    <PortalScreen title={text.family.title} back={{ to: '/pacient', label: text.status.goHome }}>
+    <HubScreen title={text.family.hubTitle} crumb={text.family.crumb}>
       <Content />
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
 function Content() {
   const family = useFamily()
-  const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState<Relative | null>(null)
   return (
     <>
@@ -35,7 +35,8 @@ function Content() {
       <PortalQuery query={family}>
         {({ relatives, history }) => (
           <>
-            {relatives.length === 0 && <p className="mt-6 font-semibold">{text.family.empty}</p>}
+            <h2 className="mt-6 text-portal-date font-semibold">{text.family.listTitle}</h2>
+            {relatives.length === 0 && <p className="mt-2 text-ink-soft">{text.family.empty}</p>}
             {relatives.map((relative) => (
               <RelativeCard key={relative.id} relative={relative} />
             ))}
@@ -43,19 +44,8 @@ function Content() {
               {added && relatives.some((item) => item.id === added.id) && (
                 <Sent key={added.id}>{text.family.added(titleOf(added), added.code)}</Sent>
               )}
-              {adding ? (
-                <AddForm
-                  onCancel={() => setAdding(false)}
-                  onAdded={(relative) => {
-                    setAdding(false)
-                    setAdded(relative)
-                  }}
-                />
-              ) : (
-                <BigButton variant={relatives.length === 0 ? 'primary' : 'secondary'} onClick={() => setAdding(true)}>
-                  {text.family.add}
-                </BigButton>
-              )}
+              {/* El formulari sempre a la vista; en afegir algú, torna a sortir buit. */}
+              <AddForm key={relatives.length} onAdded={setAdded} />
             </div>
             {history.length > 0 && (
               <section aria-labelledby="historial" className="mt-10">
@@ -118,7 +108,10 @@ function RelativeCard({ relative }: { relative: Relative }) {
   const save = useSetPermissions(relative.id)
   return (
     <section aria-labelledby={title} className="mt-6 rounded-panel border border-line-strong px-5 py-4">
-      <h2 id={title} className="text-portal-lead font-semibold">{titleOf(relative)}</h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 id={title} className="flex-1 text-portal-lead font-semibold">{titleOf(relative)}</h3>
+        <span className="rounded-full bg-brand-soft px-3 py-0.5 font-semibold text-brand-strong">{text.family.hasAccess}</span>
+      </div>
       {relative.emergency && (
         <p className="mt-1 mb-2 flex w-fit items-center gap-2 rounded-block bg-critical-bg px-2.5 py-1 font-semibold text-critical">
           <HeartPulse className="size-6 shrink-0" aria-hidden />
@@ -129,9 +122,17 @@ function RelativeCard({ relative }: { relative: Relative }) {
       <p className="mt-2">
         {text.family.code} <strong className="font-semibold">{relative.code}</strong>
       </p>
-      <p className="mb-4 text-ink-soft">
+      <p className="text-ink-soft">
         {relative.last_login ? text.family.lastLogin(formatDayLong(relative.last_login)) : text.family.neverLogin}
       </p>
+      {relative.phone && (
+        <SimulatedCall
+          name={relative.name || relative.label}
+          detail={titleOf(relative)}
+          phone={relative.phone}
+        />
+      )}
+      <div className="mb-4" />
       <Permissions
         value={save.isPending ? save.variables.permissions : relative.permissions}
         onChange={(permissions) => {
@@ -186,7 +187,7 @@ function RemoveAccess({ relative }: { relative: Relative }) {
 }
 
 /** Els tres passos, un darrere l'altre. La relació és l'única cosa que surt fora del seu compte. */
-function AddForm({ onAdded, onCancel }: { onAdded: (relative: Relative) => void; onCancel: () => void }) {
+function AddForm({ onAdded }: { onAdded: (relative: Relative) => void }) {
   const add = useAddRelative()
   const [relation, setRelation] = useState<Relation>()
   const [name, setName] = useState('')
@@ -194,11 +195,11 @@ function AddForm({ onAdded, onCancel }: { onAdded: (relative: Relative) => void;
   const [emergency, setEmergency] = useState(false)
   const [permissions, setPermissions] = useState<PortalPermission[]>(['view_agenda', 'receive_reminders'])
   return (
-    <StepForm
+    <FullForm
+      title={text.family.addTitle}
       send={text.family.give}
       pending={add.isPending}
       error={add.error}
-      onCancel={onCancel}
       onSend={() => {
         if (!relation) return
         // Els codis van en ordre: la persona nova és sempre l'última.
@@ -209,25 +210,19 @@ function AddForm({ onAdded, onCancel }: { onAdded: (relative: Relative) => void;
       }}
       steps={[
         {
-          title: text.family.who,
-          problem: relation ? null : text.family.missing,
-          content: (
-            <Choices
-              name="relation"
-              label={text.family.who}
-              options={RELATIONS}
-              labels={text.family.relation}
-              value={relation}
-              onChange={setRelation}
-            />
-          ),
-        },
-        {
-          title: text.family.contact,
-          problem: name.trim() ? null : text.family.missingName,
+          title: '',
+          problem: !name.trim() ? text.family.missingName : relation ? null : text.family.missing,
           content: (
             <>
               <TextField label={text.family.name} maxLength={80} autoComplete="off" value={name} onChange={setName} />
+              <SelectField
+                label={text.family.who}
+                placeholder={text.family.pick}
+                options={RELATIONS}
+                labels={text.family.relation}
+                value={relation}
+                onChange={setRelation}
+              />
               <TextField
                 label={text.family.phone}
                 help={text.family.phoneHelp}
@@ -243,7 +238,7 @@ function AddForm({ onAdded, onCancel }: { onAdded: (relative: Relative) => void;
           ),
         },
         {
-          title: text.family.can,
+          title: '',
           problem: null,
           content: <Permissions value={permissions} onChange={setPermissions} />,
         },
