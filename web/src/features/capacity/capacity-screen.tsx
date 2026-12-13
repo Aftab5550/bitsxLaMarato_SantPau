@@ -10,6 +10,7 @@ import { ca } from '@/i18n/ca'
 import { dayOf } from '@/lib/dates'
 import type { ClosedSlot } from './block-dialog'
 import { CapacityRadar } from './capacity-radar'
+import { DayAvailability } from './day-availability'
 import { DaySchedule } from './day-schedule'
 import { EquipmentGroups } from './equipment-groups'
 import { SectionsTable } from './sections-table'
@@ -54,6 +55,7 @@ function LoadedCapacity({ capacity: { resources, risks } }: { capacity: Capacity
         <EmptyState title={text.empty} />
       ) : (
         <>
+          <DayAvailability />
           <EquipmentGroups />
           <CapacityRadar resources={resources} activityName={activityName} />
           <DaySchedule resources={resources} activityName={activityName} />

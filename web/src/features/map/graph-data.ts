@@ -60,7 +60,7 @@ export const COMMUNITIES: Community[] = [
   { id: 'imprev', name: 'Imprevistos', color: '#e15759' },
   { id: 'pacients', name: 'Pacients', color: '#76b7b2' },
   { id: 'metges', name: 'Gestió de metges', color: '#edc948' },
-  { id: 'capacitat', name: 'Capacitat', color: '#b07aa1' },
+  { id: 'capacitat', name: 'Dispositius mèdics', color: '#b07aa1' },
   { id: 'estudis', name: 'Estudis', color: '#ff9da7' },
   { id: 'registre', name: 'Registre i canvis', color: '#9c755f' },
   { id: 'xat', name: 'Xat', color: '#d4a6c8' },
@@ -132,6 +132,9 @@ export const NODES: MapNode[] = [
   n('ag-free', 'Forats lliures', 'agenda', 'funcio', 'Caselles verdes «+ Lliure» per obrir una cita nova.', { roles: COORD }),
   n('ag-new', 'Cita nova', 'agenda', 'funcio', 'Tria pacient, prova, professional i tipus (presencial o telefònica), amb motiu.', { roles: COORD }),
 
+  n('ag-avail', 'Disponibilitat d’equips i sales del dia', 'agenda', 'funcio', 'Fulla «Equips i sales» de l’Agenda i també a Dispositius mèdics: cada equip i sala amb horari, cites, hores lliures i si està avariat.'),
+  n('ag-breakdown', 'Marcar avaria i alliberar el metge', 'agenda', 'funcio', 'Posa un equip o sala fora de servei una franja i, si es tria, anul·la les cites afectades perquè l’agenda del metge quedi lliure.', { roles: ['responsable', 'coordinacio'] }),
+
   // Imprevistos
   n('inc-list', 'Imprevistos', 'imprev', 'pantalla', 'Llista dels imprevistos oberts i històric.', { route: '/imprevistos' }),
   n('inc-row', 'Fila d’imprevist', 'imprev', 'comu', 'Urgència, cites afectades, estat i botó per recordar.'),
@@ -170,7 +173,7 @@ export const NODES: MapNode[] = [
   n('doc-filter', 'Filtre per secció', 'metges', 'funcio', 'Neurologia, Neuropsicologia, Infermeria o totes.'),
 
   // Capacitat
-  n('cap', 'Disponibilitat equips i sales', 'capacitat', 'pantalla', 'Ocupació d’equips i sales, horari per equip i disponibilitat per secció.', { route: '/capacitat' }),
+  n('cap', 'Dispositius mèdics', 'capacitat', 'pantalla', 'Ocupació d’equips i sales, horari per equip i disponibilitat per secció.', { route: '/capacitat' }),
   n('cap-groups', 'Equips i sales', 'capacitat', 'funcio', 'Targetes d’equips (PET, RM, cadires d’infusió) i sales amb ocupat, lliure i anul·lat.'),
   n('cap-days', 'Dies de la setmana', 'capacitat', 'funcio', 'Xips per triar el dia.'),
   n('cap-cancel', 'Anul·lar una cita', 'capacitat', 'funcio', 'Anul·la una cita de l’equip amb motiu.', { roles: COORD }),
@@ -279,6 +282,10 @@ export const EDGES: MapEdge[] = [
   ...e('conte', 'ag-panel', 'ag-move'),
   ...e('conte', 'ag-move', 'ag-check'),
   ...e('conte', 'ag-free', 'ag-new'),
+  ...e('conte', 'ag-day', 'ag-avail'),
+  ...e('conte', 'ag-avail', 'ag-breakdown'),
+  ...e('usa', 'ag-breakdown', 'api-capacity', 'api-appointments'),
+  ...e('enllac', 'ag-breakdown', 'inc-list'),
   ...e('usa', 'agenda', 'api-agenda', 'api-participants', 'api-studies', 'permisos'),
   ...e('usa', 'ag-panel', 'api-incidents', 'api-participants'),
   ...e('usa', 'ag-check', 'api-appointments'),
@@ -325,7 +332,7 @@ export const EDGES: MapEdge[] = [
   ...e('enllac', 'doc-leave', 'alert-symbols'),
 
   // Capacitat
-  ...e('conte', 'cap', 'cap-groups', 'cap-schedule', 'cap-sections'),
+  ...e('conte', 'cap', 'cap-groups', 'cap-schedule', 'cap-sections', 'ag-avail'),
   ...e('conte', 'cap-groups', 'cap-days', 'cap-cancel', 'cap-alert', 'cap-reviewed'),
   ...e('conte', 'cap-schedule', 'cap-drag'),
   ...e('conte', 'cap-sections', 'cap-block'),

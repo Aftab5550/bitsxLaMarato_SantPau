@@ -17,7 +17,7 @@ export const ca = {
     incidents: 'Imprevistos',
     participants: 'Pacients',
     doctors: 'Gestió de metges',
-    capacity: 'Capacitat',
+    capacity: 'Dispositius mèdics',
     my_day: 'El meu dia',
     studies: 'Estudis',
     audit: 'Registre',
