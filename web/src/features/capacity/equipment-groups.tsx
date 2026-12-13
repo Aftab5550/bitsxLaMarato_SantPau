@@ -87,7 +87,7 @@ export function EquipmentGroups() {
     <section aria-labelledby="equips" className="mt-6">
       <p id="equips" className="mb-3 text-small text-ink-soft">
         Per a cada equip i sala: els espais ocupats i per quin pacient, els espais lliures i les anul·lacions. Una anul·lació
-        surt en vermell fins que algú la revisa, la treu i la marca.
+        surt destacada fins que algú la revisa, la treu i la marca.
       </p>
 
       {pending.length > 0 && (

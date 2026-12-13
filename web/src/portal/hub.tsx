@@ -1,14 +1,15 @@
 import {
-  CalendarDays, Check, ChevronRight, CircleQuestionMark, House, MessagesSquare, Microscope, Paperclip, Phone, Users,
+  ArrowUp, CalendarDays, Check, ChevronRight, CircleQuestionMark, House, MessagesSquare, Microscope, Paperclip, Phone, Users,
   Watch, type LucideIcon,
 } from 'lucide-react'
-import { type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Link, useLocation } from 'react-router'
 import type { PortalAgenda } from '@/api/portal-contract'
 import { formatDayMonthShort } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { usePortalCan, usePortalSession, useVisits } from './api'
-import { CallButton, PortalScreen } from './components'
+import { BigButton, CallButton, PortalScreen } from './components'
+import { backToTop } from './scroll'
 import { text } from './text'
 
 interface Tile { to: string; label: string; icon: LucideIcon; also?: string[] }
@@ -79,8 +80,10 @@ function HubMenu({ tiles }: { tiles: Tile[] }) {
   const active = (to: string, also: string[]) =>
     path === to || also.includes(path) ||
     (agenda && (kind === 'participant' ? to === '/pacient' : to === '/pacient/visites'))
+  const nav = useRef<HTMLElement>(null)
   return (
-    <nav aria-label={text.home.menu}>
+    <>
+    <nav ref={nav} tabIndex={-1} aria-label={text.home.menu} className="outline-none">
       <ul className="grid grid-cols-3 gap-2">
         {tiles.map(({ to, label, icon: Icon, also = [] }) => {
           const current = active(to, also)
@@ -108,6 +111,32 @@ function HubMenu({ tiles }: { tiles: Tile[] }) {
         </li>
       </ul>
     </nav>
+    <BackToMenu nav={nav} />
+    </>
+  )
+}
+
+/** Quan el menú queda amunt, fora de la vista, una barra fixa hi torna. Opaca, perquè no tapi mig botó. */
+function BackToMenu({ nav }: { nav: RefObject<HTMLElement | null> }) {
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    if (!nav.current || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => setAway(!entry!.isIntersecting))
+    observer.observe(nav.current)
+    return () => observer.disconnect()
+  }, [nav])
+  if (!away) return null
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line-strong bg-surface px-4 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] [@media(max-height:30rem)]:hidden print:hidden">
+      <BigButton
+        variant="quiet"
+        className="mx-auto flex min-h-12 max-w-160 py-1.5"
+        onClick={() => backToTop(nav.current)}
+      >
+        <ArrowUp aria-hidden />
+        {text.home.backToMenu}
+      </BigButton>
+    </div>
   )
 }
 

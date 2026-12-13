@@ -9,6 +9,9 @@ import { RouterProvider } from 'react-router/dom'
 import { API_MODE } from '@/api/config'
 import { createQueryClient } from '@/api/query-client'
 import { createRouter } from '@/app/router'
+import { restorePalette } from '@/lib/palette'
+
+restorePalette()
 
 // Amb l'API real, ni MSW ni les dades d'exemple no s'arriben a descarregar.
 if (API_MODE === 'mock') {

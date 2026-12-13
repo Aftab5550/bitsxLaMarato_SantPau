@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { IS_DEMO } from '@/api/demo'
 import { Logo } from '@/components/logo'
 import { usePortalLogin, useSmsCode } from './api'
-import { BigButton, SendError } from './components'
+import { BigButton, ColorsButton, SendError } from './components'
 import { TextField } from './form'
 import { text } from './text'
 
@@ -33,8 +33,11 @@ export function LoginScreen() {
   return (
     <main className="mx-auto flex max-w-120 flex-col gap-6 px-4 py-6 text-portal">
       <title>{`${text.login.title} | ${text.app}`}</title>
-      <div className="[&_.text-item]:text-portal [&_.text-small]:text-portal-tab">
-        <Logo />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="[&_.text-item]:text-portal [&_.text-small]:text-portal-tab">
+          <Logo />
+        </div>
+        <ColorsButton />
       </div>
       <div>
         <h1 className="text-portal-date font-semibold">{text.login.title}</h1>

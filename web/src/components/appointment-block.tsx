@@ -1,6 +1,7 @@
-import { Check, Clock, Phone, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { Phone } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
+import { APPOINTMENT_ICONS } from './appointment-icons'
 
 export type AppointmentTone = 'scheduled' | 'confirmed' | 'conflict' | 'proposed' | 'done' | 'request'
 
@@ -12,9 +13,6 @@ const TONES: Record<AppointmentTone, string> = {
   done: 'border-line-strong bg-unavailable text-ink-soft',
   request: 'border-pending bg-pending-bg text-pending',
 }
-
-/** Els estats que demanen atenció, o que ja no en demanen, porten icona a més del color. */
-const ICONS: Partial<Record<AppointmentTone, LucideIcon>> = { conflict: TriangleAlert, request: Clock, done: Check }
 
 interface AppointmentBlockProps extends Omit<ComponentProps<'button'>, 'title'> {
   tone: AppointmentTone
@@ -37,7 +35,7 @@ interface AppointmentBlockProps extends Omit<ComponentProps<'button'>, 'title'> 
 export function AppointmentBlock({
   tone, title, detail, description, selected = false, dimmed = false, highlighted = false, dragId, phone = false, className, ...props
 }: AppointmentBlockProps) {
-  const Icon = ICONS[tone]
+  const Icon = APPOINTMENT_ICONS[tone]
   return (
     <button
       type="button"

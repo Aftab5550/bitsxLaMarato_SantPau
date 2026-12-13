@@ -174,7 +174,7 @@ export const NODES: MapNode[] = [
   n('cap-groups', 'Equips i sales', 'capacitat', 'funcio', 'Targetes d’equips (PET, RM, cadires d’infusió) i sales amb ocupat, lliure i anul·lat.'),
   n('cap-days', 'Dies de la setmana', 'capacitat', 'funcio', 'Xips per triar el dia.'),
   n('cap-cancel', 'Anul·lar una cita', 'capacitat', 'funcio', 'Anul·la una cita de l’equip amb motiu.', { roles: COORD }),
-  n('cap-alert', 'Alerta d’anul·lacions', 'capacitat', 'funcio', 'Avís vermell quan hi ha cites anul·lades per revisar.'),
+  n('cap-alert', 'Alerta d’anul·lacions', 'capacitat', 'funcio', 'Avís destacat quan hi ha cites anul·lades per revisar.'),
   n('cap-reviewed', 'Treta i revisada', 'capacitat', 'funcio', 'Check amb el nom de qui ho revisa, i registre d’anul·lacions revisades.'),
   n('cap-schedule', 'Horari per dia i equip', 'capacitat', 'funcio', 'Pestanyes PET 1 / RM 1 amb ocupats, lliures i en risc; graella de dies per hores.'),
   n('cap-drag', 'Moure a…', 'capacitat', 'funcio', 'Arrossegar o «Moure a» una cita dins l’horari de l’equip.', { roles: COORD }),

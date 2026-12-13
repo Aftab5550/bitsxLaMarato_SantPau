@@ -25,12 +25,20 @@ const BY_STUDY = [
   [25, 50, 85, 120, 150, 180],
   [10, 25, 45, 65, 85, 105],
 ]
+/** Cada estudi té color i forma, perquè les línies es distingeixin sense el color. */
 const STUDIES = [
-  { name: 'NEURO-RUTA 02 · Neurologia', percent: 83, color: '#7c3aed' },
-  { name: 'ONC-024 · Oncologia', percent: 85, color: '#db2777' },
-  { name: 'CARD-012 · Cardiologia', percent: 60, color: 'var(--color-info)' },
-  { name: 'DERM-016 · Dermatologia', percent: 35, color: 'var(--color-warning)' },
-]
+  { name: 'NEURO-RUTA 02 · Neurologia', percent: 83, color: 'var(--study-1)', mark: 'circle' },
+  { name: 'ONC-024 · Oncologia', percent: 85, color: 'var(--study-2)', mark: 'square' },
+  { name: 'CARD-012 · Cardiologia', percent: 60, color: 'var(--study-3)', mark: 'triangle' },
+  { name: 'DERM-016 · Dermatologia', percent: 35, color: 'var(--study-4)', mark: 'diamond' },
+] as const
+
+const MARKS = {
+  circle: 'M-4,0a4,4 0 1,0 8,0a4,4 0 1,0 -8,0',
+  square: 'M-3.6,-3.6H3.6V3.6H-3.6Z',
+  triangle: 'M0,-4.6L4.6,3.6H-4.6Z',
+  diamond: 'M0,-5L5,0L0,5L-5,0Z',
+}
 
 export function DirectionHeaderActions() {
   const [centre, setCentre] = useState('tots')
@@ -74,7 +82,10 @@ export function DirectionDashboard() {
             <ul aria-label="Llegenda" className="w-44 shrink-0 space-y-2 text-small">
               {STUDIES.map((study) => (
                 <li key={study.name} className="flex items-center gap-2">
-                  <span aria-hidden className="h-0.5 w-5 shrink-0" style={{ background: study.color, height: 3 }} />
+                  <svg aria-hidden viewBox="-10 -6 20 12" className="h-3 w-5 shrink-0">
+                    <path d="M-10,0H10" stroke={study.color} strokeWidth="2" />
+                    <path d={MARKS[study.mark]} fill={study.color} />
+                  </svg>
                   <span className="min-w-0 truncate" title={study.name}>
                     {study.name.split(' · ')[0]}
                   </span>
@@ -98,7 +109,9 @@ export function DirectionDashboard() {
           <ul className="mt-2 divide-y divide-line">
             {STUDIES.map((study) => (
               <li key={study.name} className="flex items-center gap-3 py-2.5">
-                <span aria-hidden className="size-3.5 shrink-0 rounded-full" style={{ background: study.color }} />
+                <svg aria-hidden viewBox="-6 -6 12 12" className="size-5 shrink-0">
+                  <path d={MARKS[study.mark]} fill={study.color} />
+                </svg>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-item">{study.name}</span>
                   <span className="mt-1 flex items-center gap-2">
@@ -155,9 +168,9 @@ function RecruitmentChart() {
         <g key={STUDIES[index]!.name}>
           <path d={path(values)} fill="none" stroke={STUDIES[index]!.color} strokeWidth="2" strokeLinejoin="round" />
           {values.map((value, point) => (
-            <circle key={point} cx={x(point)} cy={y(value)} r="2.5" fill={STUDIES[index]!.color}>
+            <path key={point} d={MARKS[STUDIES[index]!.mark]} transform={`translate(${x(point)} ${y(value)})`} fill={STUDIES[index]!.color}>
               <title>{`${STUDIES[index]!.name} · ${MONTHS[point]}: ${value}`}</title>
-            </circle>
+            </path>
           ))}
         </g>
       ))}

@@ -1,3 +1,4 @@
+import { Palette } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { IS_DEMO } from '@/api/demo'
@@ -6,6 +7,7 @@ import { recordEntry } from '@/lib/access-log'
 import { resetStores } from '@/lib/demo-store'
 import { Field } from '@/components/field'
 import { Logo } from '@/components/logo'
+import { PaletteMenu } from '@/components/palette-menu'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -29,7 +31,15 @@ export function Login() {
     <main className="grid min-h-screen grid-cols-[2fr_3fr]">
       <title>{ca.app.name}</title>
       <div className="flex flex-col border-r border-line bg-brand-soft p-12">
-        <Logo />
+        <div className="flex items-center justify-between gap-4">
+          <Logo />
+          <PaletteMenu>
+            <Button variant="secondary" className="gap-1.5">
+              <Palette className="size-4" aria-hidden />
+              Colors
+            </Button>
+          </PaletteMenu>
+        </div>
         <div className="my-auto py-10">
           <h1 className="max-w-md text-[40px] leading-12 font-semibold text-balance">{ca.login.title}</h1>
           <p className="mt-4 max-w-md text-section font-normal text-ink-soft">{ca.login.intro}</p>

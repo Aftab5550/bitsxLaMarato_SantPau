@@ -1,8 +1,10 @@
-import { Link, Navigate, Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { ApiRequestError } from '@/api/client'
 import { useLiveChanges } from '@/api/live'
 import { PortalSessionContext, usePortalCan, usePortalSession, usePortalSessionQuery } from './api'
 import { BigButton, PortalQuery } from './components'
+import { FirstLocationContext } from './first-location'
 import { Reminders } from './notices'
 import { HubScreen } from './hub'
 import { text } from './text'
@@ -10,6 +12,16 @@ import { text } from './text'
 const CONTENT_ID = 'contingut'
 export function PortalLayout() {
   const session = usePortalSessionQuery()
+  const { key } = useLocation()
+  const [first, setFirst] = useState(key)
+  // Un cop s'ha anat a una altra pantalla, tornar a la primera amb el botó enrere també porta al títol.
+  if (first && key !== first) setFirst('')
+  // Cada pantalla ja es col·loca sola: si el navegador també ho fa, en tornar enrere queda a mig camí.
+  useEffect(() => {
+    const before = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    return () => { history.scrollRestoration = before }
+  }, [])
   useLiveChanges()
 
   // Encara que hi hagi dades d'abans: pot ser que li hagin tret l'accés amb la pantalla oberta.
@@ -25,6 +37,7 @@ export function PortalLayout() {
   }
   return (
     <PortalSessionContext value={session.data}>
+    <FirstLocationContext value={first}>
       <div data-portal className="flex min-h-dvh flex-col wrap-anywhere text-portal">
         <a
           href={`#${CONTENT_ID}`}
@@ -37,6 +50,7 @@ export function PortalLayout() {
           <Outlet />
         </div>
       </div>
+    </FirstLocationContext>
     </PortalSessionContext>
   )
 }

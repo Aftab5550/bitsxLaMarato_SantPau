@@ -765,7 +765,7 @@ it('en obrir un dia posterior des de la línia de l’estudi, el menú de dalt n
   await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/pacient\/visites\/2027-/))
   const menu = within(await screen.findByRole('navigation', { name: 'Què vol fer?' }))
   expect(menu.getByRole('link', { name: 'Inici' }).getAttribute('aria-current')).toBe('page')
-  expect(screen.getByText('Inici › Agenda del dia')).toBeDefined()
+  expect(await screen.findByText('Inici › Agenda del dia')).toBeDefined()
   expect(screen.getByRole('region', { name: 'On soc de l’estudi' })).toBeDefined()
 })
 
@@ -808,4 +808,35 @@ it('el familiar sense permís per veure l’agenda no veu l’itinerari', async 
   open('/pacient/visites/2027-03-11/itinerari', undefined, mock)
   expect(await screen.findByText('P001 encara no li ha donat permís per veure l’agenda.')).toBeDefined()
   expect(screen.queryByRole('heading', { name: /^Itinerari · / })).toBeNull()
+})
+
+it('en entrar es queda a dalt, i cada casella baixa fins al seu títol, també la de la pantalla oberta', async () => {
+  const reached: (string | null)[] = []
+  Element.prototype.scrollIntoView = function () { reached.push(this.textContent) }
+  try {
+    open('/pacient', 'P001')
+    const menu = await screen.findByRole('navigation', { name: 'Què vol fer?' })
+    await screen.findByRole('link', { name: /Setmana 4/ })
+    expect(reached).toEqual([])
+    await userEvent.click(within(menu).getByRole('link', { name: 'Inici' }))
+    await waitFor(() => expect(reached.at(-1)).toBe('Inici'))
+    await userEvent.click(screen.getByRole('link', { name: 'Dispositius' }))
+    await waitFor(() => expect(reached.at(-1)).toBe('Dispositius'))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Dispositius' }))
+    await userEvent.click(screen.getByRole('link', { name: /Setmana 4/ }))
+    await waitFor(() => expect(reached.at(-1)).toBe('La visita'))
+    await userEvent.click(screen.getByRole('link', { name: /^Estudi/ }))
+    await waitFor(() => expect(reached.at(-1)).toBe('Estudi'))
+  } finally {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  }
+})
+
+it('abans d’entrar també es poden triar els colors, i el menú no es tanca per comparar-los', async () => {
+  open('/pacient/entrar')
+  await userEvent.click(await button('Colors'))
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: /^Vermell i verd/ }))
+  expect(document.documentElement.dataset.palette).toBe('vermell-verd')
+  await userEvent.click(screen.getByRole('menuitemradio', { name: /^Estàndard/ }))
+  expect(document.documentElement.dataset.palette).toBeUndefined()
 })
