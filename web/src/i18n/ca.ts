@@ -21,6 +21,7 @@ export const ca = {
     my_day: 'El meu dia',
     studies: 'Estudis',
     audit: 'Registre',
+    chat: 'Xat',
     pendingDecisions: (n: number) => (n === 1 ? '1 decisió pendent' : `${n} decisions pendents`),
   },
 

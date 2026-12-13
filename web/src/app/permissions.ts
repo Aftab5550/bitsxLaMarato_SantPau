@@ -5,7 +5,7 @@
 import type { Role, User } from '@/api/contract'
 
 export type View =
-  | 'control' | 'agenda' | 'incidents' | 'participants' | 'doctors' | 'capacity' | 'my_day' | 'studies' | 'audit'
+  | 'control' | 'agenda' | 'incidents' | 'participants' | 'doctors' | 'capacity' | 'my_day' | 'studies' | 'audit' | 'chat'
 
 export type Action =
   | `view:${View}`
@@ -27,17 +27,17 @@ export interface Target {
 
 const ALLOWED: Record<Role, readonly Action[]> = {
   coordinacio: [
-    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:doctors', 'view:capacity', 'view:studies', 'view:audit',
+    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:doctors', 'view:capacity', 'view:studies', 'view:audit', 'view:chat',
     'incident:decide', 'incident:remind', 'appointment:move', 'availability:edit', 'participant:review', 'study:import',
     'messages:view', 'messages:answer', 'doctors:manage',
   ],
   responsable_seccio: [
-    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:audit',
+    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:capacity', 'view:audit', 'view:chat',
     'availability:edit',
   ],
   professional: ['view:my_day', 'view:agenda', 'view:participants', 'visit:validate', 'messages:view', 'messages:answer'],
   direccio: [
-    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:doctors', 'view:capacity', 'view:studies', 'view:audit',
+    'view:control', 'view:agenda', 'view:incidents', 'view:participants', 'view:doctors', 'view:capacity', 'view:studies', 'view:audit', 'view:chat',
     'messages:view', 'doctors:manage',
   ],
 }
