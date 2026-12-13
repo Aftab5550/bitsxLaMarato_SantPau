@@ -5,10 +5,9 @@ import type { DocumentType, Medication, PatientDocument } from '@/api/portal-con
 import { Textarea } from '@/components/ui/input'
 import { dayOf } from '@/lib/dates'
 import { useAddPatientDocument, useMedication, usePatientDocuments, usePortalSession } from './api'
-import { Choices } from './choices'
-import { BigButton, PortalQuery, PortalScreen, ReviewState, Sent } from './components'
-import { StepForm, TextField } from './form'
-import { HospitalDocuments } from './help-screen'
+import { BigButton, PortalQuery, ReviewState, Sent } from './components'
+import { FullForm, SelectField, TextField } from './form'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 const TYPES = Object.keys(text.material.type) as DocumentType[]
@@ -19,17 +18,15 @@ export function MaterialScreen() {
   const isParticipant = usePortalSession().kind === 'participant'
   if (!isParticipant) return <Navigate to="/pacient" replace />
   return (
-    <PortalScreen title={text.material.title} back={{ to: '/pacient', label: text.status.goHome }}>
+    <HubScreen title={text.material.title} crumb={text.material.crumb}>
       <MyDocuments />
-      <ActiveMedication />
-      <HospitalDocuments title={text.material.hospital} />
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
 function MyDocuments() {
   const documents = usePatientDocuments()
-  const [view, setView] = useState<'start' | 'adding' | 'sent'>('start')
+  const [view, setView] = useState<'start' | 'adding' | 'sent'>('adding')
   return (
     <>
       {view === 'adding' ? (
@@ -43,8 +40,8 @@ function MyDocuments() {
           </BigButton>
         </div>
       )}
-      <section aria-labelledby="documents" className="mt-10">
-        <h2 id="documents" className="text-portal-lead font-semibold">{text.material.list}</h2>
+      <section aria-labelledby="documents" className="mt-10 rounded-panel border border-line-strong bg-surface px-5 py-5">
+        <h2 id="documents" className="text-portal-date font-semibold">{text.material.list}</h2>
         <PortalQuery query={documents}>
           {(items) =>
             items.length === 0 ? (
@@ -83,7 +80,8 @@ function AddDocument({ onSent, onCancel }: { onSent: () => void; onCancel: () =>
   const [fileName, setFileName] = useState('')
   const [note, setNote] = useState('')
   return (
-    <StepForm
+    <FullForm
+      title={text.material.formTitle}
       send={text.material.send}
       pending={add.isPending}
       error={add.error}
@@ -94,36 +92,28 @@ function AddDocument({ onSent, onCancel }: { onSent: () => void; onCancel: () =>
       }}
       steps={[
         {
-          title: text.material.steps.type,
-          problem: type ? null : text.material.missingType,
-          content: (
-            <Choices
-              name="document-type"
-              label={text.material.steps.type}
-              options={TYPES}
-              labels={text.material.type}
-              value={type}
-              onChange={setType}
-            />
-          ),
-        },
-        {
-          title: text.material.steps.origin,
-          problem: !center.trim() || !date ? text.material.missingOrigin : date > today ? text.material.future : null,
+          title: '',
+          problem: !type
+            ? text.material.missingType
+            : !center.trim() || !date
+              ? text.material.missingOrigin
+              : date > today
+                ? text.material.future
+                : fileName
+                  ? null
+                  : text.material.missingFile,
           content: (
             <>
+              <SelectField
+                label={text.material.what}
+                placeholder={text.material.pick}
+                options={TYPES}
+                labels={text.material.type}
+                value={type}
+                onChange={setType}
+              />
               <TextField label={text.material.center} help={text.material.centerExample} maxLength={80} value={center} onChange={setCenter} />
               <TextField label={text.material.date} type="date" max={today} value={date} onChange={setDate} />
-            </>
-          ),
-        },
-        {
-          title: text.material.steps.file,
-          problem: fileName ? null : text.material.missingFile,
-          content: (
-            <>
-              <FilePicker name={fileName} onChange={setFileName} />
-              <p className="text-ink-soft">{text.material.fileExample}</p>
               <label className="block">
                 <span className="font-semibold">{text.material.note}</span>{' '}
                 <span className="text-ink-soft">{text.diary.optional}</span>
@@ -134,19 +124,9 @@ function AddDocument({ onSent, onCancel }: { onSent: () => void; onCancel: () =>
                   onChange={(event) => setNote(event.target.value)}
                 />
               </label>
+              <FilePicker name={fileName} onChange={setFileName} />
+              <p className="text-ink-soft">{text.material.fileExample}</p>
             </>
-          ),
-        },
-        {
-          title: text.material.steps.summary,
-          problem: null,
-          content: type && (
-            <div className="rounded-control bg-page px-4 py-3">
-              <p className="font-semibold">{text.material.type[type]}</p>
-              <p>{date && text.material.from(center, date)}</p>
-              <p>{fileName}</p>
-              {note.trim() && <p className="mt-2 whitespace-pre-line">{note.trim()}</p>}
-            </div>
           ),
         },
       ]}
@@ -176,7 +156,7 @@ const FilePicker = ({ name, onChange }: { name: string; onChange: (name: string)
   </div>
 )
 
-function ActiveMedication() {
+export function ActiveMedication() {
   const medication = useMedication()
   return (
     <section aria-labelledby="recepta" className="mt-10">

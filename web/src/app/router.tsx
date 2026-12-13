@@ -4,10 +4,12 @@ import { AgendaScreen } from '@/features/agenda/agenda-screen'
 import { AuditScreen } from '@/features/audit/audit-screen'
 import { CapacityScreen } from '@/features/capacity/capacity-screen'
 import { DoctorsScreen } from '@/features/doctors/doctors-screen'
+import { ChatScreen } from '@/features/chat/chat-screen'
 import { ControlScreen } from '@/features/control/control-screen'
 import { ChangesScreen } from '@/features/control/changes-screen'
 import { IncidentListScreen } from '@/features/incidents/incident-list-screen'
 import { IncidentScreen } from '@/features/incidents/incident-screen'
+import { MapScreen } from '@/features/map/map-screen'
 import { MyDayScreen } from '@/features/my-day/my-day-screen'
 import { ParticipantListScreen } from '@/features/participants/participant-list-screen'
 import { ParticipantScreen } from '@/features/participants/participant-screen'
@@ -59,6 +61,9 @@ export const routes: RouteObject[] = [
           screen('/estudis', 'studies', <StudiesScreen />),
           screen('/estudis/importar', 'studies', <ImportScreen />, 'study:import'),
           screen('/registre', 'audit', <AuditScreen />),
+          screen('/chat', 'chat', <ChatScreen />),
+          // Mapa de funcionalitats: obert a tots els rols, des del botó de la capçalera.
+          { path: '/mapa', element: <MapScreen /> },
           // Mostra de components, només en desenvolupament. No forma part del producte.
           ...(import.meta.env.DEV
             ? [{ path: '/base', lazy: async () => ({ Component: (await import('./base-preview')).BasePreview }) }]

@@ -118,6 +118,7 @@ const routes: Routes = {
 
   'POST /api/demo/scenarios/:id': (mock, { params }) => mock.runScenario(params.id!),
   'POST /api/demo/reset': (mock) => mock.reset(),
+  'POST /api/portal/demo/reset': (mock) => mock.resetFromPortal(),
 }
 
 /** Peticions que no són GET però no canvien cap dada compartida. */

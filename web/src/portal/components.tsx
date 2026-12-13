@@ -1,14 +1,15 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import {
-  ArrowLeft, ChevronDown, CircleCheck, CircleUserRound, Clock, LogOut, Phone, Siren, Users,
+  ArrowLeft, ChevronDown, CircleCheck, Clock, LogOut, Phone, Siren, Users,
   type LucideIcon,
 } from 'lucide-react'
 import { Dialog as DialogPrimitive, DropdownMenu as Menu } from 'radix-ui'
-import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import type { PortalVisitState } from '@/api/portal-contract'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { IS_DEMO } from '@/api/demo'
 import { errorText, useFamily, usePortalLogout, usePortalSession } from './api'
 import { STATES } from './states'
 import { text } from './text'
@@ -30,11 +31,21 @@ export function BigButton({ className, ...props }: ComponentProps<typeof Button>
 
 interface PortalScreenProps {
   title: string
+  /** Text petit damunt del títol. */
+  eyebrow?: string
+  /** A Inici els telèfons són a la barra de baix. */
+  hideCall?: boolean
+  /** A Inici, "Tancar sessió" es veu sense obrir el menú, i el menú del compte no hi és. */
+  showLogout?: boolean
   back?: { to: string; label: string }
+  /** Entre la capçalera i el contingut: el menú de dalt del participant. */
+  top?: ReactNode
   children: ReactNode
 }
 
-export function PortalScreen({ title, back, children }: PortalScreenProps) {
+export function PortalScreen({
+  title, eyebrow, hideCall = false, showLogout = false, back, top, children,
+}: PortalScreenProps) {
   const session = usePortalSession()
   const heading = useRef<HTMLHeadingElement>(null)
   // En obrir la web el focus es queda on és. En canviar de pantalla, va al títol.
@@ -47,15 +58,23 @@ export function PortalScreen({ title, back, children }: PortalScreenProps) {
     <div className="mx-auto w-full max-w-160 px-4 pb-8">
       <title>{`${title} | ${text.app}`}</title>
       <header className="flex min-h-18 flex-wrap items-center gap-2 py-2 print:hidden">
-        <h1 ref={heading} tabIndex={-1} className="min-w-0 flex-1 basis-24 text-portal-lead font-semibold outline-none">
-          {title}
-        </h1>
-        <CallButton />
-        <AccountMenu />
+        <div className="min-w-0 flex-1 basis-24">
+          {eyebrow && <p className="text-ink-soft">{eyebrow}</p>}
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className={cn('font-semibold outline-none', eyebrow ? 'text-portal-date' : 'text-portal-lead')}
+          >
+            {title}
+          </h1>
+        </div>
+        {!hideCall && <CallButton />}
+        {showLogout ? <LogoutButton /> : <AccountMenu />}
       </header>
       {session.kind === 'relative' && session.permissions.includes('view_agenda') && (
         <p className="mb-4 rounded-control bg-info-bg px-4 py-2 text-info">{text.watching(session.participant_id)}</p>
       )}
+      {top}
       {back && (
         <Link
           to={back.to}
@@ -71,29 +90,53 @@ export function PortalScreen({ title, back, children }: PortalScreenProps) {
 }
 
 /** Els números del centre són d'exemple i no truquen. El del contacte d'emergència, sí. */
-export function CallButton({ prominent = false }: { prominent?: boolean }): ReactNode {
+/** `children`: un altre botó per obrir el mateix diàleg (la casella Trucar d'Inici). */
+export function CallButton({ prominent = false, children }: { prominent?: boolean; children?: ReactNode }): ReactNode {
+  const [calling, setCallingState] = useState<{ who: string; phone: string } | null>(null)
+  const setCalling = (who: string, phone: string) => setCallingState({ who, phone })
   return (
-    <DialogPrimitive.Root>
+    <DialogPrimitive.Root onOpenChange={() => setCallingState(null)}>
       <DialogPrimitive.Trigger asChild>
-        <BigButton variant={prominent ? 'primary' : 'secondary'} className={prominent ? undefined : 'w-auto px-4'}>
-          <Phone aria-hidden />
-          {text.call.button}
-        </BigButton>
+        {children ?? (
+          <BigButton variant={prominent ? 'primary' : 'secondary'} className={prominent ? undefined : 'w-auto px-4'}>
+            <Phone aria-hidden />
+            {text.call.button}
+          </BigButton>
+        )}
       </DialogPrimitive.Trigger>
       <PortalDialog title={text.call.title}>
-        <ul className="mt-3 divide-y divide-line border-y border-line">
+        <ul className="mt-3 flex flex-col gap-3">
           {text.call.contacts.map((contact) => (
-            <li key={contact.phone} className="py-3">
-              <p className="font-semibold">{contact.name}</p>
-              <p className="text-ink-soft">{contact.detail}</p>
-              <PhoneNumber phone={contact.phone} />
+            // Com a l'original: el CAP en verd i l'hospital en vermell. En tocar-lo, truca de debò.
+            <li key={contact.phone}>
+              <a
+                href={`tel:${contact.phone.replace(/\s/g, '')}`}
+                onClick={() => setCalling(contact.detail.split('.')[0]!, contact.phone)}
+                className={cn(
+                  'flex items-start gap-3 rounded-panel px-5 py-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action',
+                  contact.tone === 'cap' ? 'bg-brand-action hover:bg-brand-strong' : 'bg-critical hover:bg-critical/90',
+                )}
+              >
+                <Phone className="mt-1 size-6 shrink-0" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-portal-lead font-semibold">{contact.name}</span>
+                  <span className="block">{contact.detail}</span>
+                  <span className="mt-1 block text-portal-date font-semibold">{contact.phone}</span>
+                </span>
+              </a>
             </li>
           ))}
           <EmergencyContact />
         </ul>
         <DialogPrimitive.Description className="mt-3 text-ink-soft">{text.call.example}</DialogPrimitive.Description>
+        {calling && (
+          <div role="status" className="mt-4 flex flex-col gap-3 rounded-control bg-brand-soft px-4 py-3 text-brand-strong">
+            <p className="font-semibold">{text.call.connecting(calling.who, calling.phone)}</p>
+            <BigButton variant="secondary" onClick={() => setCallingState(null)}>{text.call.cancel}</BigButton>
+          </div>
+        )}
         <DialogPrimitive.Close asChild>
-          <BigButton variant="secondary" className="mt-6">
+          <BigButton className="mt-6 bg-ink hover:bg-ink/90">
             {text.call.close}
           </BigButton>
         </DialogPrimitive.Close>
@@ -107,7 +150,7 @@ function EmergencyContact() {
   const contact = family.data?.relatives.find((relative) => relative.emergency && relative.phone)
   if (!contact) return null
   return (
-    <li className="py-3">
+    <li className="rounded-panel border border-line-strong px-5 py-4">
       <p className="font-semibold">
         {text.family.cardTitle(contact.name, contact.label, text.family.relation[contact.relation])}
       </p>
@@ -117,9 +160,9 @@ function EmergencyContact() {
   )
 }
 
-/** Els de mostra porten 000 00: es veuen, però no truquen. */
+/** Els de mostra porten 000 00: es veuen, però no truquen. A la demo no en truca cap. */
 export function PhoneNumber({ phone }: { phone: string }) {
-  if (phone.replace(/\s/g, '').includes('00000')) return <p className="text-portal-date font-semibold">{phone}</p>
+  if (IS_DEMO || phone.replace(/\s/g, '').includes('00000')) return <p className="text-portal-date font-semibold">{phone}</p>
   return (
     <BigButton asChild className="mt-2">
       <a href={`tel:${phone.replace(/\s/g, '')}`}>
@@ -153,8 +196,34 @@ export function PortalDialog({ title, children }: { title: string; children: Rea
   )
 }
 
+/** "P001" es queda igual; "Filla de P001" fa "FP". */
+function initials(label: string): string {
+  if (/^\S{1,4}$/.test(label)) return label
+  return label
+    .split(/\s+/)
+    .filter((word) => /^\p{Lu}/u.test(word))
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 3)
+}
+
 const menuItem =
   'flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-4 outline-none select-none data-highlighted:bg-brand-soft data-highlighted:text-brand-strong [&_svg]:size-6 [&_svg]:shrink-0'
+
+function LogoutButton() {
+  const navigate = useNavigate()
+  const logout = usePortalLogout()
+  return (
+    <BigButton
+      variant="secondary"
+      className="w-auto rounded-full border-2 border-brand-action px-5 text-brand-action"
+      disabled={logout.isPending}
+      onClick={() => logout.mutate(undefined, { onSuccess: () => void navigate('/pacient/entrar') })}
+    >
+      {text.home.logout}
+    </BigButton>
+  )
+}
 
 function AccountMenu() {
   const session = usePortalSession()
@@ -163,8 +232,12 @@ function AccountMenu() {
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <BigButton variant="quiet" className="w-14 px-0 [&_svg]:size-8" aria-label={text.account.label(session.label)}>
-          <CircleUserRound aria-hidden />
+        <BigButton
+          variant="quiet"
+          className="size-14 rounded-panel bg-brand-soft px-0 text-portal-tab font-bold text-brand-strong hover:bg-brand-soft hover:ring-2 hover:ring-brand"
+          aria-label={text.account.label(session.label)}
+        >
+          <span aria-hidden>{initials(session.label)}</span>
         </BigButton>
       </Menu.Trigger>
       <Menu.Portal>
@@ -316,5 +389,32 @@ export function PortalQuery<T>({ query, children }: { query: UseQueryResult<T>; 
         {text.status.retry}
       </BigButton>
     </div>
+  )
+}
+
+/** Una trucada fingida, com la de l'app original: s'obre la finestra, però no es truca a ningú. */
+export function SimulatedCall({ name, detail, phone }: { name: string; detail: string; phone: string }) {
+  return (
+    <DialogPrimitive.Root>
+      <DialogPrimitive.Trigger asChild>
+        <BigButton className="mt-2">
+          <Phone aria-hidden />
+          {text.family.call(name)}
+        </BigButton>
+      </DialogPrimitive.Trigger>
+      <PortalDialog title={text.family.calling(name)}>
+        <div className="mt-6 flex flex-col items-center gap-2 text-center">
+          <span className="flex size-20 items-center justify-center rounded-full bg-brand-action text-white motion-safe:animate-pulse">
+            <Phone className="size-10" aria-hidden />
+          </span>
+          <p className="mt-2 text-portal-lead font-semibold">{detail}</p>
+          <p className="text-portal-date font-semibold">{phone}</p>
+        </div>
+        <DialogPrimitive.Description className="mt-4 text-center text-ink-soft">{text.family.callSimulated}</DialogPrimitive.Description>
+        <DialogPrimitive.Close asChild>
+          <BigButton className="mt-6 bg-critical hover:bg-critical/90">{text.family.hangUp}</BigButton>
+        </DialogPrimitive.Close>
+      </PortalDialog>
+    </DialogPrimitive.Root>
   )
 }

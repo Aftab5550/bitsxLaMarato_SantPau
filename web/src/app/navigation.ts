@@ -1,5 +1,5 @@
 import {
-  Calendar, FileText, Gauge, History, LayoutDashboard, Stethoscope, TriangleAlert, Users, type LucideIcon,
+  Calendar, FileText, MessageSquare, Gauge, History, LayoutDashboard, Stethoscope, TriangleAlert, Users, type LucideIcon,
 } from 'lucide-react'
 import type { User } from '@/api/contract'
 import { can, type View } from './permissions'
@@ -20,6 +20,7 @@ const ITEMS: readonly NavItem[] = [
   { view: 'capacity', to: '/capacitat', icon: Gauge },
   { view: 'studies', to: '/estudis', icon: FileText },
   { view: 'audit', to: '/registre', icon: History },
+  { view: 'chat', to: '/chat', icon: MessageSquare },
 ]
 
 export const navigationFor = (user: User): NavItem[] => ITEMS.filter((item) => can(user, `view:${item.view}`))

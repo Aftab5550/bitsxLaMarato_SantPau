@@ -6,8 +6,9 @@ import type { Device, DeviceOrigin, DeviceType } from '@/api/portal-contract'
 import { dayOf } from '@/lib/dates'
 import { useAddDevice, useDevices, usePortalSession, useRemoveDevice } from './api'
 import { Choices } from './choices'
-import { BigButton, PortalDialog, PortalQuery, PortalScreen, ReviewState, SendError, Sent } from './components'
-import { StepForm, TextField } from './form'
+import { BigButton, PortalDialog, PortalQuery, ReviewState, SendError, Sent } from './components'
+import { FullForm, SelectField, TextField } from './form'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 const TYPES = Object.keys(text.devices.type) as DeviceType[]
@@ -18,9 +19,9 @@ export function DevicesScreen() {
   const isParticipant = usePortalSession().kind === 'participant'
   if (!isParticipant) return <Navigate to="/pacient" replace />
   return (
-    <PortalScreen title={text.devices.title} back={{ to: '/pacient', label: text.status.goHome }}>
+    <HubScreen title={text.devices.title} crumb={text.devices.crumb}>
       <Devices />
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
@@ -33,8 +34,9 @@ function Devices() {
         <AddDevice onCancel={() => setView('start')} onSent={() => setView('sent')} />
       ) : (
         <div className="flex flex-col gap-4">
-          {view === 'sent' ? <Sent>{text.devices.sent}</Sent> : <p>{text.devices.intro}</p>}
-          <BigButton variant={view === 'sent' ? 'secondary' : 'primary'} onClick={() => setView('adding')}>
+          {view === 'sent' && <Sent>{text.devices.sent}</Sent>}
+          <p className="rounded-control bg-brand-soft px-4 py-3 text-brand-strong">{text.devices.intro}</p>
+          <BigButton variant="danger" onClick={() => setView('adding')}>
             <Plus aria-hidden />
             {text.devices.add}
           </BigButton>
@@ -103,7 +105,8 @@ function AddDevice({ onSent, onCancel }: { onSent: () => void; onCancel: () => v
   const [since, setSince] = useState('')
   const [origin, setOrigin] = useState<DeviceOrigin>()
   return (
-    <StepForm
+    <FullForm
+      title={text.devices.newTitle}
       send={text.devices.send}
       pending={add.isPending}
       error={add.error}
@@ -113,26 +116,25 @@ function AddDevice({ onSent, onCancel }: { onSent: () => void; onCancel: () => v
       }}
       steps={[
         {
-          title: text.devices.steps.type,
-          problem: type ? null : text.devices.missingType,
-          content: (
-            <Choices
-              name="device-type"
-              label={text.devices.steps.type}
-              options={TYPES}
-              labels={text.devices.type}
-              value={type}
-              onChange={setType}
-            />
-          ),
-        },
-        {
-          title: text.devices.steps.model,
-          problem: !model.trim() || !since ? text.devices.missingModel : since > today ? text.material.future : null,
+          title: '',
+          problem: !type
+            ? text.devices.missingType
+            : !model.trim() || !since
+              ? text.devices.missingModel
+              : since > today
+                ? text.material.future
+                : null,
           content: (
             <>
+              <SelectField
+                label={text.devices.steps.type}
+                placeholder={text.devices.pick}
+                options={TYPES}
+                labels={text.devices.type}
+                value={type}
+                onChange={setType}
+              />
               <TextField label={text.devices.model} help={text.devices.modelExample} maxLength={80} value={model} onChange={setModel} />
-              <TextField label={text.devices.since} type="date" max={today} value={since} onChange={setSince} />
             </>
           ),
         },
@@ -149,6 +151,11 @@ function AddDevice({ onSent, onCancel }: { onSent: () => void; onCancel: () => v
               onChange={setOrigin}
             />
           ),
+        },
+        {
+          title: '',
+          problem: null,
+          content: <TextField label={text.devices.since} type="date" max={today} value={since} onChange={setSince} />,
         },
       ]}
     />

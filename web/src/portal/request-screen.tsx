@@ -9,8 +9,9 @@ import { formatDayLong, formatTime, weekdayName } from '@/lib/dates'
 import { upperFirst } from '@/lib/text'
 import { isOpenRequest, usePortalSession, useSendRequest, useVisit } from './api'
 import { Choice, Choices } from './choices'
-import { BigButton, PortalQuery, PortalScreen, SendError } from './components'
+import { BigButton, PortalQuery, SendError } from './components'
 import { RequestStatus } from './request-status'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 const KINDS: RequestKind[] = ['change_day', 'change_time', 'cancel']
@@ -26,12 +27,13 @@ export function RequestScreen() {
   const { kind } = usePortalSession()
   const visit = useVisit(date)
   return (
-    <PortalScreen
+    <HubScreen
+      crumb={text.request.crumb}
       title={kind === 'participant' ? text.request.title : text.request.titleRelative}
       back={{ to: `/pacient/visites/${date}`, label: text.request.back }}
     >
       <PortalQuery query={visit}>{(data) => <Request visit={data} />}</PortalQuery>
-    </PortalScreen>
+    </HubScreen>
   )
 }
 

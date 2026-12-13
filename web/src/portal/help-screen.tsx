@@ -4,9 +4,10 @@ import type { FaqEntry } from '@/api/portal-contract'
 import { Input, Textarea } from '@/components/ui/input'
 import { useAsk, useDocuments, useFaq, usePortalSession } from './api'
 import {
-  BigButton, CallButton, Disclosure, PortalQuery, PortalScreen, Section, SendError, Sent, UrgentNote,
+  BigButton, CallButton, Disclosure, PortalQuery, Section, SendError, Sent, UrgentNote,
 } from './components'
 import { searchFaq } from './faq'
+import { HubScreen } from './hub'
 import { text } from './text'
 
 const TEXT_MAX = 1000
@@ -15,11 +16,11 @@ const TEXT_MAX = 1000
 export function HelpScreen() {
   if (usePortalSession().kind === 'participant') return <Navigate to="/pacient/xat?vista=preguntes" replace />
   return (
-    <PortalScreen title={text.help.title}>
+    <HubScreen title={text.help.title} crumb={text.help.crumb}>
       <UrgentNote />
       <Faq />
       <HospitalDocuments title={text.help.documents} />
-    </PortalScreen>
+    </HubScreen>
   )
 }
 
